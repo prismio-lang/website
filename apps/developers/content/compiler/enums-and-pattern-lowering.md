@@ -89,7 +89,7 @@ real discriminant field.
 
 ## What failure looks like
 
-A `match` over a **payload** enum must handle every variant or carry a `_`
+A `match` over an enum must handle every variant or carry a `_`
 wildcard arm — omitting one is an error that names exactly what's missing:
 
 <!-- prismio-check: fail -->

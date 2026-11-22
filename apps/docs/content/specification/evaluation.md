@@ -51,7 +51,7 @@ Moving one outer move-only binding inside a repeating loop is rejected when anot
 
 `match` tests arms in source order and executes the first matching expression or wildcard. It is a statement and does not yield a value.
 
-Over an enum with payload variants, the arms are variant patterns, exhaustiveness **is** enforced, and a second arm for a variant an earlier arm already matches is rejected as unreachable. Over an integer or a fieldless enum neither check applies: the scrutinee is not confined to the declared variants there, so matching a subset is legal, duplicate patterns are not rejected, and the earliest matching arm wins.
+Over an enum, the arms are variant patterns and exhaustiveness **is** enforced: every variant must be named, or the match must end in `_`. Over an enum with payload variants, a second arm for a variant an earlier arm already matches is also rejected as unreachable. Over an integer the scrutinee is not confined to the declared values, so matching a subset is legal, duplicate patterns are not rejected, and the earliest matching arm wins.
 
 If no arm matches, the statement performs no arm body. A wildcard matches every value that reaches it and conventionally appears last.
 

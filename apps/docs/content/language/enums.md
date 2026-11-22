@@ -164,7 +164,7 @@ fn main() -> Int {
 }
 ```
 
-A `match` naming only some variants is still allowed; it runs no arm for the others. Match is statement-form in 0.1, so store a selected result in a mutable binding or return inside arms.
+A `match` that leaves a variant out is an error unless it ends in `_`: the compiler names the missing variants, so adding a variant to the enum later points at every `match` that has to handle it. Match is statement-form in 0.1, so store a selected result in a mutable binding or return inside arms.
 
 ## Discriminants and representation
 
@@ -361,5 +361,5 @@ This is not a tagged union: every `ParseResult` always stores every declared fie
 ## Current limitations
 
 - There are no enum methods or implementations.
-- Duplicate-arm detection, and a missing-arm error, apply to payload enums only. A fieldless enum's `match` is exhaustive when it names every variant, and a subset stays legal.
+- A missing-arm error applies to every enum, fieldless or with payloads. Duplicate-arm detection applies to payload enums only.
 - An enum that states no representation has an ordinal representation that is not a stable serialization or FFI contract.

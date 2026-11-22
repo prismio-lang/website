@@ -114,9 +114,9 @@ fn main() -> Int { return category(1) - 20 }
 
 ## Exhaustiveness and duplicates
 
-Supported patterns are integer-like expressions, enum variants, and `_`. Arms are tested in source order. The compiler does not currently enforce exhaustiveness or reject duplicate patterns, so include `_` whenever an unmatched value must be handled.
+Supported patterns are integer-like expressions, enum variants, and `_`. Arms are tested in source order. A match over an enum must name every variant or end in `_`, and the compiler rejects one that does not (see [Exhaustiveness](#exhaustiveness)). A match over an integer is not checked this way, and duplicate patterns are not rejected, so include `_` whenever an unmatched value must be handled.
 
-An enum declaration is closed, but the match checker does not yet prove every variant appears. A non-exhaustive statement simply performs no arm action for an unmatched value. That can leave a result binding unchanged and hide a bug when variants are added.
+An enum declaration is closed, so the match checker proves every variant appears: a variant left out is an error, and so is one added to the enum later without an arm. An integer match that names a few values simply performs no arm action for the others, which can leave a result binding unchanged and hide a bug.
 
 ```prismio
 let mut label = 0
@@ -132,7 +132,7 @@ Duplicate patterns are also not rejected in 0.1. The first matching arm wins; la
 
 Every arm body is a block with its own lexical scope. Bindings declared in one arm are unavailable in another arm or after the match. `return` exits the function, while `break` and `continue` apply only when the match appears inside a loop.
 
-A match that every value reaches — a payload enum with each variant covered, or any match with a `_` arm — ends the function when each of its arms does, the way an `if` with an `else` does. So it can be a function's last statement, and a statement after it is unreachable code, which is an error:
+A match that every value reaches — an enum with each variant covered, or any match with a `_` arm — ends the function when each of its arms does, the way an `if` with an `else` does. So it can be a function's last statement, and a statement after it is unreachable code, which is an error:
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -193,7 +193,7 @@ Each name in a pattern is a fresh binding scoped to that arm, typed from the var
 
 ### Exhaustiveness
 
-A match over a payload enum must handle every variant, or carry a `_` arm. Omitting one is an error that names what is missing:
+A match over an enum, with or without payloads, must handle every variant or carry a `_` arm. Omitting one is an error that names what is missing:
 
 ```
 error: this match does not cover Dot, Rect of `Shape`; add the missing arms or a `_` arm
@@ -203,7 +203,7 @@ Without the check, an unhandled variant fell through the tag comparisons to the 
 
 A second arm for a variant an earlier arm already matches is rejected as unreachable, since the arms are tested in source order and the first one always wins.
 
-Exhaustiveness applies to **payload** enums only. A fieldless enum still matches as an integer, where the scrutinee is not confined to the declared variants, so matching a subset stays legal there.
+The same rule holds for a **fieldless** enum: `match (dir) { Dir.North => ... }` over `Dir { North, East, South, West }` is an error naming `East, South, West`. A value of the enum is always one of its variants, so a match that names all of them needs no `_`. Only a match over an **integer** may name a subset, since an integer is not confined to the values the arms name. Before 0.3 a partial match over a fieldless enum was legal and ran no arm for the rest.
 
 ## Range, string and guarded arms
 

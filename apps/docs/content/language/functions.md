@@ -431,7 +431,8 @@ What a `const fn` may do at compile time:
 - call other `const fn`s, recursively, and read global constants.
 
 Anything else -- strings, floats, `Vec`s, structs, pointers, closures, generics -- is refused where
-the constant is written, naming the first thing it could not run. The result is exact, not wrapped:
+the constant is written, naming the first thing it could not run. (A [`String` constant](/language/variables#string-constants)
+is a whole value, not a computation: a `const fn` cannot take, build or return one.) The result is exact, not wrapped:
 every value that meets a declared type (a parameter, an annotated variable, the return type) has to
 fit it, `as` truncates to the width it names, and arithmetic that leaves the range of a 62-bit
 integer is an error. A constant is therefore either what the function computes at run time or a

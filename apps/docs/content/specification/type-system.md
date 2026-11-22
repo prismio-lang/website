@@ -75,7 +75,7 @@ An array literal written where a `Vec<T>` is expected becomes a Vec: its element
 
 ## Control-flow typing
 
-The condition of `if` and `while` must be `Bool`. `match` accepts integers and fieldless enums in 0.1; a match on a fieldless enum is exhaustive when it names every variant. Every returned expression must match the declared return type, and all reachable paths of a value-returning function must return.
+The condition of `if` and `while` must be `Bool`. `match` accepts integers and fieldless enums in 0.1; a match on a fieldless enum must name every variant or end in `_`, and is exhaustive when it names every variant. Every returned expression must match the declared return type, and all reachable paths of a value-returning function must return.
 
 `if`, loops, and `match` have statement behavior and do not synthesize a selected value type. `break` and `continue` carry no value.
 

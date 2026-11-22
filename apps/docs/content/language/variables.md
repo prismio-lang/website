@@ -328,7 +328,7 @@ the way a `let` is. After the compiler has worked a constant out, the program co
 number or `true`/`false` it came to -- there is nothing left to run.
 
 A constant is made of integers, `Bool`, global constants, the operators on them and calls to
-`const fn`s. A value that cannot be worked out at compile time is an error where it is written, not
+`const fn`s, or it is a [`String`](#string-constants). A value that cannot be worked out at compile time is an error where it is written, not
 a surprise at run time. A *local* constant cannot read another local, even another local constant:
 write the global, or the arithmetic.
 
@@ -338,6 +338,37 @@ error[P3201]: a `const` cannot be `mut`: its value is fixed at compile time
 ```
 
 `const` is contextual: a variable or a function may still be called `const`.
+
+### String constants
+
+A `String` can be a constant too, as a whole: a string literal, or the name of another `String` constant.
+The compiler puts the text where the name is used, and the order the constants are written in does not
+matter:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+import std.string
+
+const GREETING = "hello"
+const ALIAS = GREETING                  // the name of another String constant
+const LATER = DEFINED_AFTER             // written before the constant it names
+const DEFINED_AFTER = "defined later"
+
+fn main() -> Int {
+    println(GREETING.concat(" ", ALIAS))
+    println(LATER)
+    return 0
+}
+```
+
+What a `String` constant cannot be is part of an expression: `const JOINED = BASE.concat("cd")` and
+`const SAME = "a" == "a"` are errors, because the compiler works strings out only as whole values, not by
+running code on them. Write the text out, or keep the value in a `let` and compute it at run time.
+
+```text
+error[P4001]: this constant cannot be worked out at compile time: only integers and Bool are supported in a constant so far; a String is a constant only as a whole: `const NAME = "text"`, or the name of such a constant
+```
 
 ## Ownership state
 
