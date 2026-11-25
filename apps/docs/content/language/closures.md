@@ -84,8 +84,6 @@ afterwards:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.vec
 
 fn main() -> Int {
     let names: Vec<String> = ["apple", "apricot", "fig"]
@@ -124,7 +122,6 @@ goes:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 // `U` appears only in the result, so it is solved from the closure.
 fn describe<U, F: Fn(Int) -> U>(n: Int, f: F) -> U {
@@ -212,7 +209,6 @@ A closure parameter may be `inout`, as a function's may: the closure is lent the
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.vec
 
 struct Table {
     rows: Vec<Vec<Int>>

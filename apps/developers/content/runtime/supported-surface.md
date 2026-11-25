@@ -50,7 +50,7 @@ program cannot call it, and std uses it only where an invariant is written on th
 every function in the file. `HashMap` is the case. Its probe table has a power-of-two length, so
 `at & mask` is below `slots.length`, and an index read out of `slots` is below `entryKeys.length`.
 A bounds check on each `Vec` read there grew `mapProbe` past what LLVM inlines and cost `key_value_update`
-1.13x, so `std/map.psm` states the check's own unsigned compare before the access
+1.13x, so `std/collections/map.psm` states the check's own unsigned compare before the access
 (`__builtin_assume((at as U32) < (list_len(m.slots) as U32))`) and LLVM folds the check away. This
 needs `HashMap`'s columns to be `private` -- a program that pushed to one would break the promise without
 the compiler seeing it. It is the shape C++ gives `[[assume]]` and Rust gives
@@ -163,34 +163,32 @@ leaks or violations.
 
 | Module | Covers |
 | --- | --- |
-| `std.io` | `print` / `println` overloads, several values in one call, and `eprint` / `eprintln` for stderr |
-| `std.input` | Standard input as plain functions, over one cursor: lines (`inputLines()`, `readLine()`, `readLines()`, `prompt()`, `readInt()`, `readFloat()`, and `readIntResult()` / `readFloatResult()` returning `Result<T?, InputError>`), tokens (`tokens()`, `readToken()`, `readTokens()`), bytes (`readByte()`, `readBytes(count)`, `readAllBytes()` as `Vec<U8>`), `readText(count)`, `readAll()` and `waitForInput()` |
+| `std.io` | `print` / `println` overloads, several values in one call, `eprint` / `eprintln`, and standard input over one cursor: lines (`inputLines()`, `readLine()`, `readLines()`, `prompt()`, `readInt()`, `readFloat()`, `readIntResult()`, `readFloatResult()`), tokens (`tokens()`, `readToken()`, `readTokens()`), bytes (`readByte()`, `readBytes(count)`, `readAllBytes()`), `readText(count)`, `readAll()` and `waitForInput()` |
+| `std.task.poll` | `waitReadable` on one, two or up to 64 descriptors with a timeout |
 | `std.time` | `Instant.now()` and `elapsed()` on the monotonic clock, `Duration`, `unixTime()`, `sleep(duration)` |
 | `std.string` | Strings, characters, parsing, `StringBuilder`, **and the `String` operators** |
-| `std.unicode` | Terminal width and grapheme clusters; separate so programs that never lay out a column do not carry its 17 KB of tables |
+| `std.unicode` | Terminal width, grapheme clusters and normalization, on `String`; needs no import and is read only when named |
 | `std.fs` | Files, paths, `readLines`, `listDirectory`, `appendFile`, `rename`, `removeDirectory`, `metadata` |
 | `std.process` | Arguments, environment variables (`process.env`, `setEnv`, `removeEnv`), `process.pid`, subprocesses |
 | `std.platform` | The target's operating system, architecture, and ABI environment, answered at compile time |
-| `std.map` | `HashMap<K, V>`: `get`, `set`, `has`, `remove`, `clear`, `m[k]`, `length`, `keys()`, `values()`, `keyAt` / `valueAt` |
-| `std.option` | Generic functions over `T?` (`unwrapOr`, `expect` with a message, `okOr`, `map`, `andThen`, and `optionCoalesce`, which `a ?? b` is), and `Result<T, E>` with its `map`, `andThen`, `mapErr`, `unwrapOr`, `expect`, `ok`, `err` family |
-| `std.vec` | `Vec<T>`'s library methods (`get`, `contains`, `indexOf`, `lastIndexOf`, `countOf`, `min`, `max`, `find`, `indexWhere`, `fold`, `forEach`, `pop`, `removeAt`, `removeFirst`, `swapRemove`, `extend`, `retain`, `dedup`, `fill`, `reverse`, `clone`, `sort`, `sortBy`, `sorted`, `reversed`, `take`, `skip`, `concat`, `startsWith`, `endsWith`, `filter`, `binarySearch`), the same reads and in-place changes over an `Array<T, N>` (the length passed beside it, which the compiler supplies for a call) and over a `Slice<T>`, `toVec`, **the Vec literal** `[a, b, c]`, `Vec<T>.withCapacity(n)`, and `Vec<T>.filled(n, x)` (a scalar `T` needs no import; any other goes through `vecFilled`) |
+| `std.collections.map` | `HashMap<K, V>`: `get`, `set`, `has`, `remove`, `clear`, `m[k]`, `length`, `keys()`, `values()`, `keyAt` / `valueAt` |
+| `std.core.option` | Generic functions over `T?` (`unwrapOr`, `expect` with a message, `okOr`, `map`, `andThen`, and `optionCoalesce`, which `a ?? b` is), and `Result<T, E>` with its `map`, `andThen`, `mapErr`, `unwrapOr`, `expect`, `ok`, `err` family |
+| `std.collections.vec` | `Vec<T>`'s library methods (`get`, `contains`, `indexOf`, `lastIndexOf`, `countOf`, `min`, `max`, `find`, `indexWhere`, `fold`, `forEach`, `pop`, `removeAt`, `removeFirst`, `swapRemove`, `extend`, `retain`, `dedup`, `fill`, `reverse`, `clone`, `sort`, `sortBy`, `sorted`, `reversed`, `take`, `skip`, `concat`, `startsWith`, `endsWith`, `filter`, `binarySearch`), the same reads and in-place changes over an `Array<T, N>` (the length passed beside it, which the compiler supplies for a call) and over a `Slice<T>`, `toVec`, **the Vec literal** `[a, b, c]`, `Vec<T>.withCapacity(n)`, and `Vec<T>.filled(n, x)` (a scalar `T` needs no import; any other goes through `vecFilled`) |
 | `std.mem` | `Buffer` (a byte `Vec<U8>` with bounds-checked typed reads and writes, `b[i]`, `fill`, `copyFrom`, `slice`, `resize`, `append`, `indexOf`, `toString`, `==`), manual memory on `Usize` addresses (`alloc`, `allocZeroed`, `realloc`, `free`, `copy`, `fill`, `compare`, `loadU8..U64`, `storeU8..U64`), and `Arena` |
 | `std.math` | Float `sqrt`, rounding, `pow`, logarithms, trigonometry, IEEE constants; integer `pow`, `gcd`, `floorMod`, `isqrt`; each numeric type's `MAX` / `MIN`, lowered through the `__builtin_f64_*` family |
 | `std.term` | Terminal colour and text styles as `String` methods, and `colorEnabled()` |
-| `std.tuple` | `Tuple2`..`Tuple4`, `tuple2`..`tuple4`, `Copy` and `Eq` for them: what the tuple syntax stands for |
-| `std.key`, `std.ord`, `std.copy`, `std.eq`, `std.display`, `std.iter`, `std.default` | The `Key`, `Ord`, `Copy`, `Eq`, `Display`, `Iterator`, and `Default` bounds, including `==` on a struct and `for … in` over a user type |
+| `std.core.tuple` | `Tuple2`..`Tuple4`, `tuple2`..`tuple4`, `Copy` and `Eq` for them: what the tuple syntax stands for |
+| `std.core.key`, `std.core.ord`, `std.core.copy`, `std.core.eq`, `std.core.display`, `std.core.iter`, `std.core.default` | The `Key`, `Ord`, `Copy`, `Eq`, `Display`, `Iterator`, and `Default` bounds, including `==` on a struct and `for … in` over a user type |
 
-### There is no prelude
+### What needs no import
 
-`std.io` is an ordinary import. A program that prints nothing carries no I/O,
-which is what lets a target with no stdout link at all; see the comment above
-`resolveImports` in `src/driver/imports.psm`.
+`std.io` is an ordinary import: a program that prints nothing carries no I/O, which is what lets a target
+with no stdout link at all. What the language's syntax uses (`std/core`, `std/collections`,
+`std.string`, `std.unicode`) needs no import and is read only when a program names it
+([lazy loading](/runtime/standard-library#lazy-loading-the-prelude-and-packages)).
 
-The same applies to operators. `a == b`, `a + b`, `s[i]`, `s[a..<b]`, and
-`for c in s` on a `String` are each rewritten during semantic analysis into the
-`std.string` call they mean, so an operator is only as available as its module.
-The diagnostic names the missing import, not the function the rewrite was about
-to call.
+The same holds for operators. `a == b`, `a + b`, `s[i]`, `s[a..<b]` and `for c in s` on a `String` are
+rewritten during semantic analysis into `std.string` calls, which the module's marker brings in.
 
 ### One call may carry several values
 
@@ -216,7 +214,7 @@ would allocate and free a `String` per gap. A program that declares its own
 `separator` keeps it, and the marker turns itself off.
 
 It is a rewrite rather than `fn print<A: Display, B: Display>(a: A, b: B)`
-because that signature would make `std.io` import `std.display`, and through it
+because that signature would make `std.io` import `std.core.display`, and through it
 `std.string`. A hello-world reports 5 potential allocation sites today and 85
 with that import, paid by every program that prints.
 
@@ -230,26 +228,13 @@ stdout, it broke the manifest's one guarantee, that its first line is
 ### Standard-module search order
 
 `std.*` is compiler-owned rather than resolved relative to the importing
-program's source root. `standardModulePath` in `src/driver/imports.psm` searches
-in this order:
-
-| # | Looked for | Why |
-| ---: | --- | --- |
-| 1 | `<entry-dir>/std/<name>.psm`, when `<entry-dir>` is a Prismio checkout | A compiler checkout compiles against **its own** `std/` |
-| 2 | `std/<name>.psm` in each enclosing Prismio checkout, nearest first | The same, for an entry below the root such as `src/main.psm` |
-| 3 | `<toolchain>/stdlib/<name>.plib` | An installed toolchain's compiled module artifacts |
-| 4 | `<toolchain>/std/<name>.psm` | A build tree, where `build/gen2` sits beside `std/` |
-
-**Rules 1 and 2 apply only in a Prismio checkout** -- a directory holding
-`runtime/lang_runtime.c` beside its `std/`. That is load-bearing, because it makes
-the compiler's own build use the tree being built rather than whatever is
-installed. It used to be any directory: an application with a `std/io.psm` of its
-own got that one file from itself and every other module from the install.
-
-The same rules mean **a program inside a checkout never reads a `.plib`**, so a
-defect only the installed path has is invisible to anything built there. Test it
-from a directory with no `std/` above it. `prismio --version` prints the compiler
-directory and the standard library that resolves from the current directory.
+program's source root: it comes from the `stdlib/` beside the running compiler,
+`<compiler>/../stdlib` and then `<compiler>/stdlib`, as a `.plib` or, beside a
+bare generation, as source. A program inside a checkout reads the same library as
+one outside it, so a `std/` edit reaches programs after the next `prismio build`.
+Only a module checked or compiled on its own (`--module`) reads its siblings from
+its own tree. A program's own `std/` directory never answers for `std.*`.
+`prismio --version` prints the compiler directory and the library it resolves.
 
 ### The standard-module boundary
 
@@ -479,7 +464,7 @@ itself is Prismio. `prismio_rt_is_terminal(fd)` is `std.term`'s `isTerminal(fd)`
 `isatty` (`_isatty` on Windows) and nothing else, which is what the compiler's progress line
 needs, because a log that only renders ANSI must not receive a line rewritten with `\r`.
 
-**Float text is Prismio, and the C copy is for the console.** `std/float_text.psm`
+**Float text is Prismio, and the C copy is for the console.** `std/_fmt/float.psm`
 writes the shortest decimal that reads back as the same double, with at most
 `DBL_DIG` (fifteen) significant digits, and reads decimal, hexadecimal, `inf` and
 `nan` text back correctly rounded. It does both with exact decimal arithmetic
@@ -491,7 +476,7 @@ round-trip (`1.0 / 3.0`) prints fifteen. `toString`, `toString(places)`,
 
 `prismio_format_double` and the four `prismio_rt_*print*_float` functions in
 `runtime/lang_runtime.c` are still what `print(f)` and `println(f)` call, because
-`std.io` imports nothing and importing `std.float_text` there adds thirty-five
+`std.io` imports nothing and importing `std._fmt.float` there adds thirty-five
 functions to every program that prints. They print the same text: the two were
 compared on 1.1 million bit patterns. `str_from_double`, `str_from_double_fixed`,
 `str_double_valid` and `str_double_value` are no longer called by `std`; they stay
@@ -506,7 +491,7 @@ until a seed that does not reference them is published.
 | `list_str_data` `list_str_word` `list_push_str` `list_set_str` | Code generation only: `Vec<String>` element access, where the element is the 16-byte pair | — |
 | `list_capacity` `list_reserve` `list_shrink_to_fit` | Code generation only: `v.capacity`, `v.reserve(n)`, `v.shrinkToFit()` | — |
 | `list_insert` `list_insert_inline` `list_insert_inline_scalar` `list_insert_str` | Code generation only: `v.insert(i, x)`, one per push entry point; a bad index exits before the value is taken | — |
-| `list_truncate` `list_remove_at` | Code generation only: `v.truncate(n)`, `v.clear()`; `pop` and `removeAt` in `std.vec`. The trailing `now` argument is `0` (park) everywhere today | — |
+| `list_truncate` `list_remove_at` | Code generation only: `v.truncate(n)`, `v.clear()`; `pop` and `removeAt` in `std.collections.vec`. The trailing `now` argument is `0` (park) everywhere today | — |
 | `str_find_byte` `str_find_byte_pair` | Internal bounded-search accelerators | `borrow` |
 | `str_find_needle` | Internal short-needle search behind `strIndexOfFrom` | `bytes` |
 | `str_hash` | Code generation only: the half of `__builtin_string_hash` a pair cannot answer (a key past twelve bytes, a view, or a short string on the heap) | — |
@@ -524,7 +509,7 @@ until a seed that does not reference them is published.
 | `proc_wait` `proc_kill` | `Child.wait` `Child.kill` | → `Int` |
 | `proc_try_wait` | `Child.tryWait` → `Int?` | → `Int`; `PRISMIO_STILL_RUNNING` (−2) while the child runs, mapped to `none`. `waitpid(WNOHANG)`; Windows `WaitForSingleObject(h, 0)` |
 | `proc_read_some` | `Stream.readSome` | `produce(rt_free)`; `""` (allocated, never a literal) at end of file |
-| `poll_clear` `poll_add` `poll_wait` | `waitReadable` (std.poll) | Built a descriptor at a time like `proc_spawn_arg`, process-global and unlocked, ≤ 64. `poll(2)`; Windows polls pipes with `PeekNamedPipe` about once a millisecond. Descriptor 0 is ready when the stdin line reader holds bytes or has ended |
+| `poll_clear` `poll_add` `poll_wait` | `waitReadable` (std.task.poll) | Built a descriptor at a time like `proc_spawn_arg`, process-global and unlocked, ≤ 64. `poll(2)`; Windows polls pipes with `PeekNamedPipe` about once a millisecond. Descriptor 0 is ready when the stdin line reader holds bytes or has ended |
 | `stdio_binary` | `useBinaryStdio` | Windows `_setmode(_O_BINARY)` on descriptors 0 and 1; a no-op elsewhere |
 | `proc_read_all` | `Stream.readAll` | `produce(rt_free)` |
 | `proc_write` `proc_close` | `Stream.write` `Stream.close` | `bytes`; → `Int` |

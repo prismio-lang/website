@@ -94,7 +94,6 @@ And the Prismio side declares the C function and calls it:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 extern fn checksum_adler32(data: String bytes, length: Usize) -> U32
 

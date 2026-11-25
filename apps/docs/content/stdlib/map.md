@@ -1,6 +1,6 @@
 ---
 title: HashMap and HashSet
-description: The std.map hash table and the set built on it — creating one, map literals, its methods, O(1) removal, the Key bound its keys satisfy, and how a map owns its values.
+description: The std.collections.map hash table and the set built on it — creating one, map literals, its methods, O(1) removal, the Key bound its keys satisfy, and how a map owns its values.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-11-10"
@@ -8,9 +8,9 @@ tags: [standard-library, map, set, hashmap, hashset, collections, generics, trai
 related: [stdlib/vec, language/generics, language/traits]
 ---
 
-`HashMap<K, V>` is an associative container written in Prismio and shipped as `std/map.psm`. It is the first container in the language that is not built into the compiler, and it exists because [generics](/language/generics) do.
+`HashMap<K, V>` is an associative container written in Prismio and shipped as `std/collections/map.psm`. It is the first container in the language that is not built into the compiler, and it exists because [generics](/language/generics) do.
 
-Import it explicitly. So does `std.io`: there is no prelude, and every standard module is imported the same way.
+It is part of the language and [needs no import](/language/prelude).
 
 **Not available yet:** a sorted map. It is planned; sorting the keys gives a sorted traversal until then — see [what else is missing](/language/arrays-and-lists#not-available-yet). A set is [`HashSet`](#hashset), below.
 
@@ -19,9 +19,6 @@ Import it explicitly. So does `std.io`: there is no prelude, and every standard 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.map
-import std.option
-import std.string
 
 fn main() -> Int {
     let stock: HashMap<String, Int> = { "apples": 12, "pears": 4, "plums": 30 }
@@ -53,7 +50,6 @@ Five spellings, and they all build the same thing:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.map
 
 fn main() -> Int {
     let a = HashMap<String, Int>()              // the type, called
@@ -81,8 +77,6 @@ The type arguments come from the call or from the context. `let m = HashMap()` h
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.map
-import std.string
 
 fn main() -> Int {
     let ages: HashMap<String, Int> = {
@@ -107,7 +101,6 @@ fn main() -> Int {
 - **A key written twice is an error** when both are literals: *this key is already in the map literal*. Python keeps the second value silently, which is a classic bug. Two computed keys that happen to be equal cannot be seen at compile time; the later one wins, as `set` would.
 - **Order is preserved.** Entries go in in the order they are written, so iteration visits them in that order.
 - **A trailing comma is allowed**, and a literal may span lines.
-- **Needs `import std.map`**, like every other use of `HashMap`.
 
 A literal is sized once, for exactly its entries, so building it never grows the table.
 
@@ -150,9 +143,6 @@ A literal is sized once, for exactly its entries, so building it never grows the
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.map
-import std.option
-import std.string
 
 fn main() -> Int {
     let counts: HashMap<String, Int> = {}
@@ -200,8 +190,8 @@ All of these visit the entries in position order.
 
 ## Keys implement `Key + Copy`
 
-`HashMap<K: Key + Copy, V>` requires identity from `Key` in `std.key` and storage
-duplication from `Copy` in `std.copy`:
+`HashMap<K: Key + Copy, V>` requires identity from `Key` in `std.core.key` and storage
+duplication from `Copy` in `std.core.copy`:
 
 | Method | Meaning |
 |---|---|
@@ -209,15 +199,12 @@ duplication from `Copy` in `std.copy`:
 | `eq(self, other: Self) -> Bool` | Content equality. Not `==`, which compares pointers for `String`. |
 | `copyOf(self) -> Self` | Required by `Copy`. The map keeps its keys, and a parameter is a borrow, so an owned key must be duplicated on the way in. |
 
-`std.key` implements it for the integer types, `Char`, `Bool` and `String`. A user type becomes a
+`std.core.key` implements it for the integer types, `Char`, `Bool` and `String`. A user type becomes a
 key by implementing it — two blocks, no registration:
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.map
-import std.key
-import std.copy
 
 struct Point {
     x: Int,
@@ -251,11 +238,7 @@ require both implementations.
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.copy
 import std.io
-import std.key
-import std.map
-import std.string
 
 struct Point {
     x: Int,
@@ -300,7 +283,7 @@ fn main() -> Int {
 }
 ```
 
-`Hasher` has `writeInt`, `writeWide`, `writeBool`, `writeChar` and `writeString`; `std.key` implements `Hash` for the integer types, `Char`, `Bool` and `String`. `Hash` does not replace `Key`: equality is still `Key.eq`, and the table still asks `Key.hash`. It costs nothing over the hand-written fold (see the developer docs' performance decisions), and a key of a single word hashes exactly as before, so the table's locality for consecutive ids is untouched.
+`Hasher` has `writeInt`, `writeWide`, `writeBool`, `writeChar` and `writeString`; `std.core.key` implements `Hash` for the integer types, `Char`, `Bool` and `String`. `Hash` does not replace `Key`: equality is still `Key.eq`, and the table still asks `Key.hash`. It costs nothing over the hand-written fold (see the developer docs' performance decisions), and a key of a single word hashes exactly as before, so the table's locality for consecutive ids is untouched.
 
 **`Float` deliberately has no `Key` impl.** NaN is not equal to itself, so a NaN key could be
 inserted and never found again — a silently wrong answer. `HashMap<Float, V>` fails at the instantiation
@@ -313,9 +296,6 @@ with `Float does not implement \`Key\``.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.map
-import std.string
-import std.vec
 
 fn main() -> Int {
     let groups: HashMap<String, Vec<Int>> = {}
@@ -342,12 +322,7 @@ A value may be a `String`, a `Vec`, or a struct that owns a `String` — anythin
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.copy
 import std.io
-import std.map
-import std.option
-import std.string
-import std.vec
 
 struct Person {
     name: String,
@@ -426,13 +401,11 @@ A map's keys, values and slots are each a [`Vec`](/stdlib/vec) — the growable 
 
 ## HashSet
 
-`HashSet<K>` is a collection of distinct keys, in the same `std/map.psm` and under the same `import std.map`. It has the table `HashMap` has with the value column taken out, and the same bound on `K`: `Key + Copy`, so a `String` or a struct key is copied in and released with the set.
+`HashSet<K>` is a collection of distinct keys, in the same module, and needs no import either. It has the table `HashMap` has with the value column taken out, and the same bound on `K`: `Key + Copy`, so a `String` or a struct key is copied in and released with the set.
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.map
-import std.string
 
 fn main() -> Int {
     let seen = HashSet<String>()
@@ -473,7 +446,6 @@ fn main() -> Int {
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.map
 
 fn main() -> Int {
     let a: HashSet<Int> = HashSet()

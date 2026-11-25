@@ -1,6 +1,6 @@
 ---
 title: System calls
-description: The std.syscall module — the raw system-call instruction, and the calls of Linux and macOS by name, with no C library underneath.
+description: The std.sys module — the raw system-call instruction, and the calls of Linux and macOS by name, with no C library underneath.
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-11-03"
@@ -8,10 +8,10 @@ tags: [standard-library, low-level, syscall, linux, macos, freestanding]
 related: [stdlib, stdlib/asm, stdlib/raw, stdlib/mem, language/platform-blocks, guides/freestanding]
 ---
 
-`import std.syscall`. A system call asks the operating system's kernel to do something: write bytes to a descriptor, map memory, read a clock. The module gives you the instruction itself and the calls of two kernels by name. It calls nothing in the C runtime, so a [freestanding](/guides/freestanding) Linux program can use it.
+`import std.sys`. A system call asks the operating system's kernel to do something: write bytes to a descriptor, map memory, read a clock. The module gives you the instruction itself and the calls of two kernels by name. It calls nothing in the C runtime, so a [freestanding](/guides/freestanding) Linux program can use it.
 
 ```prismio
-import std.syscall
+import std.sys
 
 linux {
     let pid = linux.syscall.getpid()
@@ -36,7 +36,7 @@ The raw form takes the target's own number. Linux numbers differ between x86_64 
 A call answers an `I64`: what the kernel answered, with **a failure as `-errno` on every target**. Linux already works that way. macOS reports a failure through the carry flag and a positive errno, and the compiler's sequence negates it, so one check serves both:
 
 ```prismio
-import std.syscall
+import std.sys
 
 fn describe(result: I64) -> Int {
     if (syscallFailed(result)) { return syscallErrno(result) }
@@ -48,7 +48,7 @@ fn describe(result: I64) -> Int {
 
 ## Addresses and strings
 
-An address is a `Usize`, as in [`std.raw`](/stdlib/raw) and [`std.mem`](/stdlib/mem), so what `alloc` answers goes in as it is. A path is the address of a **NUL-terminated byte string**, not a `String`: build one in a `Buffer` or a block from `alloc`. Nothing is checked. A bad address or length is as undefined as in C.
+An address is a `Usize`, as in [`std.sys`](/stdlib/raw) and [`std.mem`](/stdlib/mem), so what `alloc` answers goes in as it is. A path is the address of a **NUL-terminated byte string**, not a `String`: build one in a `Buffer` or a block from `alloc`. Nothing is checked. A bad address or length is as undefined as in C.
 
 ## The calls
 
@@ -82,7 +82,7 @@ Supported targets are Linux and macOS on x86_64 and arm64. macOS arm64 is run by
 
 ## Where the numbers come from
 
-The numbers and constants are not typed by hand. `tools/gen_syscalls.py` reads them from the headers each kernel ships and writes `std/syscall.psm`:
+The numbers and constants are not typed by hand. `tools/gen_syscalls.py` reads them from the headers each kernel ships and writes `std/sys/syscall.psm`:
 
 - Linux x86_64 and arm64: the kernel's uapi `unistd_64.h` of each, as shipped in an Android NDK sysroot.
 - macOS: the SDK's `sys/syscall.h` (XNU's `syscalls.master`).

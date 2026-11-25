@@ -31,8 +31,6 @@ Bound a type parameter by a typelist, and take its values with `...`:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.display
 
 typelist Printable { Display }
 
@@ -93,7 +91,6 @@ When every argument has the same type, name the type and skip the list:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn glue(sep: String, ...parts: String) -> String {
     let mut out = ""
@@ -121,8 +118,6 @@ A pack can sit beside generic parameters of its own; they are solved from the fi
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.display
 
 typelist Printable { Display }
 
@@ -172,8 +167,6 @@ A pack names the list and the rule that was broken.
 
 <!-- prismio-check: fail -->
 ```prismio
-import std.display
-
 typelist Printable { Display }
 struct Opaque { x: Int }
 
@@ -189,13 +182,13 @@ The error is ``argument 2 has type `Opaque`, which is not in `Printable` ``. For
 
 ## In the standard library
 
-- `print`, `println`, `eprint` and `eprintln` take any number of printable arguments and separate them with a space (`import std.display`): `println("n =", n, "ok =", ok)`. One argument still calls the per-type overload in `std.io`.
+- `print`, `println`, `eprint` and `eprintln` take any number of printable arguments and separate them with a space: `println("n =", n, "ok =", ok)`. One argument still calls the per-type overload in `std.io`.
 - `max` and `min` take two or more integers (`import std.math`).
 - `concat` takes any number of strings. Two to six parts have hand-tuned overloads; seven or more use a pack. String interpolation is always one `concat`.
 
 ## Limits
 
-- **Functions of one name that each have a pack are overloads.** A call goes to the one whose list accepts all of its arguments. When more than one does, the pack of concrete types wins over a pack bounded by a trait, and then the one declared first; a fixed overload (no pack) beats them all. When none fits, the error is the first one's. This is how `std.io`'s `println` (builtin types and their optionals) and `std.display`'s (anything with a `Display`) share a name.
+- **Functions of one name that each have a pack are overloads.** A call goes to the one whose list accepts all of its arguments. When more than one does, the pack of concrete types wins over a pack bounded by a trait, and then the one declared first; a fixed overload (no pack) beats them all. When none fits, the error is the first one's. This is how `std.io`'s `println` (builtin types and their optionals) and `std.core.display`'s (anything with a `Display`) share a name.
 - A call may pass at most **128** variadic arguments. A pack function that calls itself with more arguments than it received (`f(...xs, 1)`) makes a longer function at each step and would never end; the 129th is an error that says so.
 - A typelist is checked where it is written, once: an entry that names nothing, a list that is empty, contains itself, repeats a type (`Int` and `Int?` are different types) or names an entry of a set is an error at the declaration. A `private` or `internal` list is as visible as a type: it can bound a pack in the file or package that declares it.
 - An error inside a pack function's body is reported once, however many arguments the body was repeated for.

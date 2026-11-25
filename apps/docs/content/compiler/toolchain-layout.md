@@ -3,7 +3,7 @@ title: Toolchain layout
 description: What an installed Prismio toolchain contains, why a compiler is a directory rather than a file, and how to read a missing-module error.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-13"
+lastUpdated: "2026-11-25"
 tags: [installation, packaging, runtime, stdlib]
 related: [start/installation, compiler/overview, compiler/bootstrap, stdlib]
 ---
@@ -15,7 +15,7 @@ A Prismio compiler is a **layout, not a file**. The executable resolves everythi
   bin/prismio                     the compiler
   lib/runtime/*.bc                LLVM bitcode merged into every program
   lib/runtime.hash                which sources those modules came from
-  stdlib/*.plib                   what `import std.*` resolves to
+  stdlib/**/*.plib                what `import std.*` resolves to
   bin/LLVM-C.dll                  Windows only
 ```
 
@@ -40,17 +40,15 @@ Two consequences are worth knowing:
 
 ## Why the standard library is `.plib`
 
-Each standard-library module installs as one compiled artifact — `stdlib/map.plib` for `std.map`. A PLIB holds two things: the module's **interface**, which the frontend still parses, and its compiled **bitcode**, which joins the same merge as the runtime.
+Each standard-library module installs as one compiled artifact — `stdlib/collections/map.plib` for `std.collections.map`. A PLIB holds two things: the module's **interface**, which the frontend still parses, and its compiled **bitcode**, which joins the same merge as the runtime.
 
 The interface is still source text because generics have to be instantiated against your concrete types — `HashMap<String, Int>` in your program cannot be pre-compiled in the library. Non-generic definitions come from the bitcode.
 
-The directory is flattened: `std.map` lives at `stdlib/map.plib`, with no `std/` component on disk. Never derive a module's logical name from its path.
+The folders are `std`'s own: `std.collections.map` lives at `stdlib/collections/map.plib`.
 
-## Inside a checkout, sources win
+## One library per compiler
 
-If you are working in a Prismio checkout, `import std.string` resolves to `std/string.psm` — the source — because imports search upward from your entry file before consulting the installed toolchain. A local standard-library edit therefore takes effect on your next build with no packaging step.
-
-Outside a checkout there is nothing to find, and the same import resolves to `stdlib/string.plib`. Both paths produce the same program; only the discovery differs.
+`std.*` always comes from the `stdlib/` beside the running compiler (`<compiler>/../stdlib`, then `<compiler>/stdlib`), wherever the program being built is. A program's own `std/` directory never answers for it, and no setting points anywhere else: a different library is a different compiler. A build of the compiler's checkout leaves a complete toolchain under `.prismio/build/`, so an edit to `std/` there reaches programs after the next `prismio build`.
 
 ## Reading a missing-module error
 

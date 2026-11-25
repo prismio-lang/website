@@ -271,7 +271,7 @@ structs too moved it twice: `fieldReleaseOf` declined the parser's copy of `umsL
 `lexer.tokens` in `umsParse` and leaked the token list, and the return walk declined
 `parseSource`'s lexer and parser, reached through every punned `Ptr` field of an `ASTNode`. Field keys are per type rather than per
 object, so the fact is conservative the usual way: any view stored into that field anywhere counts,
-and the cost is a leak. This is why `ok()`, `err()`, `okOr` and `mapErr` in `std.option` can leak a
+and the cost is a leak. This is why `ok()`, `err()`, `okOr` and `mapErr` in `std.core.option` can leak a
 payload in some programs and never free one twice. `binder_rewrap_probe.psm` pins the shape in the
 suite's `ownership_probes` check.
 

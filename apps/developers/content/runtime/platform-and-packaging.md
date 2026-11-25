@@ -2,10 +2,10 @@
 title: Runtime platforms and packaging
 description: Platform abstraction, the packaged and project-local toolchain layouts, artifact discovery, and native targets.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-10-02"
+version: "0.3.0"
+lastUpdated: "2026-11-25"
 tags: [runtime, platforms, packaging]
-related: [compiler/bootstrap, tooling/debugging-targets-and-build-tracing, start/development-setup]
+related: [runtime/standard-library, compiler/bootstrap, tooling/debugging-targets-and-build-tracing, start/development-setup]
 ---
 
 `runtime/prismio_platform.h` centralizes platform differences used by the runtime and build
@@ -19,7 +19,7 @@ threads, processes, paths, libraries, and object formats differ.
   bin/prismio                     the compiler
   lib/runtime/*.bc                one bitcode module per runtime translation unit
   lib/runtime.hash                the source hash those modules were built from
-  stdlib/*.plib                   one compiled artifact per standard-library module
+  stdlib/**/*.plib                one compiled artifact per standard-library module, std/'s folders kept
   bin/LLVM-C.dll                  Windows only; elsewhere LLVM is linked into bin/prismio
 ```
 
@@ -37,8 +37,8 @@ Until 2026-10-02 every macOS version came from the machine: the 0.1.0 archive sa
 
 - `PRISMIO_MACOS_FLOOR` (11.0) in `llvm-api-backend.c` is what a program targets: its object, a
   target's native C (`compile_native_sources`) and its link (`macos_min_flag`).
-  `MACOSX_DEPLOYMENT_TARGET` overrides it. `MACOS_FLOOR` in `tools/package.py` builds the runtime
-  bitcode and every `.plib` for the same version, and `tools/check_source_lists.py` compares
+  `MACOSX_DEPLOYMENT_TARGET` overrides it. `MACOS_FLOOR` in `tools/toolchain_layout.psm` builds the runtime
+  bitcode for the same version, and every `.plib` follows the compiler's floor, and `tools/check_source_lists.py` compares
   the two.
 - `macos_min` in `third_party/llvm-paths.json` (14.0) is what the compiler targets. It is the
   `minos` of the official LLVM release's own clang. `tools/setup_llvm.py` lowers the archives
@@ -51,7 +51,7 @@ refuses a macOS artifact above either floor, and a Windows one that imports `VCR
 `MSVCP*`. On Linux it prints the newest glibc version each binary needs.
 
 Everything is located relative to the running executable — `find_in_lib_dir` searches
-`<exe>/../lib` then `<exe>/lib`, and `standardModulePath` reads `<exe>/../stdlib` — so a prefix
+`<exe>/../lib` then `<exe>/lib`, and `std.*` resolves from `<exe>/../stdlib`, else `<exe>/stdlib` — so a prefix
 relocates as a unit and there is no installation path compiled in. **A lone `bin/prismio` is not a
 compiler**: it can build a compiler from a checkout, whose build.ums names every C source it needs,
 and cannot build a single ordinary program.
@@ -72,20 +72,21 @@ That is why building a compiler (unlike building a program) still needs a checko
 
 ## The local toolchain
 
-`prismio build` on a project that declares `toolchain.host` writes the same layout beside the host
-it promotes, with the profile directory as the `bin` directory:
+`prismio build` in this checkout leaves the same layout beside the host it promotes, with the
+profile directory as the `bin` directory:
 
 ```text
 .prismio/build/debug/prismio       the host
 .prismio/build/lib/runtime/*.bc
-.prismio/build/stdlib/*.plib
+.prismio/build/stdlib/**/*.plib
 ```
 
-`compiler_emit_local_toolchain` produces it, and the artifacts are byte-identical to what
-`tools/package.py` would ship for the same compiler. It exists because the host would otherwise be
-that lone binary: able to rebuild itself and unable to build a benchmark, a corpus program or a
-test fixture. It is also what carries an uncommitted `std/` or `runtime/` edit into the next
-program the project builds.
+The compiler does not produce it. The checkout's `build.ums` declares an `after` step on the
+compiler target that runs `tools/toolchain_layout.psm`, the same program `tools/package.py` runs
+for a release ([how the standard library is built](/runtime/standard-library)). It exists because
+the host would otherwise be a lone binary: able to rebuild itself and unable to build a benchmark,
+a corpus program or a test fixture. It is also what carries an uncommitted `std/` or `runtime/`
+edit into the next program the project builds.
 
 ## Targets
 
@@ -116,7 +117,7 @@ second one, and each switch is in one place:
 | native C flags | `compile_native_sources` | `-ffreestanding -fno-pic -fno-stack-protector` before the target's own flags |
 | object code | `llvm-api-backend.c`, `object_reloc_mode` | static relocation, `--target-features` as the target machine's feature string, `--code-model`, and a `noredzone` attribute on every defined function for `--no-red-zone` |
 | C-string arguments | `str_cstr_for_call` | no heap branch: a view too long for the scratch buffer is `unreachable`, because the only strings a freestanding program has are literals and they never take it. Without this an unoptimised or `-g` build named `str_clone_n` and `rt_free` |
-| `std` imports | `refuseHostedImport`, `src/driver/imports.psm` | every `std.*` module but the ones `freestandingSafeModule` lists is `P1094`, at the import, so it fires whether `std` is compiled from source or read from a `.plib` |
+| `std` imports | `refuseImportTier`, `src/driver/imports.psm` | a library module whose header does not say `freestanding` is `P1094`, at the import, so it fires whether `std` is compiled from source or read from a `.plib` |
 | failure core | `add_freestanding_panic_core` | `runtime/freestanding/panic.c` is added as a native source unless the program supplies one named `panic.c`; found in `lib/runtime/freestanding/` of an installed toolchain, or in a checkout's `runtime/freestanding/` |
 
 The file is outside `runtime/*.c` on purpose. `tools/check_source_lists.py` counts every `runtime/*.c`
@@ -124,13 +125,11 @@ as a compiler source that `build.ums` and both bootstrap scripts must list, and 
 the compiler.
 
 **Packaging.** `tools/package.py --freestanding-target <triple>` (repeatable) adds a `.plib` section for
-that triple to each module in `FREESTANDING_STD` and nothing to the others, and copies the rest of the freestanding
-sources (`libc.c`, `runtime.c`, `lang_runtime.c` and the two headers) beside the failure core. The failure core,
-`lib/runtime/freestanding/panic.c`, is in every package whether or not a triple was named, as it is in a project's own
+that triple to each module whose header says it is freestanding and nothing to the others, and copies the rest of the
+freestanding sources (`libc.c`, `runtime.c`, `lang_runtime.c` and the two headers) beside the failure core. The failure
+core, `lib/runtime/freestanding/panic.c`, is in every package whether or not a triple was named, and in a project's own
 layout: a freestanding program that fails links it. No sysroot is needed, because the triple has no C library to compile
-against. `tools/check_source_lists.py` fails when `FREESTANDING_STD` and `freestandingSafeModule` disagree.
-The dev-loop toolchain that `prismio build` leaves beside the project host does not carry the failure core
-or any bare-metal section yet; a build from a checkout finds both in the checkout.
+against. For a triple a toolchain was not packaged for, a module is compiled from the source its PLIB carries.
 
 **The manifest.** `ums_cli.psm`'s `configureUmsTargetLink` sets and clears everything a bare-metal target
 changes (`compiler_set_freestanding`, `ir_set_freestanding`, `ir_set_no_red_zone`, `ir_set_target_features`,
@@ -147,8 +146,8 @@ uses an atomic/replace-safe publish step so a failed build does not expose a par
 `find_in_lib_dir` resolves installed artifacts under `lib/`; `find_runtime_bitcode` builds the
 module-relative name, including the `<triple>/` component for an explicit target, and reports a
 miss as an installation error naming the file. `find_toolchain_entry` is the separate search for
-*repository* inputs — `runtime/*.c` and `std/*.psm` relative to the executable or the working
-directory — used only by the bootstrap and local-toolchain paths. Keeping the two apart is why
+*repository* inputs — `runtime/*.c` relative to the executable or the working directory — used
+only by the bootstrap paths. Keeping the two apart is why
 `<prefix>/runtime/` stays free: that path already means runtime **sources**.
 
 `compiler_runtime_source_hash` hashes the current runtime inputs; `compiler_installed_runtime_hash`

@@ -72,7 +72,7 @@ The Adaptive Inference Framework can select an implementation tier and exposes e
 
 User-written lifetime syntax, exceptions, macros, and a package *registry* are not implemented, and `async`/`await` runs each task on an operating-system thread rather than a scheduler. Generics, payload-carrying enum variants, optionals (`T?`) and `Result`, method-call syntax, `impl` blocks, generic traits with structural arguments and multiple bounds per type parameter, closures and closure bounds, slices, module namespacing and visibility, tasks, `async fn` with `await` and `scope { }`, blocking typed channels, freestanding builds, a language server and formatter, and the UMS package manifest all are. The pages for what remains missing are retained as roadmap contracts and are visibly marked **Coming Soon**.
 
-The twenty standard modules — `std.io`, `std.input`, `std.string`, `std.fs`, `std.process`, `std.time`, `std.math`, `std.vec`, `std.map`, `std.option` and the rest — are ordinary importable modules; `std.io` is an import rather than a prelude, so a program that names no I/O carries none. See [Standard library status](/stdlib) before assuming a module exists.
+The language's own types need no import: `String`, `Vec`, `HashMap`, optionals, tuples and the core traits. The library's capabilities are one import each, such as `std.io`, `std.fs`, `std.process`, `std.time` and `std.math`; a program that names no I/O carries none. See [Standard library status](/stdlib) before assuming a module exists.
 
 The current language does not provide tuple types, general non-owning references, or implicit numeric promotion. These limits are stated on the relevant reference pages instead of being hidden in a single roadmap.
 

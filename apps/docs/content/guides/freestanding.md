@@ -20,16 +20,16 @@ On top of that, [low-level programming](/language/low-level) gives it what hardw
 
 `Vec`, `String`, `HashMap` and [`std.mem`](/stdlib/mem) work too, once the program says where memory comes from: it defines `prismio_alloc`, `prismio_realloc` and `prismio_free`, and the build compiles Prismio's runtime for the program's target with no C library under it. [Memory and buffers](/stdlib/mem#in-a-freestanding-program) has the three functions and a bump allocator to start from. A program that imports none of these links no runtime at all.
 
-What talks to the system is out: a freestanding program may import every `std` module but `std.io`, `std.display`, `std.input`, `std.fs`, `std.process`, `std.time`, `std.term` and `std.math`.
+What talks to the system is out. A freestanding program may import every `std` module whose [header](/language/modules#module-headers) says `module freestanding`, which is every one but `std.io`, `std.task.poll`, `std.json`, `std.fs`, `std.process`, `std.time`, `std.term` and `std.math`.
 
 ```text
 error[P1094]: `std.io` cannot be imported by a `--freestanding` program
-  note: std.io, std.display, std.input, std.fs, std.process, std.time, std.term and std.math need an operating system or a C library
+  note: a library module without a `module freestanding` header needs an operating system or a C library
 ```
 
 ## A kernel written entirely in Prismio
 
-The hardware access in it comes from three modules that call nothing in the C runtime, so a kernel may import them and stay free of C: `import std.raw` for volatile access and addresses, `import std.asm` for assembly and `import std.port` for x86 port I/O. `import std.mem` is for plain loads and stores and for memory a program allocates, and it brings the runtime in, so a kernel that wants none leaves it out.
+The hardware access in it comes from three modules that call nothing in the C runtime, so a kernel may import them and stay free of C: `import std.sys` for volatile access and addresses, `import std.sys` for assembly and `import std.sys` for x86 port I/O. `import std.mem` is for plain loads and stores and for memory a program allocates, and it brings the runtime in, so a kernel that wants none leaves it out.
 
 This one runs on QEMU's 64-bit Arm `virt` board. There is no C file in it. The entry point is a `naked` function in the section the linker script starts the image with, the serial port is a volatile store to the UART's data register, the exit is a semihosting call, and the failure hook is an `export`ed function:
 
@@ -226,7 +226,7 @@ Prismio is measured against C and Rust on this same bare-metal target, counting 
 
 ## Packaging for a bare-metal triple
 
-An installed toolchain needs a section of each allowed `std` module for your triple, and the failure core. `tools/package.py` builds both with no sysroot, because a freestanding triple has no C library to compile against:
+A toolchain packaged for your triple carries a compiled section of each freestanding `std` module and the failure core, and a module it was not packaged for is compiled from the source its `.plib` carries. `tools/package.py` builds both with no sysroot, because a freestanding triple has no C library to compile against:
 
 ```bash
 python3 tools/package.py --compiler <compiler> --out <dir> \

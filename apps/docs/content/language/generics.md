@@ -93,8 +93,6 @@ At a call, type arguments are normally inferred from the types of the arguments 
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.vec
-
 fn firstOr<T>(items: Vec<T>, fallback: T) -> T {
     if (items.isEmpty) { return fallback }
     return items[0]
@@ -110,8 +108,6 @@ The same structural inference applies to `Slice<T>` parameters and return types:
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.vec
-
 fn first<T>(items: Slice<T>) -> T {
     return items[0]
 }

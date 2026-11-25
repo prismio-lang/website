@@ -315,8 +315,6 @@ A fieldless enum is an integer underneath, so `Copy`, `Eq` and `Key` need no `im
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.map
-
 enum Level { Low, Mid, High }
 
 fn main() -> Int {

@@ -280,7 +280,7 @@ fn main() -> Int {
 
 ## In a freestanding program
 
-A [`--freestanding`](/guides/freestanding) program, such as a kernel, can import `std.mem`, and with it `std.vec`, `std.map` and `std.string`. The build then compiles Prismio's runtime for the program's own target, with no C library under it. The memory comes from the program: it defines three functions, and every `Vec`, `String`, `Buffer` and `alloc` goes through them.
+A [`--freestanding`](/guides/freestanding) program, such as a kernel, can import `std.mem`, and with it `std.collections.vec`, `std.collections.map` and `std.string`. The build then compiles Prismio's runtime for the program's own target, with no C library under it. The memory comes from the program: it defines three functions, and every `Vec`, `String`, `Buffer` and `alloc` goes through them.
 
 | Function | Answers |
 | --- | --- |

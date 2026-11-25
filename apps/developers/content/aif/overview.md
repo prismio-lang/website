@@ -22,8 +22,6 @@ You do not write anything to get this. The analysis reads the program you alread
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 struct Point { x: Int, y: Int }
 
 fn label(n: Int) -> String {

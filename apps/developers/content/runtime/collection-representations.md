@@ -17,7 +17,7 @@ the type kind is `TypeKind.LIST`, its key is `List<...>`, the header is `RtList`
 points are `list_*`. The rename was surface-only so that mangled symbols, AIF type keys and the
 Python oracle did not move — see `COLLECTIONS.md` in the compiler repository. The method surface a
 program uses (`v.push(x)`, `v.insert(i, x)`, `v.length`) is lowered onto the functions below in
-`src/sema/vec.psm`. An array's methods are `std.vec` functions that take its length beside it, supplied
+`src/sema/vec.psm`. An array's methods are `std.collections.vec` functions that take its length beside it, supplied
 at the call by `src/sema/array.psm`; a slice's are the Vec's over `Slice<T>`. Neither touches the
 runtime: they read through `items[i]`, and the in-place ones write through `slice_set` or the array's
 element address.
@@ -37,7 +37,7 @@ why capacity and arena high-water measurement matter.
 
 ## Maps
 
-`HashMap<K, V>` is written in Prismio (`std/map.psm`), not in the runtime: two dense parallel `Vec`s of
+`HashMap<K, V>` is written in Prismio (`std/collections/map.psm`), not in the runtime: two dense parallel `Vec`s of
 keys and values in insertion order, and an open-addressed table of indices into them with triangular
 probing and tombstones. Removal swap-removes the dense entry. `K: Key + Copy` and `V: Copy` are bounds the
 compiler checks at the instantiation.
@@ -58,10 +58,10 @@ of it is consumed where it stands (a `copyOf`; a call that answers a scalar or a
 view nor can store into the column, by a call graph over the module; a scalar read; or a `let` with no store in its
 scope), and it is created fresh. A `HashMap`'s two columns, a `HashSet`'s and any struct's qualify the same way. Twenty
 thousand replacements of one `String` value peak at 552 bytes, against 749 KB when the element is parked with its
-container; `PRISMIO_COLUMN_TRACE=1` prints each column's verdict and the use that kept one open. `std/map.psm` is written
+container; `PRISMIO_COLUMN_TRACE=1` prints each column's verdict and the use that kept one open. `std/collections/map.psm` is written
 to pass the proof, not to promise it: `keyAt`, `valueAt`, `keys()`, `values()`, `for key in set` and the `update`,
 `retain` and `modify` closures see copies or the stored value only where the closure cannot store into the map. A
-column used with a `std.vec` function (`pop`, `removeAt`, `sorted`) or declared `public` still parks.
+column used with a `std.collections.vec` function (`pop`, `removeAt`, `sorted`) or declared `public` still parks.
 
 **A map literal that owns something is a producer.** `{ word(1): word(2) }` lowers to `mapEntriesN(k0, v0, ...)` for
 each run of up to twelve entries, merged by `mapMerge` (`src/sema/maps.psm`), as a Vec literal is one `vecOf`: every
@@ -156,7 +156,7 @@ whose elements own nothing, discard without parking.
 
 The `now` argument is the other half of that rule: `1` releases at once. Codegen passes `0`
 everywhere today (`vecRemovalReleasesNow` in `src/ir/expr.psm`); passing `1` where no element view
-can be live is `COLLECTIONS.md` step 1e. `pop` and `removeAt` are `std.vec` functions over `T: Copy`
+can be live is `COLLECTIONS.md` step 1e. `pop` and `removeAt` are `std.collections.vec` functions over `T: Copy`
 that `copyOf` the element before removing it, so the value handed back is a copy.
 
 The grave fields are appended to `RtList`, after the prefix codegen reads

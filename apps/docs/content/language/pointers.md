@@ -4,7 +4,7 @@ description: "Ptr<T>, the typed pointer: never null, read through by default, wr
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-10-22"
-tags: [pointers, ptr, volatile, atomics, low-level, ffi, std.raw]
+tags: [pointers, ptr, volatile, atomics, low-level, ffi, std.sys]
 related: [language/low-level, language/ffi, language/types, language/structs, language/generics, stdlib/raw, stdlib/mem, guides/freestanding]
 ---
 
@@ -100,7 +100,7 @@ extern fn calloc(count: Usize, size: Usize) -> Ptr<mut Header>
 
 From a [`Buffer`](/stdlib/mem) (`buffer.pointer`) or a block from `alloc`, which hand out typed pointers into memory they own.
 
-Or from an address, with the functions below. A file that has not written `import std.raw` cannot call them, and that import is the `unsafe` marker:
+Or from an address, with the functions below. A file that has not written `import std.sys` cannot call them, and that import is the `unsafe` marker:
 
 | Function | Meaning |
 |---|---|
@@ -112,7 +112,7 @@ Or from an address, with the functions below. A file that has not written `impor
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.raw
+import std.sys
 
 fn word(p: Ptr<U8>) -> U32? {
     // A byte pointer is only a `Ptr<U32>` if its address says so.
@@ -138,7 +138,7 @@ A pointer's address and its motion are methods, never operators, so `p + 1` cann
 | `p.isAligned(a)` | Whether the address is a multiple of `a`, a power of two. |
 | `p.sameAs(q)` | Whether both point at the same place. |
 
-The ones that step somewhere the compiler cannot vouch for need `import std.raw`, like the constructors above:
+The ones that step somewhere the compiler cannot vouch for need `import std.sys`, like the constructors above:
 
 | Method | Meaning |
 |---|---|
@@ -150,7 +150,7 @@ Without the import, `p.offset(1)` is an error whose note names `advance(n, limit
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.raw
+import std.sys
 
 fn sum(items: Ptr<Int>, count: Int) -> Int {
     let mut total = 0
@@ -173,7 +173,7 @@ A **volatile pointer** is how a device is written. Every access through a `Ptr<v
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.raw
+import std.sys
 
 repr(C) struct Uart {
     data: U32,
@@ -188,7 +188,7 @@ fn send(uart: Ptr<mut volatile Uart>, byte: U8) {
 
 fn counter(c: Ptr<mut Int>) -> Int {
     c.writeVolatile(1)                  // the one-off form, on a pointer that is not volatile
-    return c.atomicAdd(1, AtomicOrder.AcqRel)   // the old value; see std.raw for the orderings
+    return c.atomicAdd(1, AtomicOrder.AcqRel)   // the old value; see std.sys for the orderings
 }
 
 fn main() -> Int {
@@ -196,7 +196,7 @@ fn main() -> Int {
 }
 ```
 
-`p.readVolatile()` and `p.writeVolatile(v)` are the one-off forms. `p.atomicLoad(order)`, `atomicStore`, `atomicSwap`, `atomicAdd`, `atomicSub`, `atomicAnd`, `atomicOr`, `atomicXor` and `atomicCompareExchange` are the atomic ones, with the ordering written at the call as a variant of `AtomicOrder` ([`std.raw`](/stdlib/raw)).
+`p.readVolatile()` and `p.writeVolatile(v)` are the one-off forms. `p.atomicLoad(order)`, `atomicStore`, `atomicSwap`, `atomicAdd`, `atomicSub`, `atomicAnd`, `atomicOr`, `atomicXor` and `atomicCompareExchange` are the atomic ones, with the ordering written at the call as a variant of `AtomicOrder` ([`std.sys`](/stdlib/raw)).
 
 A volatile pointer stays volatile: it does not become the opaque `Ptr`, and `cast` takes it only to another volatile pointer.
 
@@ -221,7 +221,7 @@ fn main() -> Int {
 
 **A `Slice` view of a pointer.** A `Slice<T>` is a handle to a Prismio list header with an offset and a length, and every element access goes through that list, so a bare pointer and a count have nothing to be a view of. It needs a second view representation over foreign memory and the borrow rules for one, which is a design of its own. Until then, a pointer you step by hand (`advance` with a limit) is the bounded loop, and a `Buffer` is the checked container.
 
-**`*p`, `p->field`, `&x`.** You cannot take the address of a local, and a pointer never converts from an `Int`. Addresses come from foreign code, an allocator, or `std.raw`.
+**`*p`, `p->field`, `&x`.** You cannot take the address of a local, and a pointer never converts from an `Int`. Addresses come from foreign code, an allocator, or `std.sys`.
 
 **Checks for a dangling pointer or an index past the end.** A typed pointer is unchecked for use after free and for bounds.
 
@@ -233,7 +233,7 @@ fn main() -> Int {
 | `P4001` | ``cannot assign Int to `Ptr<mut Int>`: that would replace the pointer`` (write it with `p.store(value)`) |
 | `P4001` | ``a pointer cannot point at String, which owns memory`` |
 | `P4001` | ``both operands of `==` are pointers`` (`p.sameAs(q)` compares where they point, `p.load()` what they point at) |
-| `P4001` | ``` `offset` steps a pointer somewhere the compiler cannot vouch for, which is `std.raw`'s: add `import std.raw` ``` |
+| `P4001` | ``` `offset` steps a pointer somewhere the compiler cannot vouch for, which is `std.sys`'s: add `import std.sys` ``` |
 | `P4001` | ``cannot cast `Ptr<mut U8>` to `Ptr<mut U64>`: `U64` needs 8-byte alignment, and `U8` promises 1`` (use `castAligned` or `castUnchecked`) |
 | `P4001` | ``cannot cast `Ptr<mut volatile U32>` to `Ptr<mut U32>`: it is volatile`` |
 | `P4001` | ``no overload of `takes` accepts these argument types`` (a read-only `Ptr<T>` passed where the opaque `Ptr` is wanted) |

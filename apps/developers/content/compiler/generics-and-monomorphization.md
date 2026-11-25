@@ -106,8 +106,6 @@ trait and where to add it:
 
 <!-- prismio-check: fail -->
 ```prismio
-import std.string
-
 trait Show { fn show(self) -> Int }
 
 impl Show for Int {
@@ -264,18 +262,18 @@ accepts such a closure and a bound `F: Fn(A) -> R` never does
   not `F: Fn(Int) -> Int` `` (`tests/neg_195_callable_bound.psm`).
 
 It works in a `where` clause and as `impl Fn(...)` on a parameter. The syntax landed in two steps,
-as new syntax must: the frontend first, then a seed refresh, and only then `std/option.psm`'s
+as new syntax must: the frontend first, then a seed refresh, and only then `std/core/option.psm`'s
 `Result.map`, `Result.andThen` and `Result.mapErr`. `tests/test_192_callable_bounds.psm` covers the language half.
 
 **A `T?` parameter is solved from an optional, and only from one.** `monoMatchParam` reads `v: T?`
 against `Int?` as `T = Int`, not `T = Int?`; against a bare `none` it says nothing; and against a
 bare value, which a call would wrap into the optional, it also says nothing. That last rule is
-what lets `std/option.psm` declare `map<T, U, F: Fn(T) -> U>(o: T?, f: F) -> U?` without capturing
+what lets `std/core/option.psm` declare `map<T, U, F: Fn(T) -> U>(o: T?, f: F) -> U?` without capturing
 every `a.map(f)` in the program: a template is resolved before overload resolution, so one that
 accepted any receiver would shadow a type's own `map` (`tests/test_192_callable_bounds.psm`).
 `unwrapOr` on a scalar's `T?` is the compiler's own, answered by `semaCheckBuiltinCall`, and
 `semaIsScalarUnwrapOr` keeps the template from being resolved first, so a program that never
-imported `std.option` still has it.
+imported `std.core.option` still has it.
 
 **An array is not a type argument of a type.** `monoArgsHoldArray` runs where a written type with
 type arguments is resolved (`semaAnnotationInner` in `src/sema/types.psm`) and refuses an unsized

@@ -5,7 +5,7 @@ status: stable
 version: "0.3.0"
 lastUpdated: "2026-10-25"
 tags: [standard-library, json, parsing, serialization]
-related: [stdlib/strings, stdlib/option, stdlib/input]
+related: [stdlib/strings, stdlib/option, stdlib/io]
 ---
 
 `import std.json`. `parseJson` reads a document; `JsonWriter` writes one. The parser follows RFC 8259 strictly — no comments, no trailing commas, no raw control characters in a string, no leading zeros — and says where the first mistake is.
@@ -14,8 +14,6 @@ related: [stdlib/strings, stdlib/option, stdlib/input]
 ```prismio
 import std.io
 import std.json
-import std.option
-import std.string
 
 fn main() -> Int {
     let doc = parseJson("{\"method\": \"initialize\", \"params\": {\"processId\": 4242}}")

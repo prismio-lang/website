@@ -218,8 +218,6 @@ Three more kinds of arm *test* the value instead of naming it:
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 enum Shape { Circle(Int), Rect(Int, Int), Empty }
 
 fn bucket(n: Int) -> String {
@@ -269,8 +267,6 @@ What a variant carries can itself be matched: a variant pattern, or a number or 
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 enum Inner { A(Int), B(String), None }
 
 enum Outer { Wrap(Inner), Two(Inner, Int), Plain(Int) }

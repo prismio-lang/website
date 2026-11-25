@@ -10,13 +10,12 @@ related: [stdlib/option, language/enums, language/optionals, language/generics, 
 
 Prismio has no exceptions, no `try`/`catch`, and no propagation operator. Failure is a value: a function that can fail returns [`Result<T, E>`](/stdlib/option), and a function whose answer may be absent returns an [optional](/language/optionals), `T?`.
 
-`Result` is an ordinary generic enum with payload-carrying variants, defined in `std/option.psm`. Nothing about it is built into the compiler. A `T?` is the language's own.
+`Result` is an ordinary generic enum with payload-carrying variants, defined in `std/core/option.psm`. Nothing about it is built into the compiler. A `T?` is the language's own.
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
 
-import std.option
 
 fn half(n: Int) -> Result<Int, String> {
     if (n % 2 != 0) { return Result.Err("odd") }
@@ -45,9 +44,7 @@ fn main() -> Int {
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.option
 import std.process
-import std.string
 
 fn sign(n: Int) -> String {
     if (n > 0) { return "+" }
@@ -106,8 +103,6 @@ Use `T?` when there is nothing to say about *why* the value is missing, and `Res
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.option
-
 fn half(n: Int) -> Result<Int, String> {
     if n % 2 != 0 { return Result.Err("odd") }
     return Result.Ok(n / 2)

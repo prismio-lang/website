@@ -66,7 +66,6 @@ Prismio uses the words `and` and `or`, not `&&` and `||`. `not` is a second spel
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.option
 
 fn main() {
     let found: Int? = none
@@ -77,7 +76,7 @@ fn main() {
 }
 ```
 
-The result is a `T` when `b` is a `T`, and a `T?` when `b` is one. `??` needs `import std.option`, because it is a call to `optionCoalesce` in that module, and its left side must be an optional: `5 ?? 6` is refused.
+The result is a `T` when `b` is a `T`, and a `T?` when `b` is one. `??` is a call to the library's `optionCoalesce`, which needs no import, and its left side must be an optional: `5 ?? 6` is refused.
 
 ## Bitwise operators and shifts
 
@@ -170,7 +169,6 @@ them allocate exactly as the call they stand for does.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let name = "prismio"

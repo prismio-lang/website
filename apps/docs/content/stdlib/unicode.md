@@ -17,7 +17,7 @@ from the Unicode Character Database — and a program that lays out no columns a
 compares no user-entered text should not build them.
 
 The module implements **Unicode 18.0.0**. `unicodeVersion()`, from
-`std.unicode_tables`, returns that string.
+`std._unicode.properties`, returns that string.
 
 ## Three counts, all correct
 
@@ -33,8 +33,6 @@ The module implements **Unicode 18.0.0**. `unicodeVersion()`, from
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.unicode
 
 fn main() -> Int {
     let cjk = "日本"
@@ -85,8 +83,6 @@ else is the sum of its scalars' widths.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.unicode
 
 fn main() -> Int {
     println("👨‍👩‍👧".scalarCount)
@@ -134,8 +130,6 @@ already in this.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.unicode
 
 fn main() -> Int {
     let composed = "é"
@@ -172,7 +166,7 @@ Normalize once, where text enters the program, and compare afterwards.
 
 ## Where the tables come from
 
-`tools/generate_unicode_tables.py` writes `std/unicode_tables.psm` from the
+`tools/generate_unicode_tables.py` writes `std/_unicode/properties.psm` from the
 official Unicode Character Database. **The version is pinned in the generator**,
 along with the SHA-256 of every source file it reads, and every generated file
 records the version, the sources, their hashes and the generator's own hash. The

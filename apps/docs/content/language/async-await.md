@@ -16,7 +16,6 @@ what makes it safe to start a task from a block of code.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 struct User {
     id: Int,

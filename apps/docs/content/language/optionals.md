@@ -16,7 +16,6 @@ it.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.option
 
 fn half(n: Int) -> Int? {
     if (n % 2 != 0) { return none }
@@ -74,8 +73,8 @@ A [conversion that can fail](/language/conversions) produces one: `300 as U8?` i
 | `o == none`, `o != none` | whether it is absent |
 | `o ?? fallback` | the value, or `fallback` when it is `none` |
 | `expect(o)` | the value, or a [panic](/language/error-handling#when-the-program-cannot-go-on) naming the line when it is `none` |
-| `o.expect("message")` | the value, or a panic that prints `message` when it is `none` (`import std.option`) |
-| `o.unwrapOr(fallback)` | the value, or `fallback`: `??` as a method call (a reference's needs `import std.option`) |
+| `o.expect("message")` | the value, or a panic that prints `message` when it is `none` |
+| `o.unwrapOr(fallback)` | the value, or `fallback`: `??` as a method call (for a number and a reference alike) |
 | `a == b` | equal when both are `none`, or both present with equal values (a scalar `T?`) |
 
 Comparing with `none` does not narrow the type: `expect` is still needed after
@@ -118,7 +117,6 @@ and stops at the first value, so a chain is a list of places to look:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.option
 import std.process
 
 fn find(key: String) -> String? {
@@ -149,7 +147,6 @@ fn main() {
   and `line ?? exit(1)` safe to write.
 - **It binds looser than arithmetic and tighter than a comparison**: `a ?? b + 1` is
   `a ?? (b + 1)`, and `a ?? b == c` is `(a ?? b) == c`.
-- **It needs `import std.option`**, because `a ?? b` is a call to `optionCoalesce` there.
   A String result is the optional's own, or the fallback: it borrows from them as the
   result of any function that returns one of its arguments does.
 
@@ -163,7 +160,6 @@ scalar, with no allocation per element. The standard library knows about it:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.vec
 
 fn main() -> Int {
     let mut readings: Vec<Int?> = [3, none, 1]

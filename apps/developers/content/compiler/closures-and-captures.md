@@ -107,7 +107,6 @@ the closure literal:
 <!-- prismio-check: fail -->
 ```prismio
 import std.io
-import std.string
 
 fn run<F>(f: F) -> Int {
     return f()
@@ -221,7 +220,6 @@ takes the closure as a type parameter. Semantic analysis accepts that:
 
 ```prismio
 import std.io
-import std.string
 
 fn wrapper<F>(f: F, s: String) -> Int {
     return strLength(f(s))
@@ -255,7 +253,6 @@ same way, with no closure anywhere in the program:
 
 ```prismio
 import std.io
-import std.string
 
 fn measure<T>(x: T, s: String) -> Int {
     return strLength(s)

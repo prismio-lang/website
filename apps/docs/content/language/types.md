@@ -5,7 +5,7 @@ status: stable
 version: "0.3.0"
 lastUpdated: "2026-11-12"
 tags: [types, integers, arbitrary-width, floats, bool, string]
-related: [stdlib/number-text, language/arrays-and-lists, language/structs, language/optionals, language/conversions, specification/type-system]
+related: [stdlib/fmt, language/arrays-and-lists, language/structs, language/optionals, language/conversions, specification/type-system]
 ---
 
 Prismio is statically typed. Every binding, expression, parameter, field, and return value has a compiler-known type, and a type error is reported before LLVM code generation. User-defined structs and enums are nominal: a `Color` is not an `Int`, and one enum is not another.
@@ -132,12 +132,11 @@ fn main() -> Int {
 
 Converting a `Float` to one saturates at that width's bounds and sends NaN to 0, as it does for the named integers, and `x as Int<24>?` answers `none` when `x` does not fit.
 
-**Printing.** Up to 64 bits, `print`, `println`, `toString` and `as String` work as they do for any integer, with no import: the value converts to `I64` or `U64` first. Past 64 bits there is no machine integer to print through, so those calls use `std.number_text`, and a file that prints a wider integer must `import std.number_text`:
+**Printing.** Up to 64 bits, `print`, `println`, `toString` and `as String` work as they do for any integer, with no import: the value converts to `I64` or `U64` first. Past 64 bits there is no machine integer to print through, so those calls use `std.core.number`, and a file that prints a wider integer must `import std.core.number`:
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.number_text
 
 fn main() -> Int {
     let big: UInt<128> = 340282366920938463463374607431768211455
@@ -177,7 +176,7 @@ fn main() -> Int {
 }
 ```
 
-`print`, `println` and `toString` of `F16`, `F32`, `BF16` and `F128` come from `std.number_text` (`import std.number_text`). They print the fewest digits that read back as the same number *in that type*: an `F32` written `0.1` prints `0.1`, where its widening to a double would show `0.10000000149011612`. An `F128` prints as the double nearest it.
+`print`, `println` and `toString` of `F16`, `F32`, `BF16` and `F128` need nothing beyond `import std.io` for the printing. They print the fewest digits that read back as the same number *in that type*: an `F32` written `0.1` prints `0.1`, where its widening to a double would show `0.10000000149011612`. An `F128` prints as the double nearest it.
 
 `Float` is an IEEE 754 binary64 value (ISO/IEC 60559), the same type as C's `double`. Arithmetic, `%` and ordered comparisons operate on two values of one float type; explicitly cast integers before mixing them with a float.
 
@@ -290,7 +289,7 @@ fn main() -> Int {
 
 `t.0` and `t.1` are the elements, `let (q, r) = …` takes a tuple apart (and nests: `let ((a, b), c) = ((1, 2), 3)`; a struct pattern may sit inside, `let (Point { x, y }, n) = …`), and `t.0 = 7` assigns one on a `let mut`. A tuple of `Copy` elements is `Copy`, so it can go in a `Vec<(Int, Int)>`; a tuple of `Eq` elements compares with `==`.
 
-A tuple is not a new kind of value. `(Int, String)` is [`Tuple2<Int, String>`](/stdlib/tuple), a generic struct with fields `_0` and `_1`, and `(1, "a")` is the call `tuple2(1, "a")`; the parser writes those spellings, so a tuple has a struct's layout, moves like one and owns what its elements own. A file that writes a tuple imports `std.tuple` without being asked, since nothing else in it could define the type.
+A tuple is not a new kind of value. `(Int, String)` is [`Tuple2<Int, String>`](/stdlib/tuple), a generic struct with fields `_0` and `_1`, and `(1, "a")` is the call `tuple2(1, "a")`; the parser writes those spellings, so a tuple has a struct's layout, moves like one and owns what its elements own. A file that writes a tuple imports `std.core.tuple` without being asked, since nothing else in it could define the type.
 
 Two to four elements: past that, name the fields in a struct. There is no one-element tuple (`(x)` is `x`) and no `()`. Elements are numbered from zero, and `t.0.1` reaches the second element of the first.
 

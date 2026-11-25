@@ -218,8 +218,7 @@ A C function that ends in `...` is declared with a bare `...` after its named pa
 ```prismio
 import std.io
 import std.mem
-import std.raw
-import std.string
+import std.sys
 
 extern fn snprintf(buffer: Ptr, size: Usize, format: String borrow, ...) -> Int
 
@@ -242,5 +241,5 @@ extern fn strlen(text: String borrow) -> Usize
 extern fn strlen(block: Ptr) -> Usize
 ```
 
-Two declarations whose parameters are written alike are one declaration, so two modules may each declare the externs they use. For the address of a function (an operations table, a callback) and a pointer to a string literal, see `functionAddress("name")` and `cString("literal")` in `std.raw`.
+Two declarations whose parameters are written alike are one declaration, so two modules may each declare the externs they use. For the address of a function (an operations table, a callback) and a pointer to a string literal, see `functionAddress("name")` and `cString("literal")` in `std.sys`.
 

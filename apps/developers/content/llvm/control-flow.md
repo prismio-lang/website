@@ -191,8 +191,6 @@ fall-through branch of an `if`:
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 fn greetLen(name: String) -> Int {
     let greeting: String = "hi ".concat(name)
     if (greeting.length > 100) {

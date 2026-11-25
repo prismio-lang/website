@@ -110,7 +110,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1070` | error | `as` names a module, and `x` is not one | `as` renames a whole module. Drop it from a selective import, or alias the module the declaration comes from |
 | `P1071` | error | `x` is already the name of a module, so it cannot also be an alias | `x.f(y)` would mean two things. Pick an alias no module in the project has |
 | `P1072` | error | an import group names modules, and `x` is a declaration inside `y` | A `{ ... }` group lists modules. Import a single declaration with its own `import y.x` |
-| `P1094` | error | `std.x` cannot be imported by a `--freestanding` program | The module needs an operating system or a C library: std.io, std.display, std.input, std.fs, std.process, std.time, std.term or std.math. The rest of `std` is available; see [Freestanding programs](/guides/freestanding) |
+| `P1094` | error | `std.x` cannot be imported by a `--freestanding` program | The module needs an operating system or a C library: its header does not say `module freestanding`. These are `std.io`, `std.task.poll`, `std.json`, `std.fs`, `std.process`, `std.time`, `std.term` and `std.math`; see [Freestanding programs](/guides/freestanding) |
 
 ### Building and running one file
 
@@ -143,7 +143,24 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1117` | error | `build` is reserved for the values in build.ums, and this project has a module of that name | `import build` always means the manifest. Rename your module |
 | `P1118` | error | `import build` needs a valid build.ums: x | The import reads `project` values from the manifest found at or above the file. Fix the manifest the message names, or add one |
 | `P1119` | error | `library-source` takes the .plib file and the name of its module | `prismio library-source <file.plib> <module>` prints the source a compiled library module carries; it is what the language server uses to show a definition in the library |
-| `P1120` | error | cannot read the interface of file.plib: x | The file is missing, is not a PLIB v3 artifact, or holds another module than the one named. The message says which |
+| `P1120` | error | cannot read the interface of file.plib: x | The file is missing, is not a PLIB v4 artifact, or holds another module than the one named. The message says which |
+| `P1121` | error | this program reads more than N source files; `build` was not read | The program is over the source-file limit. Split it, or import fewer modules |
+| `P1122` | error | `x` is sealed inside `y` | A module whose path has a segment beginning with `_` can be imported only from the modules under that segment's parent |
+| `P1124` | error | the standard library declares no `lang("id")` item, which this needs | The library beside the compiler lacks a declaration the language needs. Reinstall Prismio |
+| `P1125` | error | this syntax needs `import std.x` | The syntax is a call to a library declaration the toolchain's library did not supply. Add the import the note names, or reinstall |
+| `P1126` | error | `--emit` takes `plib`, not x | `--emit plib` is the only kind |
+| `P1127` | error | `--emit plib` needs `--module <name>` and `-o <out.plib>` | Give both |
+| `P1128` | error | cannot create the directory of out.plib | The output's directory cannot be made |
+| `P1129` | error | after step N of target `x` failed (`y`), exit status M | An [`after` step](https://developers.prismio.org/tooling/build-manifest#after-steps) failed, so the build failed |
+| `P1130` | error | this module is `module freestanding`, so it cannot import `std.x`, which is hosted | A module imports only modules that need no more than it does, by their [header](/language/modules#module-headers) |
+| `P1131` | error | `x` requires a value | An `--emit plib` option takes the argument after it |
+| `P1132` | error | unknown argument x for `--emit plib` | Only `--module`, `--target`, `--freestanding-target` and `-o` go with `--emit plib` |
+| `P1133` | error | unknown target triple x | LLVM does not know the triple a PLIB section was asked for |
+| `P1134` | error | cannot read x | A file the toolchain was asked to hash is missing or unreadable |
+| `P1137` | error | there is no module `a.b`, and `a` declares no `b` | Fix the spelling of the import |
+| `P1138` | error | `std.io.input` is part of `std.io` | Import the package the message names |
+| `P1135` | warning | `std.old` is now `std.new` | The module [moved in 0.3](/migration/0.2-to-0.3). The old path is removed in the next release |
+| `P1136` | error | cannot write out.plib | The output file cannot be written |
 | `P1029` | error | `--force-layout=` takes `<Type>:<hot-field-count>` | Write it as `--force-layout=Particle:8` |
 | `P1030` | error | `--budget=` must be at least 1 round | Give a positive round count |
 | `P1031` | error | `--target` requires an LLVM target triple | `prismio aif --target` needs one, for example `wasm32-unknown-unknown` |

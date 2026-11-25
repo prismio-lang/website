@@ -19,7 +19,7 @@ assigns no dates to features. The one date is the next release's target, 0.3.0 o
 - Generics, traits, associated items, trait objects, `impl Trait`, closures, payload enums, slices,
   DataView, native tasks, `async fn` with `await` and `scope { }`, and blocking typed channels.
 - A language server (`prismio lsp`), a formatter (`prismio fmt`), and a semantic index for editors.
-- Freestanding builds, `std.syscall`, platform blocks, and typed pointers with atomics.
+- Freestanding builds, `std.sys.syscall`, platform blocks, and typed pointers with atomics.
 - AIF storage plans, explanations, manifests, runtime verification, and an independent oracle.
 - A standard library a command-line program can be written with: standard input, files and line
   readers, the environment, clocks, math, `StringBuilder`, and `HashMap` and `Result` methods, and the functions over `T?`

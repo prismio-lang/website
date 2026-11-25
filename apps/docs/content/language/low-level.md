@@ -12,7 +12,7 @@ Most programs never need anything on this page. It is for code that reads and wr
 
 It is **experimental**: the spellings may change before 1.0. There is no `unsafe` block yet, and a mistake in any of this is the same mistake it is in C.
 
-None of it is a language keyword. It lives in three standard-library modules that call nothing in the C runtime, so a [freestanding](/guides/freestanding) kernel can import all of them: [`std.raw`](/stdlib/raw) for memory, volatile and atomic access and addresses, [`std.port`](/stdlib/port) for x86 port I/O, and [`std.asm`](/stdlib/asm) for inline assembly. (The `__builtin_*` names these wrap are the standard library's own and are refused in a program.)
+None of it is a language keyword. It lives in three standard-library modules that call nothing in the C runtime, so a [freestanding](/guides/freestanding) kernel can import all of them: [`std.sys`](/stdlib/raw) for memory, volatile and atomic access and addresses, [`std.sys`](/stdlib/port) for x86 port I/O, and [`std.sys`](/stdlib/asm) for inline assembly. (The `__builtin_*` names these wrap are the standard library's own and are refused in a program.)
 
 To **allocate** memory to point at, rather than reach memory that is already there, use [`std.mem`](/stdlib/mem): `alloc` and `free` for blocks you manage yourself, a bounds-checked `Buffer` for binary data, and an `Arena`. Its `a.loadU32()` and `a.storeU32(v)` methods are the plain loads and stores below under a shorter name.
 
@@ -37,7 +37,7 @@ The width is in the name, because a device register is read at exactly its width
 | `unalignedStoreU32(address, value)` | A store at any alignment, of memory used only as bytes. |
 
 ```prismio
-import std.raw
+import std.sys
 
 // QEMU `virt`'s UART: each store has to reach the device.
 fn put(c: U8) {
@@ -60,7 +60,7 @@ Every access but the unaligned ones is naturally aligned; an address that is not
 | `Float.fromBits(b: U64)` | the `Float` with those bits |
 
 ```prismio
-import std.raw
+import std.sys
 
 let wire = swapBytes(0x12345678 as U32)    // 0x78563412
 let bits = 1.0.bits                        // 0x3FF0000000000000
@@ -80,7 +80,7 @@ Atomic operations are sequentially consistent, and come in `U8`, `U16`, `U32` an
 | `fence()` | nothing; a full barrier |
 
 ```prismio
-import std.raw
+import std.sys
 
 // A spinlock taken and released.
 fn lock(word: Usize) {
@@ -95,7 +95,7 @@ fn unlock(word: Usize) {
 ## Inline assembly
 
 ```prismio
-import std.asm
+import std.sys
 
 asm("nop")
 asmWrite("msr tpidr_el0, $0", 12345)
@@ -110,7 +110,7 @@ let el: U64 = asmRead("mrs $0, CurrentEL")
 
 The text must be a **string literal**, because it is part of the instruction stream; this is why the three are the one place `std` declares a function the compiler lowers where it is written instead of calling. It is in LLVM's inline-assembly syntax (AT&T on x86): `$$` writes a literal `$`, and `\n` separates instructions. Registers other than `$0` are yours to preserve; these functions do not declare clobbers.
 
-On x86, `in` and `out` name their registers, so they are functions of their own in `std.port` and are refused on any other target:
+On x86, `in` and `out` name their registers, so they are functions of their own in `std.sys` and are refused on any other target:
 
 | Function | Meaning |
 |---|---|

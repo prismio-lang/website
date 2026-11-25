@@ -17,7 +17,7 @@ import syntax.*
 
 Imports are top-level declarations. They do not introduce runtime operations, and imported files do not become first-class module objects.
 
-There is no prelude. `std.io` is an ordinary import, so a program that names no I/O carries none — which is what lets a target with no stdout link at all. `std.*` modules differ from application modules only in where they are found: they ship with the compiler rather than being resolved beneath the entry file.
+`std.io` is an ordinary import, so a program that names no I/O carries none — which is what lets a target with no stdout link at all. What the language's own syntax uses, `Vec` and `T?` among it, [needs no import](/language/prelude). `std.*` modules differ from application modules only in where they are found: they ship with the compiler, in the `stdlib/` beside it, rather than being resolved beneath the entry file.
 
 ## Dotted file imports
 
@@ -52,6 +52,50 @@ Every import has one of four shapes, and each says what it reaches by how it is 
 | `import {parser, token} from syntax` | [the files you name](#import-groups) in one directory |
 | `import syntax.*` or `import * from syntax` | [every file](#wildcard-imports) directly in one directory |
 | `import std.string.trim` | [one declaration](#selective-imports) inside a file |
+
+## Module headers
+
+A module may begin with one line that says what it needs to run:
+
+| Header | The module |
+| --- | --- |
+| `module freestanding` | needs nothing: no C library, no allocator |
+| `module freestanding(runtime)` | needs the Prismio runtime's allocator, but no C library or operating system |
+| `module part …` | is one file of a library package: a program imports the package (`std.io`), never the file |
+| no header | is hosted: it may use the C library and the operating system |
+
+```prismio
+module freestanding
+
+import std.sys
+```
+
+A module can import only modules that need no more than it does, so a `module freestanding` file that imports a hosted one is refused where the import is written (`P1130`). This is how the standard library says which of its modules a [freestanding program](/guides/freestanding) may use, and a module of your own can make the same promise.
+
+## Sealed folders
+
+A folder whose name begins with `_` is private to its parent. Only modules under the folder that contains it can import what is inside, so `app.net._wire.frame` is importable from `app.net.*` and from nowhere else:
+
+```text
+error[P1122]: `app.net._wire.frame` is sealed inside `app.net`
+```
+
+The rule is read off the path, so the import line itself shows which side of the boundary it is on. The standard library uses it for `std._unicode` and `std._fmt`.
+
+## Library packages
+
+A standard-library import names a domain, `import std.io` or `import std.task.poll`. Only the parts of
+it the file uses are read. Naming a part is refused, with the import to write:
+
+```text
+error[P1138]: `std.io.input` is part of `std.io`: import `std.io`
+```
+
+A path that names neither a module nor a declaration is refused too:
+
+```text
+error[P1137]: there is no module `std.nothing`, and `std` declares no `nothing`
+```
 
 ## A flattened declaration space
 
@@ -178,7 +222,8 @@ Selection is per importing file. A module that imports `std.string` wholesale ke
 
 <!-- prismio-check: pass -->
 ```prismio
-import {io, string, vec} from std
+import {io, math} from std
+import {poll} from std.task
 
 fn main() -> Int {
     let mut words: Vec<String> = ["  b ", "a"]
@@ -188,7 +233,7 @@ fn main() -> Int {
 }
 ```
 
-Each entry is exactly the import its own line would be, so `import {io, string, vec} from std` is `import std.io`, `import std.string` and `import std.vec`. An entry can carry its own [alias](#import-aliases): `import {decode, encode as enc} from protocol`.
+Each entry is exactly the import its own line would be, so `import {io, math} from std` is `import std.io` and `import std.math`. An entry can carry its own [alias](#import-aliases): `import {decode, encode as enc} from protocol`.
 
 ### The directory first
 
@@ -196,7 +241,8 @@ A group can also start with `from`, which puts the directory before the names it
 
 <!-- prismio-check: pass -->
 ```prismio
-from std import {io, string, vec}
+from std import {io, math}
+from std.task import {poll}
 
 fn main() {
     let mut words: Vec<String> = ["  b ", "a"]
@@ -205,7 +251,7 @@ fn main() {
 }
 ```
 
-`from std import {io, string, vec}` and `import {io, string, vec} from std` are the same statement: both give the same imports, entries take an `as` alias in either, and the two orders can be mixed in one file. `from <directory> import *` is likewise `import * from <directory>`. Only the grouped and the wildcard forms exist, since `from std import io` would be a third spelling of `import std.io`:
+`from std import {io, math}` and `import {io, math} from std` are the same statement: both give the same imports, entries take an `as` alias in either, and the two orders can be mixed in one file. `from <directory> import *` is likewise `import * from <directory>`. Only the grouped and the wildcard forms exist, since `from std import io` would be a third spelling of `import std.io`:
 
 ```text
 error[P3201]: a `from` import names its modules in a group, or all of them: `from std import {io, string}` or `from std import *`
@@ -215,17 +261,17 @@ An entry names a **file**, never a declaration. `import std.string.trim` already
 
 <!-- prismio-check: fail -->
 ```prismio
-import {Result} from std.option
+import {sleep} from std.time
 
 fn main() -> Int { return 0 }
 ```
 
 ```text
-error[P1072]: an import group names modules, and `std.option.Result` is a declaration inside `std.option`
-  note: select a declaration with its own import: `import std.option.Result`
+error[P1072]: an import group names modules, and `std.time.sleep` is a declaration inside `std.time`
+  note: select a declaration with its own import: `import std.time.sleep`
 ```
 
-The entries are siblings, so a dotted entry is rejected too; a nested directory is its own group. So are an empty group, `as` after the directory (an alias names one module, so it goes on an entry), and the path-first spelling `import std.{io, string}`, which the error rewrites for you.
+The entries are siblings, so a dotted entry is rejected too; a nested directory is its own group. So are an empty group, `as` after the directory (an alias names one module, so it goes on an entry), and the path-first spelling `import std.{io, math}`, which the error rewrites for you.
 
 `from` is only special in these positions. A variable or function named `from` elsewhere means what it always did.
 
@@ -312,22 +358,16 @@ An import brings in the module it names and nothing else. If `a` imports `b`, a 
 
 <!-- prismio-check: fail -->
 ```prismio
-import std.io
+import std.fs
 
 fn main() -> Int {
-    // `std.io` imports `std.string`, but this file must say so itself.
-    println(strFromScalar(233))
+    // `std.fs` uses `std.time` for a file's times, but this file must import it itself.
+    sleep(Duration.fromMillis(1))
     return 0
 }
 ```
 
-The diagnostic names the module to add:
-
-```text
-error[P4001]: `strFromScalar` is declared in `std.string`, which this file does not import
-  note: add `import std.string`; an import is not transitive, so importing a
-        module that imports it is not enough
-```
+The diagnostic names the module to add, since an import is not transitive.
 
 A library function that nothing in the program imports gets the same answer. The compiler looks the name up in the standard library, so a file that calls `println` with no `import std.io` at all is told which import to add, and an editor offers it as a quick fix:
 
@@ -336,7 +376,7 @@ error[P4001]: `println` is declared in `std.io`, which this file does not import
   note: add `import std.io`
 ```
 
-When two library modules declare the name and neither imports the other (`min` is in `std.math` and `std.vec`), the error lists both and offers no fix, since only you know which one you mean.
+When two library modules declare the name and neither imports the other (`min` is in `std.math` and the Vec library), the error lists both and offers no fix, since only you know which one you mean.
 
 What a file can call is what that file's own imports say it can, which is readable from the top of the file rather than from its dependencies' dependencies. Two things are deliberately outside the rule, because no import could ever have made them legal:
 

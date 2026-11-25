@@ -1,23 +1,20 @@
 ---
 title: Waiting on several things
-description: The std.poll module — wait on standard input and a child's pipes at once, with a timeout, so one thread can serve a client and supervise a program.
+description: The std.task.poll module — wait on standard input and a child's pipes at once, with a timeout, so one thread can serve a client and supervise a program.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-10-25"
 tags: [standard-library, poll, process, input, timeout]
-related: [stdlib/process, stdlib/input, stdlib/time, stdlib/concurrency]
+related: [stdlib/process, stdlib/io, stdlib/time, stdlib/concurrency]
 ---
 
-`import std.poll`. A program that serves a client and supervises a child cannot read either one first: whichever it picks may never speak. `waitReadable` waits on both, with a timeout, and says which one has something. Reading whichever answered, with a call that returns at once, needs no tasks, no channels and no locks — and the timeout doubles as a timer.
+`import std.task.poll`. A program that serves a client and supervises a child cannot read either one first: whichever it picks may never speak. `waitReadable` waits on both, with a timeout, and says which one has something. Reading whichever answered, with a call that returns at once, needs no tasks, no channels and no locks — and the timeout doubles as a timer.
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.option
-import std.poll
+import std.task.poll
 import std.process
-import std.string
-import std.vec
 
 // Upper-cases text with `tr`, reading its output as it arrives
 // instead of waiting for it to finish.
@@ -60,11 +57,11 @@ A descriptor is a stream's `descriptor`; `0` is this process's standard input. A
 
 **"Ready" means a read will not wait**: there is data, or the other end has closed and the read reports it. It does not say how much, and a message may arrive in pieces.
 
-**Standard input is counted with its buffer.** [`readLine`](/stdlib/input) and its siblings read ahead from the pipe into a buffer, and bytes already there will never make the descriptor readable again. A wait that asked only the operating system would sleep through a message that had already arrived, so descriptor `0` is ready whenever the buffer holds something, or the input has ended.
+**Standard input is counted with its buffer.** [`readLine`](/stdlib/io#standard-input) and its siblings read ahead from the pipe into a buffer, and bytes already there will never make the descriptor readable again. A wait that asked only the operating system would sleep through a message that had already arrived, so descriptor `0` is ready whenever the buffer holds something, or the input has ended.
 
 ## Things that bite
 
-**It does not read.** It answers "would a read wait?"; the read is yours — [`Stream.readSome`](/stdlib/process#doing-other-things-while-a-child-runs) for a child, `readLine` or [`readBytes`](/stdlib/input#length-prefixed-messages) for standard input.
+**It does not read.** It answers "would a read wait?"; the read is yours — [`Stream.readSome`](/stdlib/process#doing-other-things-while-a-child-runs) for a child, `readLine` or [`readBytes`](/stdlib/io#length-prefixed-messages) for standard input.
 
 **One watcher at a time.** The list is built in a process-wide table, so two tasks waiting at the same moment can interleave their descriptors.
 

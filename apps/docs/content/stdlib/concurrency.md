@@ -9,7 +9,7 @@ related: [language/concurrency, stdlib, roadmap]
 ---
 
 Prismio 0.3 has **no standard concurrency module**. Mutexes, safe synchronization types and
-scheduling APIs are Coming Soon. Raw pointer atomics with an explicit memory ordering exist in [`std.raw`](/stdlib/raw), for code that works with hardware.
+scheduling APIs are Coming Soon. Raw pointer atomics with an explicit memory ordering exist in [`std.sys`](/stdlib/raw), for code that works with hardware.
 
 **Tasks and channels are not missing — they are language features rather than libraries.** `spawn`
 and `join` are keywords, `async fn`, `await` and `scope { }` are language syntax (see [async and await](/language/async-await)), and `Task<R>` and `Future<T>` are language types; `Channel<T>` and its methods (`c.send(v)`,

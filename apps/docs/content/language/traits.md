@@ -85,8 +85,6 @@ though both come from the declaration named `From`.
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 trait From<T> {
     fn from(value: T) -> Self
 }
@@ -117,7 +115,6 @@ Every application must supply exactly the parameters declared by the trait.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 trait Label {
     fn describe(self) -> String
@@ -246,8 +243,6 @@ body; an `impl` that writes the method overrides it.
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 trait Greet {
     fn name(self) -> String
     fn greet(self) -> String { return "hello ".concat(name(self)) }
@@ -362,7 +357,6 @@ Several bounds work with `+`, and a written type parameter may sit beside an
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 trait Show {
     fn show(self) -> String
@@ -396,7 +390,6 @@ dispatched statically, so an `impl Trait` return costs nothing at run time.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 trait Show {
     fn show(self) -> String
@@ -549,17 +542,17 @@ with the object, not inside every value of the type.
 
 `std` declares the traits that the language itself reaches for. Each is an
 ordinary trait — nothing about them is built in — and each lives in its own
-module, because there is no prelude.
+module. They are part of the language and [need no import](/language/prelude).
 
 | module | trait | what it gives you |
 |---|---|---|
-| `std.eq` | `Eq` | `eq`, and `==` / `!=` on your type |
-| `std.ord` | `Ord` | `cmp`, and the relational operators |
-| `std.display` | `Display` | `show`, a value's text |
-| `std.iter` | `Iterator` | `for ... in` over your own type |
-| `std.copy` | `Copy` | a value that may be duplicated |
-| `std.key` | `Key`, `Hash` | what `HashMap` requires of a key, and the way a composite key feeds its fields to a `Hasher` (see [hashing a composite key](/stdlib/map#hashing-a-composite-key)) |
-| `std.default` | `Default` | `T.default()`, a type's own starting value |
+| `std.core.eq` | `Eq` | `eq`, and `==` / `!=` on your type |
+| `std.core.ord` | `Ord` | `cmp`, and the relational operators |
+| `std.core.display` | `Display` | `show`, a value's text |
+| `std.core.iter` | `Iterator` | `for ... in` over your own type |
+| `std.core.copy` | `Copy` | a value that may be duplicated |
+| `std.core.key` | `Key`, `Hash` | what `HashMap` requires of a key, and the way a composite key feeds its fields to a `Hasher` (see [hashing a composite key](/stdlib/map#hashing-a-composite-key)) |
+| `std.core.default` | `Default` | `T.default()`, a type's own starting value |
 
 ### A type's own default
 
@@ -567,9 +560,6 @@ The `default` keyword is the compiler's value for a type: zero, `false`, `""`, `
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-import std.default
-
 struct Config {
     retries: Int,
     name: String
@@ -609,8 +599,6 @@ two traits exist to tell apart.
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.iter
-
 struct Countdown { remaining: Int }
 
 impl Iterator for Countdown {
@@ -649,8 +637,6 @@ operators work on that type:
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.ord
-
 struct Version { major: Int, minor: Int }
 
 impl Ord for Version {
@@ -812,8 +798,6 @@ through the parameter: `T.Item`.
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 trait Container {
     type Item
     fn size(self) -> Int
@@ -866,8 +850,6 @@ implementation supplies the value; a use names the type.
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 trait Bounded {
     let MAX: Int
     fn current(self) -> Int
@@ -905,8 +887,6 @@ checked transitively along the whole chain.
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 trait Named {
     fn label(self) -> String
 }
@@ -951,8 +931,6 @@ may use both spellings and get the union.
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 trait Show {
     fn show(self) -> String
 }

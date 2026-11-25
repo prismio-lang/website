@@ -1,6 +1,6 @@
 ---
 title: Optional functions and Result
-description: The std.option module — the functions that read a T? (unwrapOr, expect with a message, map, andThen, okOr, and the call behind ??) and Result<T, E> for failure, with their methods and representation.
+description: The std.core.option module — the functions that read a T? (unwrapOr, expect with a message, map, andThen, okOr, and the call behind ??) and Result<T, E> for failure, with their methods and representation.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-10-07"
@@ -8,13 +8,11 @@ tags: [standard-library, option, optional, result, errors, generics]
 related: [language/error-handling, language/enums, language/generics, language/closures]
 ---
 
-`import std.option`. [`T?`](/language/optionals) is the language's own optional, and this module is what reads one beyond `== none`, `expect(o)` and a number's `unwrapOr`: the functions below work for every `T?`. `Result<T, E>` is a value or the error that stopped it: an ordinary generic enum with methods for the common ways of reading one.
+[`T?`](/language/optionals) is the language's own optional, and this module is what reads one beyond `== none`, `expect(o)` and a number's `unwrapOr`: the functions below work for every `T?`. `Result<T, E>` is a value or the error that stopped it: an ordinary generic enum with methods for the common ways of reading one.
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.option
-import std.string
 
 fn parsePort(text: String) -> Result<Int, String> {
     let n = text.parseInt()
@@ -58,7 +56,7 @@ They are ordinary generic functions whose first parameter is a `T?`, so `o.unwra
 
 ```text
 panic: PORT must be a number
-  --> .../stdlib/option.plib:...
+  --> .../stdlib/core/option.plib:...
 ```
 
 The location printed is `expect`'s own line inside the standard library, not your call, so make the message specific enough to find the call by. The process exits with status 101.

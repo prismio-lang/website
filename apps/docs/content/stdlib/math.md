@@ -213,7 +213,6 @@ fn main() -> Int {
 ```prismio
 import std.io
 import std.math
-import std.vec
 
 // The mean and standard deviation of the finite values, skipping NaN and ±inf.
 fn summarize(xs: Vec<Float>) {

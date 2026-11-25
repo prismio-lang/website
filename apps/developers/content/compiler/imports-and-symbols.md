@@ -1,6 +1,6 @@
 ---
 title: Imports, modules, and symbols
-description: How the compiler turns several .psm files into one flattened program, resolves std.* to precompiled .plib interfaces, and enforces public/private/internal visibility during lookup.
+description: How the compiler turns several .psm files into one flattened program, resolves std.* from the library beside the compiler, and enforces public/private/internal visibility during lookup.
 status: stable
 version: "0.1.0"
 lastUpdated: "2026-10-15"
@@ -30,7 +30,6 @@ and `main.psm`, which imports it:
 
 ```prismio
 import std.io
-import std.string
 import lib2
 
 fn main() -> Int {
@@ -108,7 +107,7 @@ Free functions do not get this leniency: calling an unqualified free function st
 
 ## Standard modules
 
-`std.*` is not parsed from an ordinary relative path. It resolves through compiler-owned search rules to a precompiled `.plib`, and the resolver reads that file's interface rather than lexing source — so a compiler checkout builds against its matching standard library, and an installed toolchain resolves its packaged `stdlib`. When an unexpected standard module shows up, check `prismio --version`: it prints both the compiler and the resolved library location.
+`std.*` is not parsed from an ordinary relative path. It resolves from one place, the `stdlib/` beside the running compiler (`<compiler>/../stdlib`, then `<compiler>/stdlib`), which holds precompiled `.plib` modules whose interfaces the resolver reads, or, beside a bare generation, a copy of the source. A module's path is its location: `std.collections.map` is `core/map.plib` there. Its header says what it needs, and every import of it is checked against that; a folder beginning with `_` is sealed to the library. [How the standard library is built](/runtime/standard-library) covers the headers, the lang items the compiler asks the library for, and the lazy prelude. When an unexpected standard module shows up, check `prismio --version`: it prints both the compiler and the resolved library location.
 
 ```bash
 prismio --version
@@ -118,7 +117,7 @@ prismio --version
 prismio 0.3.0
 llvm 23.1.5
 compiler ~/prismio/.prismio/build/debug
-stdlib ./std
+stdlib ~/prismio/.prismio/build/stdlib
 ```
 
 A `.plib` that will not open at all — missing, incompatible, or corrupted — is a separate failure from a source file that is simply absent: it is an installation problem, not a typo in an import, so it gets its own code (`P1068`) telling the reader to reinstall rather than to go hunting through their own tree. An ordinary missing source file reports `P1001` instead: `cannot read imported module … : no such file …`.
@@ -140,7 +139,7 @@ Wildcard imports (`pkg.*`) include direct `.psm` children in deterministic sorte
 | `importBaseDir` | Selects package-relative versus current-module search roots |
 | `joinImportPath` | Builds the path for a specific module file |
 | `joinImportDir` | Builds the directory used by package/module discovery |
-| `standardModulePath` | Resolves `std.*` through the compiler's selected standard-library root |
+| `libraryRoot`, `standardModulePath` | The `stdlib/` beside the running compiler, and a `std.*` module's file in it |
 | `resolveImportPath` | Applies source-root, standard-library, and file-existence rules |
 | `parseSource` | Reads one imported file, allocates its file id, lexes, and parses it |
 | `mergeNamedModule` | Applies selective/qualified import behavior and records selection metadata |

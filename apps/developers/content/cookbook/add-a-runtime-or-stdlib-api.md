@@ -21,7 +21,6 @@ Prefer `std/*.psm` for algorithms and supported application programming interfac
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let mut names: Vec<String>
@@ -145,7 +144,7 @@ Adding `erf`, say, means adding one line to `floatBuiltinOp`, its name to the li
 
 ## Integration
 
-Expose application-facing operations through a standard module. A new `std/*.psm` file needs no inventory update — both producers enumerate the directory — but it does need a packaged toolchain before anything outside a checkout can import it, because installed modules are compiled `stdlib/*.plib` artifacts rather than source. If a new native library is required, declare it through the UMS (Unified Manifest System) target rather than relying on an ambient developer machine.
+Expose application-facing operations through a standard module. A new module under `std/` needs no inventory update — `tools/toolchain_layout.psm` walks the tree — but give it a [module header](/runtime/standard-library#the-module-header) if it is freestanding, and run `prismio build` before a program imports it, because the library beside the compiler holds compiled `.plib` artifacts. If a new native library is required, declare it through the UMS (Unified Manifest System) target rather than relying on an ambient developer machine.
 
 A **new runtime translation unit** is different: its name is duplicated across four lists, and `tools/check_externs.py` is what keeps the promise those lists make honest. It does not scan the C sources for a definition — it reads the symbol table of the *built* bitcode and archive artifacts, which is what the linker actually sees:
 

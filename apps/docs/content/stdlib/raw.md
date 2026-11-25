@@ -1,6 +1,6 @@
 ---
 title: Raw memory and hardware access
-description: The std.raw module — volatile loads and stores, atomics on 8- to 64-bit words, a memory barrier, unaligned access, byte order, the conversions between a pointer and its address, and a Float's bits, with no C runtime under it.
+description: The std.sys module — volatile loads and stores, atomics on 8- to 64-bit words, a memory barrier, unaligned access, byte order, the conversions between a pointer and its address, and a Float's bits, with no C runtime under it.
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-10-14"
@@ -8,12 +8,12 @@ tags: [standard-library, low-level, volatile, atomics, freestanding, hardware]
 related: [stdlib, stdlib/mem, stdlib/port, stdlib/asm, language/low-level, language/pointers, guides/freestanding]
 ---
 
-`import std.raw`. What code that talks to hardware needs and the language has no syntax for: a device register read or written exactly as written, a lock taken with an atomic, a barrier, an address turned back into a pointer. Each function is one instruction or a few and calls nothing in the C runtime, so a [freestanding](/guides/freestanding) kernel may import it and link nothing but the failure core.
+`import std.sys`. What code that talks to hardware needs and the language has no syntax for: a device register read or written exactly as written, a lock taken with an atomic, a barrier, an address turned back into a pointer. Each function is one instruction or a few and calls nothing in the C runtime, so a [freestanding](/guides/freestanding) kernel may import it and link nothing but the failure core.
 
 It is **experimental**. There is no `unsafe` block: an address is a `Usize`, and a load or store through a bad one is as undefined as it is in C. The plain, non-volatile `loadU32` and `storeU32` are [`std.mem`](/stdlib/mem)'s.
 
 ```prismio
-import std.raw
+import std.sys
 
 // QEMU `virt`'s PL011 UART: each store has to reach the device.
 fn put(c: U8) {
@@ -92,7 +92,7 @@ On a [typed pointer](/language/pointers) the same operations are methods with th
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.raw
+import std.sys
 
 fn main() -> Int {
     println(swapBytes(0x12345678 as U32))    // 2018915346, which is 0x78563412

@@ -146,15 +146,14 @@ returns the host's own exit status.
 
 `buildUmsHostTarget` recognizes the manifest target designated as the compiler host and builds it
 like any other target -- its `native` sources, `runtime = "none"`, its link response file -- into a
-`.next` candidate, with `compiler_set_toolchain_root` pointing source lookups at the project's own
-checkout. The candidate is not made active immediately.
+`.next` candidate. The candidate is not made active immediately.
 
-The host build also produces the **rest of the toolchain** beside it — `lib/runtime/*.bc` and
-`stdlib/*.plib` under the profile directory's parent — because a compiler alone in a build
-directory can rebuild itself and build nothing else. In the self-replacing case the libraries are
-emitted by the *candidate*, not the running compiler: they must be what the generation about to be
-promoted produces, and it has already been checked. See
-[Library artifacts](/runtime/library-artifacts).
+The compiler target's [`after` steps](/runtime/standard-library) run once the candidate is built,
+and in this checkout they produce the **rest of the toolchain** beside it — `lib/runtime/*.bc` and
+`stdlib/` under the profile directory's parent — because a compiler alone in a build directory can
+rebuild itself and build nothing else. In the self-replacing case the *candidate* runs them, not the
+running compiler: the libraries must be what the generation about to be promoted produces, and it
+has already been checked.
 
 `compiler_check_executable(candidate)` first verifies that the artifact exists and can execute the
 required compiler probe. `checkUmsCompilerCandidate` performs the UMS-side checks.

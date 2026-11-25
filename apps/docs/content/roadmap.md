@@ -22,11 +22,11 @@ This page distinguishes shipped compiler behavior from intent. It assigns no dat
 | Math (`std.math`): Float roots, rounding, logarithms, trigonometry, IEEE 754 constants; integer `pow`, `gcd`, `floorMod`, limits | Implemented |
 | Integers of any width (`Int<N>`, `UInt<N>`) and the float types `F16`, `F32`, `F64`, `F128`, `BF16` | Implemented |
 | Float loop reductions summed across SIMD lanes (`sum += x` in a loop); `--strict-float` keeps source order | Implemented |
-| The standard traits (`Eq`, `Ord`, `Copy`, `Default`, `Display`, `Key`) for an unnamed-width `Int<N>` and for `F16`, `F32`, `BF16`, `F128`; `print` of those floats without `import std.number_text`; `std.math` on `F32`; a `Vec` of integers wider than 64 bits | Coming Soon |
+| The standard traits (`Eq`, `Ord`, `Copy`, `Default`, `Display`, `Key`) for an unnamed-width `Int<N>` and for `F16`, `F32`, `BF16`, `F128`; `std.math` on `F32`; a `Vec` of integers wider than 64 bits | Coming Soon |
 | Random numbers, checked integer arithmetic | Coming Soon |
-| Standard input (`std.input`): lines, tokens, bytes, and `Result` parsing | Implemented |
+| Standard input (`std.io`): lines, tokens, bytes, and `Result` parsing | Implemented |
 | JSON (`std.json`): a strict RFC 8259 reader and a writer | Implemented |
-| Waiting on several descriptors (`std.poll`), `Child.tryWait()` | Implemented |
+| Waiting on several descriptors (`std.task.poll`), `Child.tryWait()` | Implemented |
 | Time (`std.time`): `Instant`, `Duration`, the wall clock, `sleep` | Implemented |
 | Calendar dates, time zones, timers | Coming Soon |
 | Files (`std.fs`): read, write, append, a line at a time, list, rename, remove, metadata | Implemented |
@@ -37,7 +37,7 @@ This page distinguishes shipped compiler behavior from intent. It assigns no dat
 | `HashMap` removal and methods (`m.get`, `m.remove`, `m[k]`, …) | Implemented |
 | Optional and `Result` methods (`unwrapOr`, `expect`, `map`, `andThen`, …) | Implemented |
 | None-coalescing `a ?? b` | Implemented |
-| `from std import {io, vec}`, the import group with the directory first | Implemented |
+| `from std import {io, string}`, the import group with the directory first | Implemented |
 | `fn main()` with no return type and no `return 0` | Implemented |
 | Module qualifiers (`std.string.trim(x)`) | Implemented (calls only, by full import path) |
 | Visibility: `public`, `private`, `internal` | Implemented (functions, `extern` declarations, global `let`s, structs with their fields, and enums) |
@@ -56,7 +56,7 @@ This page distinguishes shipped compiler behavior from intent. It assigns no dat
 | More collections: `VecDeque<T>`, a sorted map, a priority queue, a linked list | Coming Soon |
 | Nested structs: `field: struct { … }` and `struct Name { … }` inside a struct, reached as `Outer.field` / `Outer.Name`; `{ … }` as a struct literal where the type is known | Implemented (not inside a generic struct) |
 | Destructuring `let`: `let Point { x, y: b, .. } = p`, nested patterns, `mut` and `_` | Implemented (not in `match` arms or parameters) |
-| Tuples: `(Int, String)`, `(a, b)`, `t.0`, `let (a, b) = t`, two to four elements (`std.tuple`); `Copy` and `Eq`/`==` | Implemented (no `Ord`, `Key` or `Display` yet) |
+| Tuples: `(Int, String)`, `(a, b)`, `t.0`, `let (a, b) = t`, two to four elements; `Copy` and `Eq`/`==` | Implemented (no `Ord`, `Key` or `Display` yet) |
 | Programmer-directed AoS↔SoA data views | Experimental (conversion, checked reads, mutation and round trip implemented) |
 | `else if` chains, `while`, `loop`, `repeat(n)` | Implemented |
 | Ranges `a..b` (end included) and `a..<b`, with `step` | Implemented |
@@ -84,7 +84,7 @@ This page distinguishes shipped compiler behavior from intent. It assigns no dat
 | Blocking typed channels: `Channel<T>`, `for msg in c` | Implemented |
 | Plain-data messages copied rather than boxed | Implemented |
 | `select` over channels, non-blocking send and receive | Coming Soon |
-| Typed pointers (`Ptr<T>`), volatile access, and pointer atomics with an explicit memory ordering (`std.raw`) | Experimental |
+| Typed pointers (`Ptr<T>`), volatile access, and pointer atomics with an explicit memory ordering (`std.sys`) | Experimental |
 | An `await` that gives its thread back, mutexes and other synchronization types | Coming Soon |
 | Macros and compiler plug-ins | Coming Soon |
 | Package manifest (`build.ums`) with profiles, project commands, native C sources, a lockfile and path dependencies | Implemented |
@@ -92,14 +92,12 @@ This page distinguishes shipped compiler behavior from intent. It assigns no dat
 | Importing modules from a path dependency | Coming Soon |
 | C++ sources in `native`, and static or shared library targets | Coming Soon |
 | Language server (`prismio lsp`) and formatter (`prismio fmt`) | Implemented |
-| Freestanding builds (`--freestanding`) and system calls (`std.syscall`) | Experimental |
+| Freestanding builds (`--freestanding`) and system calls (`std.sys`) | Experimental |
 | Platform blocks (`linux { }`, `macos { }`, `windows { }`) | Implemented |
 | A linter | Coming Soon |
 | Android and iOS toolchains | Coming Soon |
 
-The twenty standard modules, from `std.io` and `std.input` to `std.time` and `std.math`, are ordinary
-importable modules; see [the library status page](/stdlib). `std.io` is an import rather than a
-prelude, so a program that names no I/O carries none.
+Standard-library capabilities are importable modules, one per domain; see [the library status page](/stdlib). `std.io` is an import, so a program that names no I/O carries none.
 
 Channels are the exception to "a library is a module you import": `Channel<T>` and its methods —
 `send`, `receive`, `share`, `close`, `length`, `free`, and `for msg in c` — are lowered by the

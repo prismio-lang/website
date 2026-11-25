@@ -40,10 +40,10 @@ blocking channels. Their exact stability and limitations remain documented per a
 
 ## What standard modules exist?
 
-The compiler tree includes `std.io`, `std.string`, `std.fs`, `std.process`,
-`std.vec`, `std.map`, `std.option`, `std.key`, `std.ord`, `std.copy`,
-`std.eq`, `std.display`, and `std.iter`. There is no prelude. Standard-library search can
-select checkout-local or packaged modules; inspect `prismio --version` when debugging resolution.
+`std/` is a tree: `std/core`, `std/collections` and the string modules are what the language uses and need no import; `std.io`, `std.fs`, `std.process`, `std.time`, `std.math`, `std.sys` and the rest are imported by domain, listed on the
+[user documentation's library page](https://docs.prismio.org/stdlib). `std.*` always comes from the library beside the running compiler;
+inspect `prismio --version` when debugging resolution. See
+[how the standard library is built](/runtime/standard-library).
 
 ## Does Prismio have a package registry?
 

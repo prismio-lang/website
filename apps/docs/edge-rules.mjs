@@ -26,6 +26,10 @@ export const redirects = [
     { from: "/stdlib/overview", to: "/stdlib", status: 301 },
     { from: "/stdlib/collections", to: "/stdlib/vec", status: 301 },
     { from: "/stdlib/lists", to: "/stdlib/vec", status: 301 },
+    // 0.3 moved the display and number text pages into std.fmt's, and standard input into std.io's.
+    { from: "/stdlib/display", to: "/stdlib/fmt", status: 301 },
+    { from: "/stdlib/number-text", to: "/stdlib/fmt", status: 301 },
+    { from: "/stdlib/input", to: "/stdlib/io", status: 301 },
     { from: "/spec/grammar", to: "/specification/grammar", status: 301 },
     { from: "/spec/types", to: "/specification/type-system", status: 301 },
     { from: "/spec/memory", to: "/specification/memory-model", status: 301 },

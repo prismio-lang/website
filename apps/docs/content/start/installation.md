@@ -182,7 +182,7 @@ dist/Prismio/
   bin/prismio                     the compiler
   lib/runtime/*.bc                merged into every program you build
   lib/runtime.hash                which sources those modules came from
-  stdlib/*.plib                   what `import std.*` resolves to
+  stdlib/**/*.plib                what `import std.*` resolves to
 ```
 
 On Windows, `bin/` also holds `LLVM-C.dll`, the one LLVM library the compiler loads there.
@@ -221,7 +221,7 @@ Then compile a minimal program with the **packaged** compiler. Write the program
 dist/Prismio/bin/prismio run hello.psm
 ```
 
-Running it from outside the repository is the stronger check: inside a checkout, `import std.*` resolves against the `std/` sources it finds by walking up from your entry file, so a program built there can succeed without reading a single packaged artifact.
+`import std.*` reads the packaged `stdlib/` beside that compiler, so a program that builds and runs proves the prefix is complete.
 
 ### Upgrade or switch versions of a source build
 

@@ -255,6 +255,7 @@ The name is a string, unique among targets (`UMS2105`), and follows the name rul
 | `noRedZone` | `true` or `false` | `false` | mark every function `noredzone` (`UMS2115`) |
 | `native { }` | block | none | C sources this target compiles and links. At most once (`UMS2110`) |
 | `link { }` | block | none | linker inputs, in order. At most once (`UMS2110`) |
+| `after { }` | block | none | [steps run once the target is built](#after-steps) |
 
 Any other key is `UMS2101`, and each key or block may appear once (`UMS2102`).
 
@@ -283,6 +284,24 @@ Objects are cached by content, along with every header clang reports reading. Se
 | `arg("-z")` | one linker argument, as written, in the order declared | not empty |
 
 `search` and `file` are not checked for existence when the manifest loads, so a missing one is reported by the linker.
+
+#### After steps
+
+A target's `after` block runs its steps once the target has been built, in order, and a step that fails fails the build (`P1129`):
+
+```ums
+executable("app") {
+    entry = "src/main.psm"
+    after {
+        run("sign", output)
+        shell("cp", "assets/icon.png", ".prismio/build")
+    }
+}
+```
+
+The steps are `run` and `shell`, as in a [command](#commands), with one bare word of their own: `output`, the file just built. A `run` step names a `.py` or `.psm` file, or an executable target with no `after` steps of its own, which is built first. Anything else in the block, `build` included, is `UMS2117`, and naming a target that has `after` steps, or is not an executable, is `UMS2118`.
+
+While a project compiler replaces itself, `output` is the staged candidate, so what the steps build comes from the compiler about to be promoted. This checkout uses that to package the [rest of its toolchain](/runtime/standard-library#packaging-toolstoolchain_layoutpsm). An `after` block is read by compilers from 0.3; an older one rejects it (`UMS2101`).
 
 ### `dependencies`
 
@@ -388,7 +407,7 @@ A name or value that fails here keeps its raw text, so lowering may report the s
 
 | Code | Message | What to do |
 |---|---|---|
-| `UMS2101` | unknown target property 'x'; expected entry, runtime, exportDynamic, freestanding, triple, features, codeModel, noRedZone, native or link | Use one of those |
+| `UMS2101` | unknown target property 'x'; expected entry, runtime, exportDynamic, freestanding, triple, features, codeModel, noRedZone, native, link or after | Use one of those |
 | `UMS2102` | a target property (entry, runtime, exportDynamic, freestanding, triple, features, codeModel or noRedZone) is declared more than once | Keep one |
 | `UMS2103` | unknown target kind 'x' | The kinds are `executable`, `library` and `test` |
 | `UMS2104` | X requires exactly one string name | Write `executable("name") { ... }` |
@@ -404,6 +423,8 @@ A name or value that fails here keeps its raw text, so lowering may report the s
 | `UMS2114` | target runtime is "installed" or "none", not "x" | Use one of the two |
 | `UMS2115` | target exportDynamic, freestanding or noRedZone must be true or false | Write `true` or `false`, unquoted |
 | `UMS2116` | target codeModel is small, kernel, medium or large, not "x" | Use one of the four |
+| `UMS2117` | after takes no arguments, or after contains run(...) and shell(...) steps | Write `after { run(...) shell(...) }` |
+| `UMS2118` | an after step runs an executable target with no after steps of its own, which 'x' is not | Name such a target, or a `.py` or `.psm` file |
 | `UMS2307` | at least one build target is required | Declare a target in `targets` |
 | `UMS2308` | invalid target name 'x' | A name starts with a letter, digit or `_` and holds letters, digits, `.`, `_` and `-` |
 | `UMS2309` | target 'x' requires an entry source | Add `entry = "src/main.psm"` |

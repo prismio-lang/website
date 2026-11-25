@@ -83,12 +83,11 @@ fn main() -> Int {
 
 ### Length, ends and methods
 
-An array's length is part of its type, so `a.length` is that number — read at compile time, with no call — for any array the compiler can see the length of: a local, a field, a returned value bound with `let`. `a.first` and `a.last` are `a[0]` and `a[N - 1]`. An array also has the reading and in-place methods of a [Vec](/stdlib/vec), which need `import std.vec`:
+An array's length is part of its type, so `a.length` is that number — read at compile time, with no call — for any array the compiler can see the length of: a local, a field, a returned value bound with `let`. `a.first` and `a.last` are `a[0]` and `a[N - 1]`. An array also has the reading and in-place methods of a [Vec](/stdlib/vec), which need `import std.collections.vec`:
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.vec
 
 fn main() -> Int {
     let primes = [2, 3, 5, 7]            // an Array<Int, 4>, not a Vec
@@ -258,8 +257,6 @@ Indexing an `Array<T, N>` is checked. A constant index outside `[0, N)` is a com
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.vec
-
 fn sumFirstTwo(values: Vec<Int>) -> Int {
     return values[0] + values[1]
 }
@@ -285,8 +282,6 @@ A Vec is move-only, and it owns its elements. `push` moves a value in, so the na
 
 <!-- prismio-check: fail -->
 ```prismio
-import std.vec
-
 struct Item { value: Int }
 
 fn main() -> Int {
@@ -309,8 +304,6 @@ Removing an element that another name still views is safe: a removed element tha
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.vec
-
 fn main() -> Int {
     let mut values: Vec<Int> = [10, 20, 30]
 
@@ -321,7 +314,7 @@ fn main() -> Int {
 }
 ```
 
-A Slice has the same reading methods as a Vec (`contains`, `indexOf`, `min`, `max`, `find`, `fold`, `forEach`, `any`, `countWhere` and the rest of the table in [std.vec](/stdlib/vec)), and `sort`, `sortBy`, `reverse`, `swap` and `fill` write through to the Vec it views; `toVec()` copies it out. `view.length` returns the view's length, `view[index]` reads through it, and `view[index] = value` writes to the underlying Vec. Overlapping slices are permitted in one task; a write through either is visible through the other.
+A Slice has the same reading methods as a Vec (`contains`, `indexOf`, `min`, `max`, `find`, `fold`, `forEach`, `any`, `countWhere` and the rest of the table in [std.collections.vec](/stdlib/vec)), and `sort`, `sortBy`, `reverse`, `swap` and `fill` write through to the Vec it views; `toVec()` copies it out. `view.length` returns the view's length, `view[index]` reads through it, and `view[index] = value` writes to the underlying Vec. Overlapping slices are permitted in one task; a write through either is visible through the other.
 
 A write through a Slice changes the Vec it views, so it needs what a write into that Vec needs. The view's own binding is `let mut`, or an `inout` parameter, as for a [Vec](/language/variables#immutability-and-reassignment). And the view has to be of something changeable. Two kinds of Slice are read-only:
 
@@ -330,8 +323,6 @@ A write through a Slice changes the Vec it views, so it needs what a write into 
 
 <!-- prismio-check: fail -->
 ```prismio
-import std.vec
-
 fn main() -> Int {
     let values: Vec<Int> = [10, 20, 30]
     let mut view = values[0..<2]
@@ -364,7 +355,6 @@ Indices are `Int`.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.vec
 
 fn main() -> Int {
     let values: Vec<Int> = [3, 4, 5]

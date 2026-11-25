@@ -34,7 +34,7 @@ Native support does not yet imply a stable binary distribution, cross-compilatio
 
 ## Where is the standard library?
 
-There are twenty importable modules, [listed with what each covers](/stdlib): among them `std.io` and `std.input` for the console, `std.fs` for files, `std.process`, `std.time`, `std.math`, `std.string`, and the `std.vec` and `std.map` collections. `std.io` is an ordinary import rather than a prelude, so a program that names no I/O carries none. `std.*` resolves against the compiler's own library, so a local `std/` directory cannot shadow it.
+`String`, `Vec`, `HashMap`, optionals, tuples and the core traits are part of the language and need no import. The library's capabilities are [one import each](/stdlib): among them `std.io` for printing and input, `std.fs` for files, `std.process`, `std.time` and `std.math`. `std.*` resolves against the compiler's own library, so a local `std/` directory cannot shadow it.
 
 Concurrency is not one of them, and that is not an omission: `spawn`, `join`, `Task<R>`, `async fn`, `await`, `scope { }` and `Channel<T>` are language features rather than libraries. Networking still requires local FFI integration; its page is marked Coming Soon.
 
@@ -78,7 +78,7 @@ Yes. [Generics](/language/generics) — functions, structs, and enums take type 
 
 ## How are errors represented in programs?
 
-As values. There are no exceptions, `try`, `catch` or propagation operator: a function that can fail returns `Result<T, E>`, and one whose answer may be absent returns an optional, `T?` — which `??`, `expect` and a comparison with `none` read. `Result` is an ordinary generic enum from `std.option`, matched like any other. See [error handling](/language/error-handling).
+As values. There are no exceptions, `try`, `catch` or propagation operator: a function that can fail returns `Result<T, E>`, and one whose answer may be absent returns an optional, `T?` — which `??`, `expect` and a comparison with `none` read. `Result` is an ordinary generic enum of the library, matched like any other. See [error handling](/language/error-handling).
 
 ## Are documentation error IDs compiler codes?
 
@@ -90,7 +90,7 @@ A page's `version` is the compiler it was last checked against. Use pages whose 
 
 ## Can I write a kernel or bare-metal code in Prismio?
 
-Yes, for the cases the project tests. A `--freestanding` build links no C library and no startup files, `std.syscall` reaches the operating system directly, and the test suite boots small kernels written in Prismio under QEMU on AArch64 and 32-bit x86. See [freestanding programs](/guides/freestanding).
+Yes, for the cases the project tests. A `--freestanding` build links no C library and no startup files, `std.sys` reaches the operating system directly, and the test suite boots small kernels written in Prismio under QEMU on AArch64 and 32-bit x86. See [freestanding programs](/guides/freestanding).
 
 ## Does Prismio have an editor language server?
 

@@ -477,7 +477,7 @@ The HashMap review asked for two things behind a measurement: a `Hash`/`Hasher` 
 does not escape, so it is not allocated and the calls inline. End to end, a `HashMap` of 360,000 two-field keys, built and then read
 1,800,000 times: 51 ms with a hand-written `Key.hash`, 51 ms with `hashOf`. Folding each word in as `state * 31 + mix(word)` from a state
 of zero leaves a single word as `mix(word)`, so `hashOf(7)` is `keyMixInt(7)` and the identity locality below 2^16 is untouched.
-Built, additive: `Hasher`, `Hash`, `hashOf` in `std/key.psm`; `Key` is unchanged.
+Built, additive: `Hasher`, `Hash`, `hashOf` in `std/core/key.psm`; `Key` is unchanged.
 
 **Owning the keys saves one allocation per insert and nothing else the language can express.** Moving an owned `String` into a container
 through a `sink` parameter works (0 leaked, 0 violations), and against copying it in, 300,000 inserts of a 33-byte key cost 1.5 ms

@@ -152,6 +152,7 @@ export const docsConfig: DocsAppConfig = {
                 { label: "Tasks and channels", href: "/runtime/tasks-and-channels" },
                 { label: "Builtins, stdlib, and foreign code", href: "/runtime/supported-surface" },
                 { label: "Library artifacts (.bc and .plib)", href: "/runtime/library-artifacts" },
+                { label: "How the standard library is built", href: "/runtime/standard-library" },
                 { label: "Platforms and packaging", href: "/runtime/platform-and-packaging" },
             ],
         },

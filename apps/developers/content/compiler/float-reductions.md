@@ -97,14 +97,14 @@ sequential result bit for bit, such as a test comparing against output recorded 
 
 `PRISMIO_REDUCTION_TRACE=1` prints one `float reduction: file:line` line per marked update while the
 compiler runs. The library and the compiler take no mark: `std/` (every module compiled alone) and `src/`
-print nothing. `std.float_text`, whose correct rounding depends on the order of its arithmetic, is held to
+print nothing. `std._fmt.float`, whose correct rounding depends on the order of its arithmetic, is held to
 that by the suite.
 
 The tests are `tests/test_386_float_reductions.psm`, which checks the answers for every row of the
 table above (by tolerance where the grouping is free), and `run_float_reductions_test` in
 `tests/test_runner.py`. The harness test reads the IR function by function: `reassoc` on the 13
 reduction shapes, on none of the 11 sequential ones, on nothing under `--strict-float`, and nowhere in
-`std.float_text`. It has to read the IR because a misplaced flag changes an answer only in its last bits,
+`std._fmt.float`. It has to read the IR because a misplaced flag changes an answer only in its last bits,
 which a tolerance forgives.
 
 ## Measured

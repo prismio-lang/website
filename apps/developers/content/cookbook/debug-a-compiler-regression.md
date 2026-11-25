@@ -22,7 +22,7 @@ $P --version
 prismio 0.3.0
 llvm 23.1.5
 compiler ~/prismio/.prismio/build/debug
-stdlib ./std
+stdlib ~/prismio/.prismio/build/stdlib
 ```
 
 **The trap:** inside the compiler checkout, a bare `prismio` is not the compiler you built. `prismio init`/`build`/`run` at the repository root are project commands, and the checkout's own `build.ums` names `.prismio/build/debug/prismio` as its `toolchain.host` — so global `prismio` silently forwards to that project host and prints a line saying so before anything else:
@@ -196,7 +196,6 @@ A parse error, a type error, and a native link failure are covered on the [compi
 <!-- prismio-check: fail -->
 ```prismio
 import std.io
-import std.string
 
 fn escapes() -> String {
     let pin(T1) s = "ab".concat("cd")

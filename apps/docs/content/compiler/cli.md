@@ -3,7 +3,7 @@ title: Compiler command-line reference
 description: Complete Prismio 0.3 build, run, AST, AIF, target, optimization, and verification command reference.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-13"
+lastUpdated: "2026-11-25"
 tags: [compiler, cli, flags, commands]
 related: [start/build-and-run, compiler/aif, compiler/targets]
 ---
@@ -84,7 +84,7 @@ There is no `bootstrap` command. The Prismio compiler is built from its reposito
 
 ## Inspection commands
 
-`check` runs everything `build` does up to code generation — imports, parsing, type checking, ownership — and reports the diagnostics without producing a program. `--diagnostic-format=json` writes them one JSON object per line for an editor. A file that is one module of a larger program is checked through that program, since its imports resolve against the program's entry and it may use names the program shares: `prismio check src/main.psm --overlay src/parse/stmt.psm buffer.psm` checks the program with `buffer.psm`'s text standing in for `stmt.psm`, which is how an editor checks unsaved changes. `--module std.map` checks a standard-library module on its own.
+`check` runs everything `build` does up to code generation — imports, parsing, type checking, ownership — and reports the diagnostics without producing a program. `--diagnostic-format=json` writes them one JSON object per line for an editor. A file that is one module of a larger program is checked through that program, since its imports resolve against the program's entry and it may use names the program shares: `prismio check src/main.psm --overlay src/parse/stmt.psm buffer.psm` checks the program with `buffer.psm`'s text standing in for `stmt.psm`, which is how an editor checks unsaved changes. `--module std.collections.map` checks a standard-library module on its own.
 
 `dump-ast` parses a source entry and prints the compiler's current AST representation for development. The textual representation is diagnostic/internal and is not a stable machine protocol.
 
@@ -99,6 +99,7 @@ These exist for editors and for CI; [Set up your editor](/guides/editors) shows 
 - **`prismio check build.ums`** checks a manifest with the same diagnostics (`UMS####` codes) and the same `--diagnostic-format=json` as a source.
 - **`prismio check --partial`** keeps type checking a program that does not parse, over the declarations and statements that did (a statement the parser cannot read is dropped alone, not the function around it); it holds back only the `unknown ...` errors, and `must return ... on every path` for a function that lost a statement, that the dropped text could have caused. **`--emit-index <file>`** writes what the compiler knows about the program (declarations, references, types) as JSON Lines, and **`--complete <file> <line> <column>`** adds what could be written at a placeholder; see the [protocol page](https://developers.prismio.org/tooling/ide-protocol).
 - **`prismio dump-tokens`** prints the keywords, operators, built-in types and contextual keywords as one JSON object, so a grammar or lexer can be generated instead of copied.
+- **`prismio build <module.psm> --emit plib --module <name> -o <out.plib>`** precompiles one library module, with `--target` and `--freestanding-target` for more code sections. It is how a toolchain's `stdlib/` is packaged; a program never needs it.
 - **`prismio library-source <file.plib> <module>`** prints the source a compiled library module carries, which is what the language server shows for a definition in the standard library. `P1119` is a wrong argument list and `P1120` a file that cannot be read or that holds another module.
 
 ## Build options
@@ -141,7 +142,7 @@ For a program with no operating system under it. See [freestanding programs](/gu
 | `--code-model <model>` | `small`, `kernel`, `medium` or `large` |
 | `--no-red-zone` | Mark every function `noredzone` |
 
-`--freestanding` is for a bare-metal `--target` such as `aarch64-unknown-none-elf` or `i686-unknown-none-elf`, and needs `ld.lld` on `PATH`. It admits `import std.option`, `std.platform` and `std.iter` and no other `std` module (`P1094`).
+`--freestanding` is for a bare-metal `--target` such as `aarch64-unknown-none-elf` or `i686-unknown-none-elf`, and needs `ld.lld` on `PATH`. It admits `import std.core.option`, `std.platform` and `std.core.iter` and no other `std` module (`P1094`).
 
 ## AIF options
 

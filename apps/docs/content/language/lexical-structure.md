@@ -29,7 +29,6 @@ fn main() -> Int {
 ```prismio
 import std.io
 import std.mem
-import std.string
 
 fn main() -> Int {
     let block = alloc(16)
@@ -182,7 +181,6 @@ A long number is hard to read at a glance: is `100000000` ten million or a hundr
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.display
 
 fn main() -> Int {
     let million = 1_000_000
@@ -264,7 +262,6 @@ Inside `"""`, a `\n` is a backslash followed by an `n` and a `"` is a quote — 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let pattern = """C:\logs\"today".txt"""
@@ -273,12 +270,11 @@ fn main() -> Int {
 }
 ```
 
-Interpolation works in both forms, and lowers to `show(...)` — so a file that interpolates imports `std.display`:
+Interpolation works in both forms, and lowers to `show(...)` — and needs no import:
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.display
 
 fn main() -> Int {
     let name = "world"
@@ -347,7 +343,6 @@ A string that needs one writes the escape, which says what it is:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let reversed = "abc\u{202E}def"

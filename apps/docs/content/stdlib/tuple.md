@@ -1,5 +1,5 @@
 ---
-title: std.tuple
+title: Tuples
 description: Tuple2, Tuple3 and Tuple4, the generic structs that the tuple syntax (a, b) stands for.
 status: stable
 version: "0.3.0"

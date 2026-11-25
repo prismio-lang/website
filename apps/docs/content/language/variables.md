@@ -102,7 +102,6 @@ An array, a `Vec` and a `HashMap` declared without a value keep their usual empt
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 struct Settings { name: String, retries: Int, verbose: Bool, tags: Vec<String> }
 
@@ -182,8 +181,6 @@ A binding without `mut` keeps its contents as well as its value. Pushing, storin
 
 <!-- prismio-check: fail -->
 ```prismio
-import std.vec
-
 fn main() -> Int {
     let v: Vec<Int> = [3, 1, 2]
     v.push(4)
@@ -197,8 +194,6 @@ A parameter is a borrow, so a function that changes a Vec or an array it was giv
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.vec
-
 fn addDefaults(inout names: Vec<String>) {
     names.push("admin")
     names.sort()
@@ -263,8 +258,6 @@ A global `let` may also hold an **array of literals** — numbers, characters or
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.vec
 
 let weekdays = ["mon", "tue", "wed", "thu", "fri"]
 let primes = [2, 3, 5, 7, 11]
@@ -348,7 +341,6 @@ matter:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 const GREETING = "hello"
 const ALIAS = GREETING                  // the name of another String constant

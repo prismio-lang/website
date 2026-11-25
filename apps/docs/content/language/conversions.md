@@ -16,7 +16,6 @@ conversion can fail**:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let port = "8080" as Int?     // text to a number: may not be one
@@ -73,7 +72,6 @@ and `String` itself. It needs `import std.string`, where `toString` lives, as
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let count = 3
@@ -136,7 +134,6 @@ on for every integer width, `Float` and `Bool`.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let inputs = ["42", "4x", "256", "-3"]
@@ -190,8 +187,6 @@ program runs:
 
 <!-- prismio-check: fail -->
 ```prismio
-import std.string
-
 fn main() -> Int {
     return "12Sf" as Int
 }
@@ -203,8 +198,6 @@ to a plain `Int` is refused with the fix in the message:
 
 <!-- prismio-check: fail -->
 ```prismio
-import std.string
-
 fn main() -> Int {
     let text = "12"
     return text as Int

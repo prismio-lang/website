@@ -55,7 +55,6 @@ Both shapes in one program:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 async fn double(x: Int) -> Int {
     return x * 2

@@ -52,7 +52,6 @@ The receiver may be any expression, including a literal:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     println("  padded  ".trim())
@@ -71,7 +70,6 @@ The spelling tells a reader which one they are looking at.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 struct Rect { w: Int, h: Int }
 
@@ -95,7 +93,6 @@ Calling one as the other is a compile error that names the fix:
 <!-- prismio-check: fail -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let text = "  padded  "
@@ -177,8 +174,6 @@ A function in an `impl` block that takes no `self` builds or answers something a
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 struct Config {
     retries: Int,
     name: String
@@ -219,7 +214,6 @@ A type written as a call is a call to its `new`: `Box(5)` is `Box.new(5)`, and `
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.map
 
 struct Point {
     x: Int,
@@ -419,7 +413,6 @@ the same function:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let text = "  Prismio  "
@@ -454,7 +447,6 @@ Binding the intermediate avoids it:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let upper = "ab".toUpper()

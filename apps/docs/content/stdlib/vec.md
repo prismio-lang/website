@@ -1,6 +1,6 @@
 ---
 title: Vec
-description: Vec<T>, Prismio's growable vector — building one, its methods, what removing an element does to views of it, and the sorting and higher-order algorithms in std.vec.
+description: Vec<T>, Prismio's growable vector — building one, its methods, what removing an element does to views of it, and the sorting and higher-order algorithms in std.collections.vec.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-09-24"
@@ -8,12 +8,11 @@ tags: [standard-library, vec, collections, ownership]
 related: [language/arrays-and-lists, language/ownership-and-borrowing, errors/container-ownership, stdlib/map]
 ---
 
-`Vec<T>` is the growable, contiguous, owned sequence — the vector you reach for by default. `import std.vec` for literals and methods.
+`Vec<T>` is the growable, contiguous, owned sequence — the vector you reach for by default. It is part of the language: literals and methods [need no import](/language/prelude).
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.vec
 
 fn main() -> Int {
     let mut scores: Vec<Int> = [70, 85]
@@ -49,7 +48,6 @@ The element type comes from what the literal is assigned to — an annotation, a
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.display
 
 fn main() -> Int {
     let n = 5
@@ -62,7 +60,7 @@ fn main() -> Int {
 }
 ```
 
-This prints `0 -1 false 255 5`. For a scalar element — every integer width, `Float`, `Bool`, `Char` — the whole Vec is one allocation filled in one pass, and needs no import. Any other element (a `String`, a struct) must implement `Copy` and needs `import std.vec`, because each element is its own copy of `value`: changing one changes no other. A count of zero gives an empty Vec; a negative count stops the program with a runtime error, since no Vec has that length.
+This prints `0 -1 false 255 5`. For a scalar element — every integer width, `Float`, `Bool`, `Char` — the whole Vec is one allocation filled in one pass, and needs no import. Any other element (a `String`, a struct) must implement `Copy` and needs `import std.collections.vec`, because each element is its own copy of `value`: changing one changes no other. A count of zero gives an empty Vec; a negative count stops the program with a runtime error, since no Vec has that length.
 
 A literal needs its elements to implement `Copy` (every scalar, `String`, and any struct that writes the impl), because each element is duplicated into the new Vec. Past twelve elements, push them.
 
@@ -92,7 +90,7 @@ A literal needs its elements to implement `Copy` (every scalar, `String`, and an
 
 ### Search
 
-Requires `T: Eq` (from `std.eq`, which covers every scalar and `String`).
+Requires `T: Eq` (from `std.core.eq`, which covers every scalar and `String`).
 
 | Method | Answers |
 |---|---|
@@ -139,8 +137,6 @@ Everything in this table changes the Vec, so the Vec has to be one the code may 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.vec
-import std.option
 
 fn main() -> Int {
     let mut queue: Vec<String> = ["build", "test"]
@@ -184,7 +180,6 @@ A Vec of Strings releases the copies these methods make, as a Vec of numbers doe
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.vec
 
 fn main() -> Int {
     let mut words: Vec<String> = ["a long enough string to own its own memory", "b"]
@@ -202,8 +197,6 @@ This is safe. **Where a view may still be in use, a removed element that owns me
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.vec
-import std.string
 
 fn main() -> Int {
     let mut buf: Vec<String>
@@ -228,8 +221,6 @@ The Vec owns its elements and is itself move-only. Pushing moves the element in,
 
 <!-- prismio-check: fail -->
 ```prismio
-import std.vec
-
 struct Item { id: Int }
 
 fn main() -> Int {
@@ -244,8 +235,6 @@ A `Vec<T>` parameter borrows the Vec, so the caller still owns it afterwards. `i
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.vec
-
 fn total(values: Vec<Int>) -> Int {
     let mut sum = 0
     for v in values {
@@ -266,12 +255,11 @@ fn main() -> Int {
 
 ## Sorting
 
-Sorting needs an order, so it needs `T: Ord` — from `std.ord`, which covers every integer type, `Char`, `Float` and `String`.
+Sorting needs an order, so it needs `T: Ord` — from `std.core.ord`, which covers every integer type, `Char`, `Float` and `String`.
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.vec
 
 fn main() -> Int {
     let mut xs: Vec<Int> = [5, 1, 4]
@@ -291,8 +279,6 @@ A struct sorts once it has an `impl Ord`:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.vec
-import std.ord
 
 struct Version {
     major: Int,
@@ -332,7 +318,6 @@ With [closures](/language/closures):
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.vec
 
 fn main() -> Int {
     let mut xs: Vec<Int> = [3, 9, 1]

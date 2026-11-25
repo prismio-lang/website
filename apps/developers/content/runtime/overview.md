@@ -21,7 +21,6 @@ Two C files are the runtime proper, and every program links them. The rest of `r
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let mut names: Vec<String>

@@ -55,7 +55,6 @@ This replaced five functions — `argCount`, `arg`, `argBorrowed`, `argAt` and `
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.option
 import std.process
 
 fn main() {
@@ -93,8 +92,6 @@ A program often needs to hand work to another one — ask `git` for the current 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.vec
 import std.process
 
 fn main() -> Int {
@@ -123,17 +120,6 @@ uname said Darwin, exit status 0
 
 **No shell is involved.** `program` is looked up on `PATH` and each element of `arguments` reaches the child as exactly one argument, so a path containing a space, a quote or a newline needs no quoting. The earlier `runCommand` and `quoteArg`, which handed a string to the shell, are gone.
 
-**A Vec literal needs `import std.vec`**, even though the program only means to use `std.process`. Without it:
-
-```text
-error[P4001]: `vecOf` is declared in `std.vec`, which this file does not import
- --> novec.psm:7:20
-  |
-7 |     p.arguments = ["-s"]
-  |                    ^^^^
-  note: add `import std.vec`; an import is not transitive, so importing a module that imports it is not enough
-```
-
 ## When the program fails, or cannot start
 
 There are two different failures, and they look different.
@@ -143,8 +129,6 @@ A program that **cannot be started** — not on `PATH`, not executable — gives
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.vec
 import std.process
 
 fn main() -> Int {
@@ -178,8 +162,6 @@ Set `stdin` to `Pipe`, write, and **close** it. A child that reads until the end
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.vec
 import std.process
 
 fn main() -> Int {
@@ -210,12 +192,9 @@ QUIET WORDS
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.option
-import std.poll
+import std.task.poll
 import std.process
-import std.string
 import std.time
-import std.vec
 
 fn main() -> Int {
     let echo = Process()

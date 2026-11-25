@@ -11,7 +11,7 @@ related: [stdlib/platform, stdlib/syscall, guides/freestanding, language/low-lev
 A platform block is code for one operating system:
 
 ```prismio
-import std.syscall
+import std.sys
 
 linux {
     let pid = linux.syscall.getpid()

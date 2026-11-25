@@ -1,6 +1,6 @@
 ---
 title: x86 port I/O
-description: The std.port module — the x86 in and out instructions as functions, for freestanding programs that talk to a device through an I/O port.
+description: The std.sys module — the x86 in and out instructions as functions, for freestanding programs that talk to a device through an I/O port.
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-10-14"
@@ -8,10 +8,10 @@ tags: [standard-library, low-level, x86, freestanding, hardware]
 related: [stdlib, stdlib/raw, stdlib/asm, language/low-level, guides/freestanding]
 ---
 
-`import std.port`. The `in` and `out` instructions name their registers, so they cannot be written as assembly text; here each is a function. They are x86 instructions and are **refused on any other target**, with an error that names the function and the target, rather than assembled into something the assembler rejects.
+`import std.sys`. The `in` and `out` instructions name their registers, so they cannot be written as assembly text; here each is a function. They are x86 instructions and are **refused on any other target**, with an error that names the function and the target, rather than assembled into something the assembler rejects.
 
 ```prismio
-import std.port
+import std.sys
 
 portOutU8(0x3F8, 65)             // a byte to the first serial port
 let status = portInU8(0x3FD)     // its line status register

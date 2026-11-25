@@ -107,8 +107,6 @@ Where a value is wanted, `if` and `match` give one:
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-
 enum Color { Red, Green, Blue }
 
 fn label(c: Color) -> String {
@@ -142,9 +140,6 @@ To test a value and take it apart in one step, put the pattern after `let`. A **
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-import std.option
-
 enum Shape { Circle(Int), Rect(Int, Int), Empty }
 
 fn find(k: Int) -> Int? {
@@ -175,9 +170,6 @@ The `else` is optional, and `else if let` mixes with a plain `else if`. The valu
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.string
-import std.option
-
 fn name(k: Int) -> String? {
     if k > 0 { return "item".concat(k.toString()) }
     return none
@@ -199,8 +191,6 @@ fn main() -> Int {
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.option
-
 fn countdown(i: Int) -> Int? {
     if i > 0 { return i }
     return none
@@ -368,9 +358,6 @@ Without a range operator, `for` visits the elements of a collection:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.vec
-import std.map
 
 fn main() -> Int {
     let word = "prism"
@@ -400,7 +387,7 @@ fn main() -> Int {
 - **Changing a Vec while iterating it** is not an error, but the loop visits the length it had when the loop began.
 - **An array must have a known length.** A `[T]` parameter takes arrays of any length and does not know its own, so pass the length beside it and write `for i in 0..<n`.
 
-Your own types join in by implementing `Iterator` from `std.iter` — `hasNext(self)` and `next(inout self)`. The iterator is advanced in place, so iterating a name requires a `let mut` binding; a call that returns an iterator (`for x in countdown(5)`) needs nothing.
+Your own types join in by implementing `Iterator` from `std.core.iter` — `hasNext(self)` and `next(inout self)`. The iterator is advanced in place, so iterating a name requires a `let mut` binding; a call that returns an iterator (`for x in countdown(5)`) needs nothing.
 
 ## `break`, `continue` and labels
 

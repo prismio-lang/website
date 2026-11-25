@@ -68,7 +68,6 @@ Some legality is only visible to AIF, and AIF only runs as part of `aif` and `bu
 <!-- prismio-check: fail -->
 ```prismio
 import std.io
-import std.string
 
 fn escapes() -> String {
     let pin(T1) s = "ab".concat("cd")

@@ -15,7 +15,6 @@ functions underneath, and every one of them needs `import std.string`.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let greeting = "Hello, World"
@@ -81,7 +80,6 @@ exactly as a method's result is.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let path = "src/main.psm"
@@ -116,7 +114,6 @@ and call `join` on it.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let user = "ada"
@@ -155,7 +152,6 @@ it is still usable afterwards.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let text = "a1b2c3"
@@ -178,7 +174,6 @@ is refused, because the loop needs the collection more than once and the result 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let report = "alpha\nbeta\ngamma\n"
@@ -235,7 +230,6 @@ None of these allocate.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let line = "key = value"
@@ -302,7 +296,6 @@ an empty one, and a CRLF file does not leave a `\r` on every element.
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let csv = "ada,grace,alan"
@@ -325,7 +318,6 @@ fn main() -> Int {
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let token = "abc123"
@@ -377,7 +369,6 @@ allocates nothing. `s as Int?` is the same call, and `n as String` is
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let port = "8080".parseIntOr(80)
@@ -407,7 +398,6 @@ also works in a [freestanding program](/guides/freestanding).
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     println(0.1 + 0.2)
@@ -434,8 +424,6 @@ A Float prints as the shortest decimal that reads back as the same number, with 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
-import std.display
 
 fn main() -> Int {
     let name = "world"
@@ -454,7 +442,7 @@ hello, world!
 
 Any expression goes inside `${...}`. Each value is converted with `show`, the
 `Display` trait's method — so **a type of your own interpolates as soon as it
-implements `Display`**, and `import std.display` is what an interpolated string
+implements `Display`**, and the builtin `Display` implementations are what an interpolated string
 needs beyond `std.string`.
 
 `\$` writes a literal `${`. That is the one migration hazard: a string that
@@ -486,7 +474,6 @@ the second reading:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     let greeting = "héllo"
@@ -524,8 +511,6 @@ reports that it is:
 
 <!-- prismio-check: fail -->
 ```prismio
-import std.string
-
 fn main() -> Int {
     return strTrim("  x ").length
 }
@@ -562,7 +547,6 @@ Keep a `StringBuilder` in the field instead. It holds the pieces and joins them 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 struct Report {
     title: String,
@@ -608,7 +592,6 @@ and one rule depends on the text around a letter:
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 
 fn main() -> Int {
     println("straße".toUpper())                 // STRASSE

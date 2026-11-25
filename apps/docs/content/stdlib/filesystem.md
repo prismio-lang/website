@@ -5,7 +5,7 @@ status: stable
 version: "0.3.0"
 lastUpdated: "2026-09-27"
 tags: [standard-library, filesystem, paths]
-related: [stdlib, stdlib/input, stdlib/time, stdlib/process, stdlib/strings, language/ffi]
+related: [stdlib, stdlib/io, stdlib/time, stdlib/process, stdlib/strings, language/ffi]
 ---
 
 `import std.fs`. Files, paths and directories: read a file whole or a line at a time, write or append to one, list a directory, move and remove things, and ask what a path is.
@@ -14,9 +14,6 @@ related: [stdlib, stdlib/input, stdlib/time, stdlib/process, stdlib/strings, lan
 ```prismio
 import std.fs
 import std.io
-import std.option
-import std.string
-import std.vec
 
 fn main() -> Int {
     makeDirectory("logs/old")
@@ -109,7 +106,6 @@ A directory that already exists counts as success, which is what makes `makeDire
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
-import std.string
 import std.fs
 
 fn main() -> Int {
@@ -150,8 +146,6 @@ A symbolic link answers for what it points at. A path that is neither a director
 ```prismio
 import std.fs
 import std.io
-import std.option
-import std.string
 
 // Prints each line up to the first comment, then stops reading.
 fn main() -> Int {
@@ -184,7 +178,7 @@ Given a `scores.csv` holding `name,score\r\nada,36\n\n# stop here\ngrace,85`, th
 true
 ```
 
-Lines follow the same rules as [standard input](/stdlib/input): `\n` and `\r\n` both end a line and neither is part of it, and a last line without a terminator still counts. The file is read through a 64 KiB buffer, and a line longer than that arrives whole.
+Lines follow the same rules as [standard input](/stdlib/io#standard-input): `\n` and `\r\n` both end a line and neither is part of it, and a last line without a terminator still counts. The file is read through a 64 KiB buffer, and a line longer than that arrives whole.
 
 **The reader closes the file itself when it reaches the end**, which is how every loop that runs to the end finishes. Prismio has no destructors, so nothing else can close it: a loop that stops early — with `break` or `return` — should call `close()`, or the file stays open until the program exits. Closing twice, or after the end, is harmless.
 

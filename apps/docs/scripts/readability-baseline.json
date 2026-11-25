@@ -24,7 +24,6 @@
     "specification/memory-model",
     "specification/name-resolution",
     "specification/type-system",
-    "stdlib",
     "stdlib/concurrency",
     "stdlib/networking",
     "tutorials"

@@ -53,7 +53,6 @@ Every style also works on a value that is not a `String`, as long as it has a `D
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.display
 import std.io
 import std.term
 
@@ -76,7 +75,7 @@ fn main() -> Int {
 }
 ```
 
-`plain` is the exception: it removes escape sequences from text, and a value that is not text has none. A `String` still takes the `String` method, so styling text costs what it always did; `std.term` imports `std.display` for the rest.
+`plain` is the exception: it removes escape sequences from text, and a value that is not text has none. A `String` still takes the `String` method, so styling text costs what it always did; `std.term` imports `std.core.display` for the rest.
 
 ## When not to colour
 
