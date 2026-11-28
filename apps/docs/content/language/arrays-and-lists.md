@@ -294,6 +294,24 @@ fn main() -> Int {
 
 `items[0]` is a view of the element, not a copy. Methods that hand an element out — `pop`, `removeAt`, `get` — return a copy instead, so they need `T: Copy`.
 
+For a struct of plain data, which a `Vec` stores inline, a view is the `Vec` and the index: it reads what is at that index when it is read, however much the `Vec` has grown since, and reading it once the `Vec` no longer has that index stops the program.
+
+<!-- prismio-check: pass -->
+```prismio
+struct Point { x: Int, y: Int }
+
+fn main() -> Int {
+    let mut points: Vec<Point> = []
+    points.push(Point { x: 1, y: 2 })
+    let first = points[0]
+    for i in 0..<100 { points.push(Point { x: i, y: i }) }
+    points[0] = Point { x: 7, y: 8 }
+    return first.x - 7
+}
+```
+
+Where such a view would cross a function boundary it is a copy: a returned element, and an argument when the call can change the same `Vec` or hand the argument back. Passing an element `inout` to a call that can change its `Vec` is an error (`P4115`). An element that owns memory is stored by reference, and a view of it still reads the element it was taken from after that slot is given another one.
+
 `items[i] = x` replaces an element. Storing a view — `items[i] = items[j]`, or `others.push(items[0])` — puts one element in two slots. That is allowed, and it changes how the element's type is stored: the compiler counts references to it from then on, so each slot's release is safe. Store `copyOf(items[j])` instead when two independent values are what you want.
 
 Removing an element that another name still views is safe: a removed element that owns memory is released with the Vec, not at the removal. See [removing an element another name still reads](/stdlib/vec#removing-an-element-another-name-still-reads).
