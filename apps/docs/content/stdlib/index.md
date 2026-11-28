@@ -52,7 +52,7 @@ What the language's syntax uses is [always there](/language/prelude):
 | --- | --- |
 | `std.input` | `std.io` |
 | `std.poll` | `std.task.poll` |
-| `std.raw`, `std.asm`, `std.port`, `std.syscall`, `std.errno` | `std.sys` |
+| `std.raw`, `std.asm`, `std.port`, `std.syscall` | `std.sys` |
 | `std.option`, `std.tuple`, `std.vec`, `std.map`, `std.eq`, `std.ord`, `std.copy`, `std.key`, `std.iter`, `std.default`, `std.display`, `std.number_text` | no import: remove the line |
 
 The old paths still resolve for one release, with a warning.

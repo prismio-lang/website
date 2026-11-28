@@ -3,7 +3,7 @@ title: build.ums manifest reference
 description: The syntax of build.ums, every block, key and call with what it accepts and its default, and every UMS diagnostic code with its message and fix.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-11-12"
+lastUpdated: "2026-11-29"
 tags: [ums, manifest, reference, diagnostics]
 related: [tooling/ums-overview, tooling/build-graph-and-linking, tooling/compiler-host-and-promotion, compiler/diagnostics, cookbook/extend-ums]
 ---
@@ -253,7 +253,7 @@ The name is a string, unique among targets (`UMS2105`), and follows the name rul
 | `features` | string | none | an LLVM feature list for code generation, such as `-neon,-fp-armv8` |
 | `codeModel` | `"small"`, `"kernel"`, `"medium"` or `"large"` | the target's | the code model (`UMS2116`) |
 | `noRedZone` | `true` or `false` | `false` | mark every function `noredzone` (`UMS2115`) |
-| `native { }` | block | none | C sources this target compiles and links. At most once (`UMS2110`) |
+| `native { }` | block | none | C and C++ sources this target compiles and links. At most once (`UMS2110`) |
 | `link { }` | block | none | linker inputs, in order. At most once (`UMS2110`) |
 | `after { }` | block | none | [steps run once the target is built](#after-steps) |
 
@@ -263,7 +263,7 @@ Any other key is `UMS2101`, and each key or block may appear once (`UMS2102`).
 
 | Call | Meaning | Checked when the manifest loads |
 |---|---|---|
-| `source("a.c", ...)` | C files to compile and link. Compiled with the toolchain's `clang` at `-O2`, with `-g` when the profile has debug info, then your flags | must end `.c` and exist (`UMS2324`). C++ is rejected here because the driver links no C++ runtime |
+| `source("a.c", ...)` | C or C++ files to compile and link; clang picks the language from the extension. Compiled with the toolchain's `clang` at `-O2`, with `-g` when the profile has debug info, then your flags | must end `.c`, `.cpp`, `.cc` or `.cxx` and exist (`UMS2324`). The driver links no C++ runtime, so a target with C++ sources names one in `link` |
 | `include("dir")` | a header directory (`-I`) | must be an existing directory (`UMS2325`) |
 | `define("NAME=1")` | a preprocessor definition (`-D`) | not empty (`UMS2314`) |
 | `flag("-Wall")` | any other compiler flag, quoted as one argument | not empty (`UMS2314`) |
@@ -337,7 +337,7 @@ Every step starts in the project root, whatever directory the command was run fr
 A manifest diagnostic is printed with the file, line and column of the declaration, and a stable code:
 
 ```text
-build.ums:11:20: error[UMS2324]: native source 'c/checksum.cpp' is not a C file (.c)
+build.ums:11:20: error[UMS2324]: native source 'c/checksum.rs' is not a C or C++ file (.c, .cpp, .cc, .cxx)
 ```
 
 Loading collects every diagnostic it can before printing any, so one run reports several independent mistakes. A diagnostic that reports something missing altogether, such as a required property, points at the block that should have held it.
@@ -431,7 +431,7 @@ A name or value that fails here keeps its raw text, so lowering may report the s
 | `UMS2310` | target 'x' entry does not exist: path | Fix the path, relative to `build.ums` |
 | `UMS2313` | library targets are modeled but artifact emission is not implemented yet | Use `executable`. Libraries are coming |
 | `UMS2314` | link inputs cannot be empty, or native inputs cannot be empty | Remove the empty string |
-| `UMS2324` | native source 'x' is not a C file (.c), or native source does not exist: x | Only C sources are compiled. Fix the extension or the path |
+| `UMS2324` | native source 'x' is not a C or C++ file (.c, .cpp, .cc, .cxx), or native source does not exist: x | Only C and C++ sources are compiled. Fix the extension or the path |
 | `UMS2325` | native include directory does not exist: x | Create the directory or fix the path |
 | `UMS2326` | link responseFile does not exist: x, or native responseFile does not exist: x | Create the file or fix the path. Absolute paths are taken as written |
 

@@ -80,4 +80,4 @@ The IR defines `total$pack$Int$Int__Int_Int(i32, i32)` and `total$pack$Int$Int$I
 
 ## Not done
 
-A closure with a pack of its own (closures take no type parameters), and keyword arguments. `docs/VARIADICS_PLAN.md` has the design record and the keyword-argument proposal.
+A closure with a pack of its own (closures take no type parameters); and named arguments, which are not part of packs. `docs/LANGUAGE_GAPS_PLAN.md` tracks them as C8 and C3.

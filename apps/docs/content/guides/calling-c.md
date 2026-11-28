@@ -3,7 +3,7 @@ title: Calling C from Prismio
 description: Compile your own C into a Prismio program with a native block in build.ums, call it through extern fn, and see when the object cache rebuilds it.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-11-29"
 tags: [guide, ffi, c, native, build, ums]
 related: [guides/ffi, language/ffi, package-manager, cookbook/c-ffi, compiler/cli]
 ---
@@ -127,7 +127,11 @@ Built ./.prismio/build/debug/checksum
 
 The declaration is where the C header becomes Prismio types. `const unsigned char *` plus a `size_t` count is a pointer and a length, so the first parameter is `String bytes`: the string's own bytes cross the boundary, and no NUL-terminated copy is made. That is right only because the C function takes an explicit length. `size_t` is `Usize` and `uint32_t` is `U32`. `text.length` is an `Int`, so it is cast to `Usize`. [Foreign function declarations](/language/ffi) has the full type table and every contract.
 
-Each `native` call takes one or more strings, in order: `source("a.c", "b.c")` and two `source` lines are the same. Order matters for flags and for the objects on the link line, so it is kept. The other calls are `define("NAME=1")` for `-D`, `flag("-Wall")` for anything else, and `include`. Every source must be a C file: the driver compiles C and links no C++ runtime.
+Each `native` call takes one or more strings, in order: `source("a.c", "b.c")` and two `source` lines are the same. Order matters for flags and for the objects on the link line, so it is kept. The other calls are `define("NAME=1")` for `-D`, `flag("-Wall")` for anything else, and `include`. A source is C or C++ (`.c`, `.cpp`, `.cc` or `.cxx`), and clang picks the language from the extension.
+
+A C++ source needs two things more. A function Prismio calls must be declared `extern "C"`, because Prismio cannot spell a C++ mangled name. And the build links no C++ runtime of its own, so name it in `link`: `library("c++")` on macOS, and your platform's C++ library elsewhere. Without it the link fails with undefined C++ symbols.
+
+A C function that ends in `...`, such as `printf`, is declared with a bare `...` after its named parameters: see [variadic externs](/language/ffi#variadic-and-overloaded-externs).
 
 Native sources are compiled at `-O2` in both profiles. `debug` adds `-g`. Your own `flag` and `responseFile` entries come after, so a later `-O` option in them wins.
 
@@ -138,7 +142,7 @@ Every message below is real output from the project above with one thing changed
 **The manifest names something the build can check without compiling.** These are found before any C starts, with the manifest line and column:
 
 ```text
-build.ums:11:20: error[UMS2324]: native source 'c/checksum.cpp' is not a C file (.c)
+build.ums:11:20: error[UMS2324]: native source 'c/checksum.rs' is not a C or C++ file (.c, .cpp, .cc, .cxx)
 build.ums:12:21: error[UMS2325]: native include directory does not exist: c/inc
 build.ums:13:26: error[UMS2326]: native responseFile does not exist: flag.rsp
 ```
@@ -233,12 +237,10 @@ Two target properties go with native code. `runtime = "none"` leaves out the Pri
 
 | You may look for | Today |
 |---|---|
-| C++ sources in `native` | Coming soon. A `.cpp` file is rejected with `UMS2324`; write an `extern "C"` wrapper and build it into a library you `link` |
 | Bindings generated from a C header | Coming soon. Every `extern fn` is written by hand from the header |
 | A package that ships its own C, or a native library fetched by name | Coming soon. There is no registry, so the C and the library have to be in your project or on your system |
 | Importing Prismio modules from a path dependency | Coming soon. A declared dependency is recorded in `prismio.lock` but is not yet on the import search path |
 | Building a static or shared library from Prismio | Coming soon. A `library(...)` target is validated, and emitting the artifact is not implemented yet |
-| Variadic C functions such as `printf` | Not supported by `extern fn` |
 
 ## If you are changing how native code is built
 

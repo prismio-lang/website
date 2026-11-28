@@ -109,7 +109,7 @@ what replaced them is:
 | Question | Where |
 | --- | --- |
 | What is left before v0.1.0 is published? | `RELEASE.md` at the root (the order, and what must be green first) and `docs/KNOWN_ISSUES.md`. There is no separate checklist file |
-| What is planned, and why that way? | `docs/*_PLAN.md` — `COLLECTION_METHODS_PLAN`, `MEMORY_PLAN`, `CHANNELS_PLAN`, `PERFORMANCE_PLAN` — and `docs/COLLECTIONS.md`, each split into what 0.1 needs and what comes later |
+| What is planned, and why that way? | `docs/*_PLAN.md` — `COLLECTION_METHODS_PLAN`, `MEMORY_SAFETY_PLAN`, `CHANNELS_PLAN`, `PERFORMANCE_PLAN` — and `docs/COLLECTIONS.md`, each split into what 0.1 needs and what comes later |
 | What is open, with enough to act on? | `docs/KNOWN_ISSUES.md` |
 | What was measured, and what was tried and rejected? | The commit message that made the change, and [Performance decisions and rejected experiments](/performance/decisions-and-rejected-experiments). The older session records were removed on 2026-10-07 and are in Git history |
 | What changed, and why? | `git log`. Commit messages here carry their own evidence, and are usually better than any document summarising them |
