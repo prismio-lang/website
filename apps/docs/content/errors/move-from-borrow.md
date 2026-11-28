@@ -42,6 +42,31 @@ fn main() -> Int {
 }
 ```
 
+## A plain struct held inside something else (`P4116`)
+
+`cannot move a flat struct out of a borrowed value`. A struct of plain data is stored inside the field, element or enum payload that holds it, so it cannot be given to a second owner by address. Out of a borrow (a field of a parameter or of an element, or a `match` binder) the compiler refuses to push or insert it into a `Vec`, to keep it in a global or in a binding assigned from a binder, or to return it.
+
+<!-- prismio-check: fail -->
+```prismio
+struct Point { x: Int, y: Int }
+struct Shape { origin: Point }
+fn originOf(shape: Shape) -> Point { return shape.origin }
+fn main() -> Int { return originOf(Shape { origin: Point { x: 0, y: 0 } }).x }
+```
+
+Say that it is a copy, either for the type or at the place. With `impl Copy` the compiler copies it wherever this error would be raised; without it, build the new value yourself, in a method such as `clone` or on the spot.
+
+<!-- prismio-check: pass -->
+```prismio
+struct Point { x: Int, y: Int }
+impl Copy for Point { fn copyOf(self) -> Self { return Point { x: self.x, y: self.y } } }
+struct Shape { origin: Point }
+fn originOf(shape: Shape) -> Point { return shape.origin }
+fn main() -> Int { return originOf(Shape { origin: Point { x: 0, y: 0 } }).x }
+```
+
+A field of a value the function owns is copied without being asked for. An element itself, `v[i]`, has its own rule: see [views](/language/arrays-and-lists).
+
 ## Common fixes
 
 Add `sink` when consumption is the function's contract, or stop consuming and keep the ordinary borrowed parameter.
