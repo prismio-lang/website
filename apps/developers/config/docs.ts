@@ -107,6 +107,7 @@ export const docsConfig: DocsAppConfig = {
                 { label: "Imports and symbols", href: "/compiler/imports-and-symbols" },
                 { label: "Semantic analysis and types", href: "/compiler/semantic-analysis-and-types" },
                 { label: "Ownership and drop lowering", href: "/compiler/ownership-and-drop-lowering" },
+                { label: "PIR, the middle IR", href: "/compiler/pir" },
                 { label: "Generics and monomorphization", href: "/compiler/generics-and-monomorphization" },
                 { label: "Traits, impls, and dispatch", href: "/compiler/traits-impls-and-dispatch" },
                 { label: "Closures and captures", href: "/compiler/closures-and-captures" },
