@@ -1,9 +1,9 @@
 ---
 title: Pointers
-description: "Ptr<T>, the typed pointer: never null, read through by default, written only through Ptr<mut T>, with volatile and atomic access and explicit stepping."
+description: "Ptr<T>, the typed pointer: never null, read through by default, written only through Ptr<mut T>, made with & from a program's own variables, with volatile and atomic access and explicit stepping."
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-10-22"
+lastUpdated: "2026-11-28"
 tags: [pointers, ptr, volatile, atomics, low-level, ffi, std.sys]
 related: [language/low-level, language/ffi, language/types, language/structs, language/generics, stdlib/raw, stdlib/mem, guides/freestanding]
 ---
@@ -34,7 +34,7 @@ What a pointer may do is written in front of what it points at:
 
 ## Reading and writing
 
-A pointer is **read through** where a value is wanted, and is a pointer everywhere else. There is no `*p` and no `p->field`:
+A pointer is **read through** where a value is wanted, and is a pointer everywhere else. `*p` reads it outright, as `p.load()` does, and there is no `p->field`:
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -92,7 +92,7 @@ A `Ptr<mut T>` becomes a `Ptr<T>`, and becomes the opaque `Ptr` that foreign cod
 
 ## Where a pointer comes from
 
-From foreign code, as a return type or a parameter:
+From one of your own variables, with [`&`](#the-address-of-a-variable). From foreign code, as a return type or a parameter:
 
 ```prismio
 extern fn calloc(count: Usize, size: Usize) -> Ptr<mut Header>
@@ -125,6 +125,36 @@ fn main() -> Int {
     return 0
 }
 ```
+
+## The address of a variable
+
+`&x` is a `Ptr<T>` to a place the program already has, and `&mut x` a `Ptr<mut T>`: a local, a global, a field, or an element of an array or a `Vec`. `*p` reads through it, and `*p = v` and `*p += v` write through it, the same as `p.load()` and `p.store(v)`.
+
+<!-- prismio-check: pass -->
+```prismio
+fn bump(counter: Ptr<mut Int>) {
+    *counter += 1
+}
+
+fn main() -> Int {
+    let mut hits = 0
+    bump(&mut hits)
+    let mut values: Vec<Int> = [1, 2, 3]
+    bump(&mut values[1])
+    if hits != 1 or values[1] != 3 { return 1 }
+    return 0
+}
+```
+
+- The place holds plain data, as for any typed pointer, so there is no `&` of a `String` or a `Vec`.
+- `&mut` needs a place the program may change: a `let mut` variable, or a field or element of one.
+- `&v[i]` is checked when it is made: `i` is in range, and the `Vec` stores its elements inline at the pointer's width. What the `Vec` does afterwards is not checked, and a `push` may move its elements.
+- `p[i]` is the element `i` steps from `p`, read or written. It steps where the compiler cannot vouch for it, so it needs `import std.sys`, like `p.offset(i)`.
+- A `*` or `&` that starts a line and touches what follows is a prefix, so `*p = 1` on its own line is a new statement. A product continued onto a new line keeps its space (`* 2`).
+
+The compiler refuses a pointer that plainly outlives its variable: one that is returned, stored somewhere longer-lived, sent on a channel, handed to a spawned task, captured by a closure, or assigned to a name declared outside the variable's block. A struct cannot be replaced as a whole while a pointer made from it may be in use. It is not a borrow checker: a pointer passed to a function that keeps it is not followed, and is yours to get right.
+
+A function that takes an address is compiled without the loop optimizations that assume a variable changes only where it is assigned.
 
 ## Moving a pointer
 
@@ -221,7 +251,7 @@ fn main() -> Int {
 
 **A `Slice` view of a pointer.** A `Slice<T>` is a handle to a Prismio list header with an offset and a length, and every element access goes through that list, so a bare pointer and a count have nothing to be a view of. It needs a second view representation over foreign memory and the borrow rules for one, which is a design of its own. Until then, a pointer you step by hand (`advance` with a limit) is the bounded loop, and a `Buffer` is the checked container.
 
-**`*p`, `p->field`, `&x`.** You cannot take the address of a local, and a pointer never converts from an `Int`. Addresses come from foreign code, an allocator, or `std.sys`.
+**`p->field`.** A field is read through a pointer with `p.field`. A pointer never converts from an `Int`; addresses come from `&`, foreign code, an allocator, or `std.sys`.
 
 **Checks for a dangling pointer or an index past the end.** A typed pointer is unchecked for use after free and for bounds.
 
@@ -232,6 +262,10 @@ fn main() -> Int {
 | `P4001` | ``cannot write through `Ptr<H>`, which is read-only`` (take a `Ptr<mut H>`) |
 | `P4001` | ``cannot assign Int to `Ptr<mut Int>`: that would replace the pointer`` (write it with `p.store(value)`) |
 | `P4001` | ``a pointer cannot point at String, which owns memory`` |
+| `P4001` | ``` `&` takes the address of a variable, a field or an element ``` |
+| `P4001` | ``this keeps a pointer to a local variable past the end of the variable: this function returns it`` |
+| `P4001` | ``cannot replace `x` while a pointer made from it may be in use`` (assign its fields one at a time) |
+| `P4001` | ```` `*` reads through a typed pointer, found Int ```` |
 | `P4001` | ``both operands of `==` are pointers`` (`p.sameAs(q)` compares where they point, `p.load()` what they point at) |
 | `P4001` | ``` `offset` steps a pointer somewhere the compiler cannot vouch for, which is `std.sys`'s: add `import std.sys` ``` |
 | `P4001` | ``cannot cast `Ptr<mut U8>` to `Ptr<mut U64>`: `U64` needs 8-byte alignment, and `U8` promises 1`` (use `castAligned` or `castUnchecked`) |
