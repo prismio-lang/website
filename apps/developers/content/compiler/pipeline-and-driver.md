@@ -3,7 +3,7 @@ title: Compiler pipeline and driver
 description: How the driver carries source through imports, semantics, AIF, LLVM, object emission and linking — and why a program can pass every earlier command and fail at build.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-11-28"
 tags: [compiler, pipeline, driver]
 related: [compiler/overview, llvm/overview, runtime/overview, aif/overview]
 ---
@@ -16,6 +16,7 @@ Five different `prismio` subcommands run overlapping amounts of the same compile
 entry source
   → recursive import loading and flattening
   → parsing and semantic analysis
+  → PIR: build, verify, write the plan
   → AIF fact collection and tier selection
   → LLVM module construction and verification
   → optional IR emission
@@ -24,6 +25,11 @@ entry source
 ```
 
 The frontend must reject an invalid program before intermediate representation (IR) generation ever runs. AIF is allowed to pick a more conservative allocation tier than the fastest legal one, but it must never make an invalid source program valid. LLVM module verification, further down, checks backend structure — not language semantics.
+
+[PIR](/compiler/pir) decides which values are moved at last use and which are dropped on exit
+edges, before AIF reads the tree. `build`, `run`, `test`, `aif` and `dump-ast` all follow that
+plan, so the report and the dump describe the binary; `check` does not make one. `--pir=off`
+leaves it out, for comparisons.
 
 ## See where a build spends its time
 

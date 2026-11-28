@@ -1,6 +1,6 @@
 ---
 title: PIR, the middle IR
-description: What PIR is in 0.3, the flags that dump, measure and interpret it, the differential, and the experimental --pir=plan leak fix.
+description: What PIR is in 0.3, the plan every build follows, the flags that dump, measure and interpret it, and the differential.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-11-28"
@@ -14,15 +14,21 @@ what it carries, each owned value has one consumer on each path, and reads and w
 elements and globals are ordered by state versions. The design is `docs/PIR_PLAN.md` in the
 compiler repository, and the code is `src/pir/`.
 
-**In 0.3, PIR does not generate code.** LLVM IR is still emitted from the syntax tree. A normal
-build does not construct PIR at all. It exists behind four flags:
+**PIR is a stage of every build.** After type checking, the compiler builds PIR, verifies it and
+writes a [plan](#the-plan): which values are moved at last use and which are dropped on exit edges.
+The ownership analysis and code generation follow that plan. **In 0.3, PIR does not generate
+code**: LLVM IR is still emitted from the syntax tree.
 
 | Flag | What it does |
 |---|---|
 | `--emit-pir[=<file>]` | Writes the verified PIR as text, to standard output or to a file |
-| `--pir-coverage` | Reports which functions PIR can build, and why it refuses the others |
+| `--pir-coverage` | Reports which functions PIR can build, why it refuses the others, and what the plan moves and drops |
 | `--pir-run` | Interprets `main` over PIR instead of producing a binary |
-| `--pir=plan` | Experimental and off by default: releases some values today's code leaks |
+| `--pir=off` | Leaves the plan out, to compare against. Also taken by `prismio aif` and `prismio dump-ast` |
+| `--pir=plan` | Names the default; accepted so that older scripts keep working |
+
+The `--pir` flags go with a source file (`prismio build x.psm --pir=off`); a project build always
+follows the plan.
 
 ## A program to try them on
 
@@ -73,12 +79,13 @@ fn pick__Bool(%0 %early: copy Bool) -> String {
       exit @r1.merge(move %4)
   }
   %7: own String = call text__Int (%6)  {world s1>s2}
+  drop path (move %5)
   exit @fn.return(move %7)
 }
 ```
 
-`%5` is the value on the path that did not return it, and nothing consumes it. That is a leak
-today, and the shape `--pir=plan` closes.
+`%5` is the value on the path that did not return it. `drop path` is the plan consuming it there;
+under `--pir=off` that line is absent, and the string leaks.
 
 The verifier runs over every function PIR builds. A finding is a compiler bug, and the build fails.
 
@@ -90,7 +97,7 @@ prismio build pir.psm --pir-coverage -o pir
 
 The report counts covered functions, verifier findings, ownership facts, and the refusals by
 reason with the first function that met each. A refused function is skipped by the interpreter and
-by `--pir=plan`; the program still builds. Measured on 2026-11-28:
+by the plan; the program still builds. Measured on 2026-11-28:
 
 | Input | Covered | Refused, by reason |
 |---|---|---|
@@ -114,7 +121,8 @@ it was read from was written. A program that reaches a refused function or an un
 call ends with `pir ineligible:` and status 125.
 
 It is not a leak checker for the compiled program. Its list of objects that never ended counts
-only the ends PIR itself writes, so use `--verify` for what the binary releases.
+only the ends PIR itself writes (`--pir=off` writes none and prints no list), so use `--verify`
+for what the binary releases.
 
 ## The differential
 
@@ -125,22 +133,22 @@ status. It needs a compiler whose file name is not `prismio`, because that name 
 python3 tools/pir_differential.py --compiler <toolchain>/bin/<name>
 ```
 
-With no paths it runs `tests/` and the hosted benchmarks. On 2026-11-28, 323 of 324 eligible test
-programs agreed, with and without `--pir=plan`. The one disagreement is
+With no paths it runs `tests/` and the hosted benchmarks. On 2026-11-28, 329 of 330 eligible test
+programs agreed, with the plan and under `--pir=off`. The one disagreement is
 `test_287_multi_statement_fill`, which asks about capacity a loop reserved ahead of its pushes.
 `prismio verify` and `prismio gate` run the differential and fail on any other disagreement.
 
-## `--pir=plan`: an experimental leak fix
+## The plan
 
 ```bash
-prismio build pir.psm --pir=plan --verify
+prismio build pir.psm --verify
 ./pir
 ```
 
-For the program above, `--verify` reports 350 of 651 blocks leaked without the plan and none with
-it, with no violation either way.
+For the program above, `--verify` reports none of 651 blocks leaked, and 350 when built with
+`--pir=off`, with no violation either way.
 
-The plan lets PIR decide *where* a value ends in cases today's code generator cannot, while the
+The plan lets PIR decide *where* a value ends in cases the code generator alone cannot, while the
 ownership analysis ([AIF](/aif/overview)) still decides whether it may be released:
 
 - **Moves at last use.** A field or `match` payload read out of a struct or enum that is built
@@ -152,13 +160,22 @@ ownership analysis ([AIF](/aif/overview)) still decides whether it may be releas
   name is released on every other path. `pick` above.
 
 It only adds releases where there were none; it never moves or removes one. Without a move or a
-drop, the emitted program is identical. The interpreter ends the object at each of these points
-and stops with `pir violation` if it is used afterwards.
+drop, the emitted program is identical to the one `--pir=off` builds. The interpreter ends the
+object at each of these points and stops with `pir violation` if it is used afterwards. A planned
+move that code generation did not emit fails the build as a compiler bug.
 
-Measured on 2026-11-28 over `tests/` and the PIR probes, before the two fixtures written for the
-drops: 3,635 leaked blocks without the plan, 785 with it, 0 violations. Building the compiler with
-the plan on costs 8.8% more instructions than with it off, about 12% more wall time and 16% more
-peak memory. That cost is why it is off by default.
+Measured on 2026-11-28 over `tests/` and the PIR probes: 942 leaked blocks with the plan and 4,942
+under `--pir=off`, 0 violations in both. The compiler's own IR and the hosted benchmarks' IR are
+the same either way.
+
+**What it costs.** Building the compiler with the plan takes 8.7% more instructions than under
+`--pir=off`, 11.7% more wall time and 16.2% more peak memory (`build src/main.psm -o x.ll`, median
+of 5, 2026-11-28). That is above the 5% budget set for it, and was accepted so that PIR runs on
+every build; bringing the cost down is planned for 0.4 (`docs/PIR_PLAN.md` §20.5).
+
+To compare the two, run the tools with `--build-flag=--pir=off`
+(`pir_differential.py`, `sanitizer_smoke.py`, `docs/pir_impact/audit.py`), or
+`aif_differential.py --pir-off`.
 
 ## What it does not do yet
 
