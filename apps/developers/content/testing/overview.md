@@ -139,3 +139,9 @@ avoid depending on unrelated output order or temporary paths.
 
 Compiler documentation has its own checks. Frontmatter, slugs, and related links are audited, while
 tagged Prismio snippets can be compiled during the documentation build.
+
+## Design record
+
+Why the engine is built this way, with its measured numbers, was a plan document in the compiler
+repository. It was removed once the engine existed and is read with
+`git show 3df157c:docs/TEST_ORCHESTRATION_PLAN.md`.
