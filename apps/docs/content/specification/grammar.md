@@ -81,6 +81,8 @@ fnModifier     = "cold" | "hot" | "inline" ("(" ("always" | "never") ")")? | "no
                | "section" "(" string ")" | "align" "(" integer ")" ;
 constDecl      = "const" identifier (":" type)? "=" expression ;
 visibility     = "public" | "private" | "internal" ;
+tag            = "@" identifier ("(" (tagArg ("," tagArg)*)? ")")? ;
+tagArg         = (identifier ":")? (literal | identifier) ;
 implDecl       = "impl" typeName ("for" typeName)? "{" implMember* "}" ;
 implMember     = visibility? (fnModifier* fnDecl | propDecl) ;
 propDecl       = "prop" identifier "(" parameter ")" returnType block ;
@@ -91,6 +93,8 @@ closureExpr    = "|" parameters? "|" (expression | block) ;
 A visibility modifier is accepted on a function, a method inside an `impl` block, a global `let`, a foreign declaration (`extern fn`, `extern let`), a `struct` and an `enum`. A struct and an enum are `internal` when unmarked. On a `trait`, an `impl` block or an `import` there is no declaration to restrict, and the marker is a parse-time rejection rather than one that is accepted and ignored.
 
 `prop` is contextual: it begins a `propDecl` only when a name follows it in declaration position, so it remains an ordinary name elsewhere. A property is read without parentheses (`x.length`) and a method called with them; writing either one the other way is a semantic error, as are a property with more than one parameter, no return type, or an owned return type.
+
+Any `tag*` may stand before a declaration, a field, a variant, an `impl` or `trait` member and a statement; which tags are accepted where is decided after parsing ([tags](/language/tags)).
 
 The function modifiers are contextual in the same way: each marks a function only in a run of modifier words that ends in `fn`, so a variable called `cold`, `hot` or `const` keeps compiling. They combine in any order. The [inlining markers](/language/functions#inlining) are `inline` (a hint), `inline(always)`, `inline(never)` and `noinline` (a spelling of `inline(never)`); a [cold function](/language/functions#cold-functions) is never inlined and calls to it are treated as unlikely; a [hot function](/language/functions#hot-functions) is optimised for speed; a [`noreturn`](/language/functions#functions-that-do-not-return) function never returns to its caller, which the compiler checks; and a [`const fn`](/language/functions#constant-functions) may also be called by a constant. The markers change code placement and promises, not behaviour. Pairs that contradict each other (`cold` with `hot` or `inline`, `inline` with `noinline`, `naked` with `inline`, `const` with `async`, `naked` or `noreturn`) and a word written twice are parse errors, and a method takes none of `export`, `naked`, `section` and `align`.
 

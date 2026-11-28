@@ -75,6 +75,16 @@ Calling foreign code through an incorrect declaration lies outside language safe
 
 FFI can also expose concurrency, long jumps, callbacks, signals, or mutation that 0.1 has no source-level model for. Such behavior is implementation/application-defined and must not be generalized into the Prismio memory model.
 
+## Tags
+
+A [tag](/language/tags) never changes what a conforming program computes. A program with every tag
+deleted produces identical observable behaviour, or is accepted where a tag refused it
+(`@unavailable`, `@noalloc`, `@deny`, a tag error). An implementation rejects a tag it does not
+know, a tag on a construct that does not take it, a wrong argument, a repeated tag and a
+contradictory pair. Hint tags (`@inline`, `@hot`, `@cold`, `@unroll`, `@vectorize`,
+`@interleave`, `@likely`, `@unlikely`) may be ignored. `@noreturn` is checked: the body must not
+return.
+
 ## Experimental behavior
 
 AIF tier policy, report wording, annotation thresholds, and WebAssembly integration are experimental. They may be versioned and tested without becoming a permanent compatibility promise. An experimental feature still must not silently violate the stable type/ownership rules.

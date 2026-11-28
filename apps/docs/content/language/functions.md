@@ -209,12 +209,13 @@ function has a single caller, the optimiser folds it back into that caller
 whatever its size -- and the caller, now large, stops being inlined into the loop
 that calls *it*. The fast path pays for the slow one.
 
-Mark such a function `cold`:
+Mark such a function [`@cold`](/language/tags):
 
 ```prismio
 import std.io
 
-cold fn reportOverflow(value: Int) -> Int {
+@cold
+fn reportOverflow(value: Int) -> Int {
     println("value out of range")
     return 0
 }
@@ -239,18 +240,18 @@ is laid out as the unlikely path, so the code around it stays small enough to be
 inlined and vectorised where it is used. It is LLVM's `cold` and `noinline`
 together -- Rust's `#[cold]` with `#[inline(never)]`.
 
-`cold` goes after any visibility marker and directly before `fn`, at top level or
-inside an `impl` block:
+`@cold` goes on its own line above the function, at top level or inside an `impl` block:
 
 ```prismio
-private cold fn grow(list: Vec<Int>) { ... }
+@cold
+private fn grow(list: Vec<Int>) { ... }
 impl Table {
-    cold fn rehash(self) { ... }
+    @cold
+    fn rehash(self) { ... }
 }
 ```
 
-It is contextual, so a variable or function may still be *named* `cold`. It
-changes where code is placed, never what it does: removing every `cold` leaves a
+It changes where code is placed, never what it does: removing every `@cold` leaves a
 program with the same behaviour.
 
 Use it for paths that are rare **at run time**, not merely long. The standard
@@ -260,25 +261,26 @@ callers' fast path the wrong way.
 ## Inlining
 
 The optimiser decides from a cost model whether a call is replaced by the function's body, and
-the model is usually right. Three markers, written directly before `fn`, say otherwise when you
-know something it cannot:
+the model is usually right. Three [tags](/language/tags), written above the function, say otherwise
+when you know something it cannot:
 
-| Marker | Meaning | LLVM | Rust |
+| Tag | Meaning | LLVM | Rust |
 |---|---|---|---|
-| `inline fn` | worth inlining; a hint | `inlinehint` | `#[inline]` |
-| `inline(always) fn` | inlined into every caller, whatever its size | `alwaysinline` | `#[inline(always)]` |
-| `inline(never) fn`, `noinline fn` | never inlined | `noinline` | `#[inline(never)]` |
+| `@inline` | worth inlining; a hint | `inlinehint` | `#[inline]` |
+| `@inline(always)` | inlined into every caller, whatever its size | `alwaysinline` | `#[inline(always)]` |
+| `@inline(never)` | never inlined | `noinline` | `#[inline(never)]` |
 
-`noinline` and `inline(never)` are two spellings of one request. The compiler's own sources use
-`noinline`.
+The earlier spellings, written directly before `fn` (`inline`, `inline(always)`, `inline(never)`,
+`noinline`, `hot`, `cold`, `noreturn`), still work for one release and warn with the replacement.
 
 The cost model is wrong when a function is small in what it *does* but large in what it *says*: a
 probe loop whose body grew a bounds check, so that it no longer fits the budget although its caller
-runs it millions of times and wants the body in view. That function earns `inline(always)`:
+runs it millions of times and wants the body in view. That function earns `@inline(always)`:
 
 <!-- prismio-check: pass -->
 ```prismio
-inline(always) fn square(value: Int) -> Int {
+@inline(always)
+fn square(value: Int) -> Int {
     return value * value
 }
 
@@ -295,59 +297,65 @@ fn main() -> Int {
 }
 ```
 
-A plain `inline fn` only nudges the cost model, and the nudge can lose. Use it for a small function
-you expect to be cheap to copy, and `inline(always)` when the body has to be in view.
+A plain `@inline` only nudges the cost model, and the nudge can lose. Use it for a small function
+you expect to be cheap to copy, and `@inline(always)` when the body has to be in view.
 
-The markers go after any visibility marker, at top level or inside an `impl` block, and combine
-with the other function modifiers in any order:
+Tags go above any visibility marker, at top level or inside an `impl` block, and combine with each
+other and with the function modifiers:
 
 ```prismio
-private inline(always) fn probe(slots: Vec<Int>, at: Int) -> Int { ... }
-export hot inline(always) fn tick(x: Int) -> Int { ... }
+@inline(always)
+private fn probe(slots: Vec<Int>, at: Int) -> Int { ... }
+@hot
+@inline(always)
+export fn tick(x: Int) -> Int { ... }
 impl Table {
-    inline(always) fn slotOf(self, key: Int) -> Int { ... }
-    noinline fn rebuild(self) { ... }
+    @inline(always)
+    fn slotOf(self, key: Int) -> Int { ... }
+    @inline(never)
+    fn rebuild(self) { ... }
 }
 ```
 
-Every marker is contextual, so a variable or function may still be *named* `inline`, and each changes
-where code is placed, never what it does. A generic function keeps its markers in every
-instantiation. A build with debug information (`-g`) ignores `inline(always)`, so that a function
+Each changes where code is placed, never what it does. A generic function keeps its tags in every
+instantiation. A build with debug information (`-g`) ignores `@inline(always)`, so that a function
 can be stepped into.
 
-Markers that contradict each other are refused where they are written:
+Tags that contradict each other are refused where they are written:
 
 ```text
-error[P3201]: a function cannot be both `inline` and `noinline`
-error[P3201]: a function cannot be both `cold` and `inline`
-error[P3201]: `hot` is written twice
+error[P4121]: a function cannot be both `inline` and `noinline`
+error[P4121]: a function cannot be both `cold` and `inline`
+error[P4121]: `@hot` is given twice
 ```
 
-Use `inline(always)` sparingly. Inlining a large function into many callers grows the program, and
+Use `@inline(always)` sparingly. Inlining a large function into many callers grows the program, and
 the compiler's own choice is better than a guess for most code. The standard library marks the probe
 of `HashMap`, which every lookup and update runs in a loop.
 
 ## Hot functions
 
-`hot` is the opposite of `cold`: a function that runs often. It is LLVM's `hot` -- the optimiser
+`@hot` is the opposite of `@cold`: a function that runs often. It is LLVM's `hot` -- the optimiser
 favours speed over size for it, even when the rest of the program is built small, and its code is
 placed with the other hot code. It says nothing about inlining, so it combines with any of the markers
-above, and it contradicts only `cold`.
+above, and it contradicts only `@cold`.
 
 ```prismio
-hot fn step(state: Int) -> Int { ... }
+@hot
+fn step(state: Int) -> Int { ... }
 ```
 
 ## Functions that do not return
 
-A call to a `noreturn fn` never gives control back: the function ends the program, loops forever, or
-calls another `noreturn` function.
+A call to a `@noreturn` function never gives control back: the function ends the program, loops forever, or
+calls another `@noreturn` function.
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
 
-noreturn fn die(code: Int) {
+@noreturn
+fn die(code: Int) {
     println("fatal")
     exit(code)
 }
@@ -378,13 +386,12 @@ error[P4001]: function `die` is `noreturn`, so it cannot `return`
 error[P4001]: function `die` is `noreturn`, but control can reach its closing brace
 ```
 
-End the body with `panic`, `exit`, `unreachable`, an endless `loop`, or a call to another `noreturn`
+End the body with `panic`, `exit`, `unreachable`, an endless `loop`, or a call to another `@noreturn`
 function. Callers benefit too: a path that ends in a `noreturn` call needs no `return`, as the second
-`pick` branch above shows. A function declared `noreturn` combines with `cold`
-(`cold noreturn fn`), which is what an error path usually is.
+`pick` branch above shows. A function declared `@noreturn` combines with `@cold`, which is what an error path usually is.
 
 A call is known to diverge by its name, and only when every function and method of that name is
-`noreturn`. If a `noreturn fn abort` shares its name with an ordinary `abort` elsewhere, a function
+`@noreturn`. If a `@noreturn` function `abort` shares its name with an ordinary `abort` elsewhere, a function
 that ends in the call still needs an explicit `return` or `unreachable()`. The optimiser is told
 either way.
 
@@ -439,8 +446,8 @@ integer is an error. A constant is therefore either what the function computes a
 compile error. Evaluation is bounded -- a loop that never ends or a recursion with no base case is
 reported, not hung on.
 
-A `const fn` cannot be `async`, `naked` or `noreturn`. It combines with `export`, `hot`, `inline` and
-the other markers.
+A `const fn` cannot be `async`, `naked` or `noreturn`. It combines with `export`, `@hot`, `@inline` and
+the other tags and modifiers.
 
 ## Entry point
 

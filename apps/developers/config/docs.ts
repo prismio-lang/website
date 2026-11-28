@@ -116,6 +116,7 @@ export const docsConfig: DocsAppConfig = {
                 { label: "Loop guards", href: "/compiler/loop-guards" },
                 { label: "Stride tiling", href: "/compiler/stride-tiling" },
                 { label: "Float loop reductions", href: "/compiler/float-reductions" },
+                { label: "Built-in tags", href: "/compiler/tags" },
                 { label: "Bootstrapping", href: "/compiler/bootstrap" },
             ],
         },

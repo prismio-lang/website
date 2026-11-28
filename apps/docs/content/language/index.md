@@ -71,6 +71,7 @@ Prismio 0.3 includes:
 - dotted and wildcard imports relative to the entry file;
 - experimental allocation-inference annotations and regions; and
 - experimental [pointers](/language/pointers): `Ptr<T>`, never null, read through by default and written through `Ptr<mut T>`, for foreign memory and hardware;
+- experimental built-in [tags](/language/tags): `@deprecated`, loop hints, `@noalloc` and more;
 - experimental [platform blocks](/language/platform-blocks): `linux { }`, `macos { }` and `windows { }`, code that exists only when the target is that system.
 - experimental [low-level programming](/language/low-level): volatile and atomic memory access, inline assembly, `export`, `naked` and `section` on functions, and `repr(C)` and `packed` structs, for programs with no operating system under them.
 
