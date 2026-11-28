@@ -201,7 +201,8 @@ poison, so the IR never holds one unguarded.
   check is a compare and a branch to a cold, `noreturn` `prismio_division_trap`. The signed overflow case
   is `sdiv a, select(b == -1, 1, b)` followed by a select of `0 - a`; the remainder by 1 is already 0.
   Under `--overflow-checks` that quotient stops the program.
-- Neither check is emitted for a literal divisor other than `0` or `-1`; an unsigned division needs only
+- Neither check is emitted for a literal divisor other than `0` or `-1`, or a module's immutable `let` of one
+  (`knownDivisor`); an unsigned division needs only
   the zero check; and `ir/nowrap.psm` drops both where its intervals put the divisor at 1 or above or at -2
   or below (`REM_SAFE_DIVISOR`), or put the dividend at 0 or above over a positive divisor (`REM_UNSIGNED`).
 - `ir_shift_amount` reduces the amount modulo the width, Euclidean for a signed amount, and hands it back
