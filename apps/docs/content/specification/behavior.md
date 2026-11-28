@@ -29,7 +29,6 @@ The following boundaries are not portable language guarantees:
 
 - Raw `Ptr` dereference and foreign-code behavior depend on the declared and actual C ABI contract.
 - Array/list bounds behavior is not specified as a stable checked-access guarantee.
-- Integer overflow, division edge cases, and invalid shift counts inherit current LLVM lowering where the compiler does not insert a check.
 - Fieldless enum ordinal layout currently follows zero-based declaration order, but persistence and FFI code should not assume it without an ABI contract.
 - Struct layout, padding, and alignment are backend/target defined unless an external declaration explicitly establishes a layout.
 - Calling a foreign function through an incorrect declaration is outside compiler safety guarantees.
@@ -39,9 +38,9 @@ These areas require explicit application checks, narrow FFI wrappers, or target-
 
 ## Numeric behavior
 
-The language defines type widths and explicit cast mechanics, but does not yet guarantee checked arithmetic for overflow, zero division, or invalid shift counts. Float-to-integer conversion is defined for every input: it truncates toward zero, saturates at the destination's bounds, and maps NaN to 0. LLVM lowering can impose preconditions whose violation is not a recoverable Prismio error.
+Integer `+ - *` wrap in two's complement. Division or remainder by zero stops the program with a runtime error. The most negative value of a signed type divided by `-1` is itself, with remainder `0`. A shift is by its amount modulo the width of the shifted value. A build with `--overflow-checks` stops the program on a `+ - *` or `/` whose result does not fit. The [operators page](/language/operators#integer-edge-cases) has the table, including what is refused when written as a literal. Float-to-integer conversion is defined for every input: it truncates toward zero, saturates at the destination's bounds, and maps NaN to 0. LLVM lowering can impose preconditions whose violation is not a recoverable Prismio error.
 
-Portable code validates divisors, shift ranges, and numeric input before performing the operation. Security-sensitive code should not infer debug trapping or wraparound without a future explicit contract.
+Portable code validates divisors and numeric input before performing the operation.
 
 `Float` is IEEE 754 binary64 (ISO/IEC 60559). `+ - * /` and `sqrt` are correctly rounded to nearest, ties to even. Comparisons follow IEEE 754: `!=` is true for a NaN operand, and the other comparisons are false. Signed zero is preserved through negation. `%` is C's `fmod`. The compiler may contract `a * b + c` into a fused multiply-add. A *loop reduction* is a local of float type, declared outside a loop, that the loop's body references only as `x = x + e`, `x = x - e`, `x += e` or `x -= e`, where `e` does not reference `x`; for one execution of that loop, the terms of a loop reduction may be added in any grouping and order, and every term is still computed and added exactly once. `--strict-float`, or `strictFloat` in a manifest profile, keeps every float add in source order. Exception flags and non-default rounding modes are not exposed. Transcendental functions come from the platform C library and may differ in the last bit between targets; see [`std.math`](/stdlib/math#floating-point-semantics).
 

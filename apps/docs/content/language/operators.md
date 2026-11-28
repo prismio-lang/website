@@ -29,7 +29,32 @@ fn main() -> Int {
 }
 ```
 
-Division or remainder by zero, signed overflow, and the most negative signed value divided by `-1` are not recoverable Prismio exceptions. Avoid those inputs; the exact backend outcome is not a portable program contract.
+### Integer edge cases
+
+Integer arithmetic is defined for every input, at every width, signed and unsigned.
+
+| Operation | Result |
+| --- | --- |
+| `+`, `-`, `*`, unary `-` out of range | wraps in two's complement; with `--overflow-checks`, `+ - *` stop the program instead |
+| `a / 0`, `a % 0` | the program stops: `runtime error: division by zero at file:line` |
+| `MIN / -1`, the most negative value of a signed type | `MIN`, which is the wrapped quotient; with `--overflow-checks` the program stops |
+| `MIN % -1` | `0` |
+| `a << n`, `a >> n` with `n` outside `0..<width` | the shift is by `n` modulo the width: on an `Int`, `1 << 33` is `1 << 1` and `1 << -1` is `1 << 31` |
+
+Division truncates toward zero. A zero divisor is not an exception and cannot be caught; test it first where it can happen.
+
+A mistake that is visible in the source is a compile error instead. A literal `0` under `/` or `%` is [`P4113`](/errors/invalid-constant-arithmetic), and a literal shift amount outside `0..<width` is `P4114`. Inside a generic function only a negative literal amount is refused, since `value << 40` is in range for an `I64` and not for an `Int`; there the amount is taken modulo the width.
+
+<!-- prismio-check: pass -->
+```prismio
+fn main() -> Int {
+    let mut amount = 33
+    let smallest = -2147483647 - 1
+    if (smallest / -1 != smallest or smallest % -1 != 0) { return 1 }
+    if ((1 as Int) << amount != 2) { return 2 }
+    return 0
+}
+```
 
 ## Comparisons
 
@@ -82,7 +107,7 @@ The result is a `T` when `b` is a `T`, and a `T?` when `b` is one. `??` is a cal
 
 `&`, `|`, `^`, and unary `~` operate on compatible integers. `<<` and `>>` shift an integer value. Right shift is arithmetic for signed types and logical for unsigned types.
 
-Keep shift counts within the bit width of the left operand. Negative or oversized counts do not have a stable source-level safety guarantee.
+A shift amount is an integer of any type, and is taken modulo the width of the shifted value; see [integer edge cases](#integer-edge-cases).
 
 ```prismio
 let permissions: U8 = 5

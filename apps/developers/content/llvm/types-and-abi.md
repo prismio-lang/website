@@ -156,7 +156,7 @@ the operation. `scalarInlineBytes` instead returns the byte stride for inline li
 Signedness determines the chosen instruction:
 
 - `ir_sext` versus `ir_zext` for widening;
-- `ir_sdiv`/`ir_srem` versus `ir_udiv`/`ir_urem`;
+- signed versus unsigned division (`ir_int_division`, and the bare `ir_sdiv`/`ir_udiv` kin where the divisor is proved safe);
 - signed versus unsigned `ir_icmp_*`; and
 - `ir_sitofp` versus `ir_uitofp`, and `llvm.fptosi.sat` versus `llvm.fptoui.sat` for a
   float-to-integer cast, which saturates rather than producing poison.
@@ -188,11 +188,29 @@ bits takes a multiple of 16 (`intWidthAllocBytes`). `aifTypeBytes` uses that siz
 `aifTypeAlign` caps the alignment at 16 — an `Int<200>` is 32 bytes aligned to 16 — and the
 Python oracle (`tools/aif_oracle/layout.py`) keeps the twin of both.
 
-**Arithmetic is LLVM's.** Add, subtract, multiply and the shifts wrap at N bits, and the
-`--overflow-checks` intrinsics (`llvm.sadd.with.overflow.iN`) exist at every width, so
-`isIntegerStorageKey` is any `iN` with N of two or more. A shift amount is an integer of its own
-type and `generateBinary` resizes it to the shifted value's before the instruction — it did not
-before, and `x >> n` with a `U64` and an `Int` failed module verification.
+**Arithmetic is LLVM's where LLVM defines it.** Add, subtract, multiply and the shifts wrap at N
+bits, and the `--overflow-checks` intrinsics (`llvm.sadd.with.overflow.iN`) exist at every width, so
+`isIntegerStorageKey` is any `iN` with N of two or more.
+
+### Division and shifts
+
+LLVM leaves `sdiv`/`srem` of zero and of `MIN / -1` undefined, and makes a shift by the width or more
+poison, so the IR never holds one unguarded.
+
+- `generateDivision` (src/ir/expr.psm) calls `ir_int_division` with the cases it cannot rule out. A zero
+  check is a compare and a branch to a cold, `noreturn` `prismio_division_trap`. The signed overflow case
+  is `sdiv a, select(b == -1, 1, b)` followed by a select of `0 - a`; the remainder by 1 is already 0.
+  Under `--overflow-checks` that quotient stops the program.
+- Neither check is emitted for a literal divisor other than `0` or `-1`; an unsigned division needs only
+  the zero check; and `ir/nowrap.psm` drops both where its intervals put the divisor at 1 or above or at -2
+  or below (`REM_SAFE_DIVISOR`), or put the dividend at 0 or above over a positive divisor (`REM_UNSIGNED`).
+- `ir_shift_amount` reduces the amount modulo the width, Euclidean for a signed amount, and hands it back
+  in the shifted value's type. For a power-of-two width it is one `and`, which AArch64 and x86-64 fold into
+  a 32 or 64 bit shift; an odd width such as `Int<24>` takes a remainder by the constant.
+
+Sema refuses a literal zero divisor (P4113) and a literal amount outside `0..<width` (P4114,
+`semaRefuseShiftAmount`; a generic instance masks all but a negative one). The PIR interpreter
+(`src/pir/interp_ops.psm`) implements the same table.
 
 **Constants.** `const_from_text` reads a literal wider than 64 bits with `LLVMConstIntOfString`
 in the radix the prefix named, and every float but `double` with `LLVMConstRealOfString`, because

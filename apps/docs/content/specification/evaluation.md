@@ -65,7 +65,7 @@ If no arm matches, the statement performs no arm body. A wildcard matches every 
 
 `expect` checks an optional value for `none` before producing the underlying reference-shaped value. Failure is a runtime termination path, not a catchable exception in 0.1.
 
-Bounds checks, integer overflow, division edge cases, and invalid shifts are not uniformly standardized as recoverable checks. Consult [undefined and implementation-defined behavior](/specification/behavior).
+An integer division or remainder by zero is a runtime termination path too. Neither `MIN / -1` nor a shift past the width stops a program: both have defined results, in [numeric behavior](/specification/behavior#numeric-behavior). Bounds checks are not standardized as recoverable checks; consult [undefined and implementation-defined behavior](/specification/behavior).
 
 ## Observable behavior
 

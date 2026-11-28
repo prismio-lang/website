@@ -21,6 +21,7 @@ Each page answers five questions: what the diagnostic means, why the compiler re
 | [duplicate-overload](/errors/duplicate-overload) | duplicate definition with same parameter types |
 | [wrong-arity](/errors/wrong-arity) | expects N arguments |
 | [optional-needs-unwrap](/errors/optional-needs-unwrap) | member access requires a struct value |
+| [invalid-constant-arithmetic](/errors/invalid-constant-arithmetic) | `divides by zero`, `a shift of Int by 32 is outside 0..<32` |
 
 ## Ownership and memory errors
 

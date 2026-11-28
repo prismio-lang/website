@@ -91,7 +91,8 @@ Memory and aggregate operations:
 Integer and bitwise operations use `LLVMBuildAdd`, `LLVMBuildSub`, `LLVMBuildMul`,
 `LLVMBuildSDiv`, `LLVMBuildSRem`, `LLVMBuildUDiv`, `LLVMBuildURem`, `LLVMBuildNeg`,
 `LLVMBuildAnd`, `LLVMBuildOr`, `LLVMBuildXor`, `LLVMBuildNot`, `LLVMBuildShl`,
-`LLVMBuildLShr`, and `LLVMBuildAShr`.
+`LLVMBuildLShr`, and `LLVMBuildAShr`. `ir_int_division` and `ir_shift_amount` put the guards in front
+of the division and shift builders ([types and ABI](/llvm/types-and-abi#division-and-shifts)).
 
 Floating operations use `LLVMBuildFAdd`, `LLVMBuildFSub`, `LLVMBuildFMul`,
 `LLVMBuildFDiv`, `LLVMBuildFRem` (`%`, C's `fmod`), and `LLVMBuildFNeg` (unary `-`; an
