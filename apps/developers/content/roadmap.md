@@ -77,7 +77,7 @@ owner, implementation plan, tests, and acceptance evidence are defined.
 The project also tracks stronger packaged-toolchain separation, target runtime coverage, manifest
 evolution, editor protocol stability, and release reproducibility. These changes are owned by
 `runtime/build_driver.c`, `tools/package.py`, `ums`, `IDE_PROTOCOL.md`, and
-`tools/release_gate.py` respectively. LLVM accepting a triple is only backend capability; Prismio
+`tools/testkit` (the `gate` profile) respectively. LLVM accepting a triple is only backend capability; Prismio
 target support additionally requires a runtime, SDK/link strategy, tests, and a packaged smoke test.
 
 ## How roadmap status changes

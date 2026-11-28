@@ -3,7 +3,7 @@ title: Develop the self-hosted compiler
 description: Work on Prismio's self-hosted compiler with generation builds, fixed-point checks, and the regression suite.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-13"
+lastUpdated: "2026-11-28"
 tags: [guide, compiler, self-hosting, testing]
 related: [compiler/overview, compiler/bootstrap, specification/conformance]
 ---
@@ -17,7 +17,7 @@ python3 tools/bootstrap.py --seed --out build/gen0
 python3 tools/bootstrap.py --compiler build/gen0 --out build/gen1
 python3 tools/bootstrap.py --compiler build/gen1 --out build/gen2
 python3 tools/package.py --compiler build/gen2 --out build/dist
-python3 tools/run_suite.py --compiler build/dist/bin/prismio
+python3 tools/run_suite.py full --compiler build/dist/bin/prismio
 ```
 
 A bare generation can build compilers and nothing else: a program links the runtime as installed bitcode beside the executable, and a generation has none. Package it first, and test the package.
@@ -29,11 +29,11 @@ Once a compiler exists, the repository is itself a Prismio project, and `build.u
 | Command | What it does |
 |---|---|
 | `prismio build` | builds the compiler this checkout runs, `.prismio/build/debug/prismio` |
-| `prismio suite` | the test suite, for the fast loop |
-| `prismio verify` | suite, source lists, externs and the AIF differential |
-| `prismio gate` | lint, then the whole release gate on a packaged candidate; run it before every push |
+| `prismio suite` | every test, skipping what a cache key proves unchanged; `prismio suite smoke` is a quick cross-section and `prismio suite full` skips nothing |
+| `prismio verify` | every test on a packaged toolchain, source lists, externs, both differentials and the benchmark checksums |
+| `prismio gate` | lint, `verify` and the self-hosting checks on a packaged candidate; run it before every push |
 
-Do not run `prismio build`, or edit `src/`, while the suite is running: one of its fixtures replaces the project compiler, and some compile the working tree. The LLVM targets are written twice, `PRISMIO_LLVM_TARGET_LIST` in `runtime/prismio_llvm.h` and `TARGET_COMPONENTS` in `tools/setup_llvm.py` (AArch64, X86, WebAssembly); `python3 tools/check_source_lists.py` fails if they disagree, and a triple outside those families is refused with `P1043`.
+The suite tests a copy of the compiler, so building while it runs is safe, but do not edit `src/`, `std/` or `runtime/` during a run: tests read them. The LLVM targets are written twice, `PRISMIO_LLVM_TARGET_LIST` in `runtime/prismio_llvm.h` and `TARGET_COMPONENTS` in `tools/setup_llvm.py` (AArch64, X86, WebAssembly); `python3 tools/check_source_lists.py` fails if they disagree, and a triple outside those families is refused with `P1043`.
 
 Name generation outputs explicitly for bootstrap and fixed-point checks. A stale
 compiler on `PATH` can make those failures look nondeterministic.
@@ -81,15 +81,14 @@ The bootstrap scripts stay separate because a self-hosting chain must name and
 compare its generations. Continue to use `build/gen1`, `build/gen2`, and
 `PRISMIO=...` explicitly whenever compiler identity is part of the test.
 
-For a tight edit/test loop, select one file fixture by stem:
+For a tight edit/test loop, select tests by name or part of a name:
 
 ```bash
-PRISMIO=$PWD/build/dist/bin/prismio python3 tests/test_runner.py test_92_field_view_provenance
+python3 tools/run_suite.py --compiler build/dist/bin/prismio test_92_field_view_provenance
 ```
 
-Filtered runs cover file fixtures only. Run the unfiltered suite before
-submitting so its CLI, AIF, JIT, packaging-boundary, and other integration
-checks also run.
+A filtered run says on its last line that it was filtered. Run `prismio gate`
+before submitting.
 
 ## Establish a fixed point
 

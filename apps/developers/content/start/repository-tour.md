@@ -145,9 +145,9 @@ Adding a function to one file does not expose it automatically: declarations, AI
 
 ### Tests and executable evidence
 
-`tests/test_runner.py` is a registry plus specialised assertions, not only a directory glob. Straightforward `test_*.psm` programs build and run; `neg_*.psm` programs assert rejection, and nearly all of them name the expected message in an `// expect-error:` comment; ownership, AIF, debug-info, cache, JIT, packaging, and fixed-point cases use dedicated Python functions that inspect manifests or IR.
+`tools/testkit` discovers file fixtures by name and harness tests by registration. Straightforward `test_*.psm` programs build and run; `neg_*.psm` programs assert rejection, and nearly all of them name the expected message in an `// expect-error:` comment; ownership, AIF, debug-info, cache, JIT, packaging, and fixed-point cases are harness tests in `tests/harness/`, one module per suite, that inspect manifests or IR.
 
-Run the suite through `tools/run_suite.py`, which tests a copy of the compiler rather than the one currently running, and pass `-k` to select fixtures. `tools/aif_differential.py` compares the production AIF pass with the Python oracle. `tools/release_gate.py` composes the release-level checks. `benchmarks/run.py` owns the cross-language measurement contract.
+Run them with `prismio suite` (`tools/run_suite.py`), which tests a copy of the compiler rather than the one currently running, and pass `-k` to select tests. `tools/aif_differential.py` compares the production AIF pass with the Python oracle. The `gate` and `release` profiles (`tools/testkit/profiles.py`) compose the release-level checks. `benchmarks/run.py` owns the cross-language measurement contract.
 
 ### Before trusting prose
 

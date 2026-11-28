@@ -216,7 +216,7 @@ one before the list, a negative start and a wrapping step (each a hand-over), mo
 than one batch, and a nest whose stored value reads the list, which must never be tiled. Expected
 values come from a model of the language, not from the compiler.
 
-The `stride_tiling` harness test in `tests/test_runner.py` reads `PRISMIO_TILE_TRACE=1`, which
+The `stride_tiling` harness test in `tests/harness/codegen.py` reads `PRISMIO_TILE_TRACE=1`, which
 prints one line per tiled nest. It asserts that exactly the loops marked `// tile` are tiled. That
 matters because a copy that is never emitted gives every right answer: the plain loop is correct by
 construction.
@@ -232,4 +232,4 @@ break the path you changed and confirm a case fails.
 | Shape recognition | `strideNestOf`, `tileInnerLoop`, `tilePure` in `src/ir/tiling.psm` |
 | Tiled copy | `generateStrideTiling`, `tileFirstWindow`, `tileFlush`, `tileSweep` in `src/ir/tiling.psm` |
 | Hand-over copy | `generateWhile` in `src/ir/stmt.psm` |
-| Tests | `tests/test_286_stride_tiling.psm`, `tests/test_169_loop_range_proofs.psm`, `stride_tiling` in `tests/test_runner.py` |
+| Tests | `tests/test_286_stride_tiling.psm`, `tests/test_169_loop_range_proofs.psm`, `stride_tiling` in `tests/harness/codegen.py` |

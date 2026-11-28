@@ -52,10 +52,11 @@ Programs are optimized and emitted in process, and the object is linked by the s
 
 ## Choose the compiler explicitly
 
-The test runner honors `PRISMIO` before `PATH`. Point it at the generation you intend to test:
+`prismio suite` tests a copy of the project host. `--compiler` (or `$PRISMIO`) names the
+generation you intend to test instead:
 
 ```bash
-PRISMIO=$PWD/.prismio/build/debug/prismio python3 tests/test_runner.py
+python3 tools/run_suite.py full --compiler .prismio/build/debug/prismio
 ```
 
 If no installed compiler is available, build the first generation from the committed IR seed, `bootstrap/seed.ll`, then
@@ -82,8 +83,8 @@ local host exists and this machine has promoted it. A copied binary is not run (
 ```bash
 build/gen2 --version
 python3 tools/package.py --compiler build/gen2 --out build/dist
-PRISMIO=$PWD/build/dist/bin/prismio python3 tests/test_runner.py --list
-PRISMIO=$PWD/build/dist/bin/prismio python3 tests/test_runner.py test_92_field_view_provenance
+python3 tools/run_suite.py --list
+python3 tools/run_suite.py --compiler build/dist/bin/prismio test_92_field_view_provenance
 ```
 
 A bare generation can build compilers but not ordinary programs, because a program links the runtime as

@@ -73,7 +73,7 @@ error: aborting due to 1 previous error
 
 `broken.ll` is not written. If your new diagnostic fires under `check` but a later stage still produces an artifact, an error node reached code generation instead of stopping the pipeline — see **Recovery is part of the contract** below.
 
-The other way a new diagnostic fails is quieter: its fixture's expected text drifts from what the compiler actually prints. `run_negative_test()` in `tests/test_runner.py` does not accept "the program was rejected, for any reason" — it reads every `// expect-error: <substring>` comment in the fixture and requires each one to appear in the compiler's combined output. A mismatch reports `Rejected, but not for the expected reason. Missing: [...]` and prints what the compiler said instead, so a message that quietly changed meaning is caught in the same test that would otherwise call it a pass.
+The other way a new diagnostic fails is quieter: its fixture's expected text drifts from what the compiler actually prints. the engine (`tools/testkit/fixtures.py`) does not accept "the program was rejected, for any reason" — it reads every `// expect-error: <substring>` comment in the fixture and requires each one to appear in the compiler's combined output. A mismatch reports `Rejected, but not for the expected reason. Missing: [...]` and prints what the compiler said instead, so a message that quietly changed meaning is caught in the same test that would otherwise call it a pass.
 
 ## A worked example: two independent errors
 
@@ -159,18 +159,22 @@ Focus the primary span on the token the reader must change, as `broken.psm:2:22`
 - Run it on its own before touching anything else:
 
 ```bash
-python3 tools/run_suite.py --no-interactive -k neg_01_type_mismatch
+python3 tools/run_suite.py -k neg_01_type_mismatch
 ```
 
 ```text
-Found 1 negative test(s)
-Running file fixtures on 8 worker(s)
+suite: profile dev, testing a copy of .prismio/build/debug/prismio
+suite: 1 test(s) on 10 cpu(s), at most 10 at once
 
-  [  1/1] (100%) ok     0.68s  neg_01_type_mismatch
+  [   1/1] (100%) ok     0.01s  neg_01_type_mismatch
 
-  file fixtures: 0.7s (1 passed, 0 failed)
+============================================================
+Passed: 1
+Failed: 0
+Total:  1   executed 1, 0.6s, cache read/write
+============================================================
+FILTERED run of profile dev: this is not the whole suite
 ```
-(excerpt — trimmed the banner header and the final pass/fail summary, both unchanged boilerplate)
 
 - Exercise the diagnostic through `prismio check`, because that is the editor-facing path. If the same rule is also reachable from `build`, confirm it exits nonzero there too and writes no output file, as shown above.
 - When analysis should continue past the error, add a recovery case containing a later, independent error — the way `dup.psm`'s ambiguous-call error follows its duplicate-definition error.

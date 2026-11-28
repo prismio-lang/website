@@ -19,7 +19,7 @@ original argument vector to that binary.
 ```bash
 prismio check src/main.psm
 prismio build
-PRISMIO=$PWD/.prismio/build/debug/prismio python3 tests/test_runner.py
+prismio suite
 ```
 
 `buildUmsProject()` loads the workspace, selects the profile, creates the build plan, and notices
@@ -65,23 +65,23 @@ under `build/`.
 
 ## Focused tests while editing
 
-The Python runner accepts names without compiling the entire suite:
+`prismio suite` accepts names, or parts of names, without running everything:
 
 ```bash
-PRISMIO=$PWD/.prismio/build/debug/prismio \
-  python3 tests/test_runner.py test_92_field_view_provenance
+prismio suite test_92_field_view_provenance
 ```
 
-Set `PRISMIO_TEST_JOBS=1` for a deterministic log when failures interleave. Use
-`python3 tests/test_runner.py --list` to discover registered names. The runner resolves `PRISMIO`
-before `PATH` and prints the chosen executable.
+Set `PRISMIO_TEST_JOBS=1` to run one test at a time when a failure looks like interference. Use
+`prismio suite --list` to discover names. It tests a copy of the project host unless `--compiler`
+or `$PRISMIO` names another, and prints which. See [testing](/testing/overview) for profiles and
+the result cache.
 
 ## Use named generations for reproducibility
 
 Bootstrap, seed refresh, and fixed-point work should use `build/genN` outputs rather than the
 moving debug host. `python3 tools/bootstrap.py --compiler build/gen1 --out build/gen2` gives each generation
 an immutable path; `prismio gate` independently rebuilds successors from a packaged candidate and
-compares their IR (a hand-run `tools/release_gate.py --rc` needs a packaged compiler and the pinned LLVM first on `PATH`). Record the exact compiler path in bug reports and benchmark results.
+compares their IR (a hand-run `tools/release_gate.py --rc`, the `gate` profile on a candidate you packaged, needs a packaged compiler). Record the exact compiler path in bug reports and benchmark results.
 
 ## Trace or bypass caches
 

@@ -37,7 +37,7 @@ EOF
 {'line': 1, 'character': 33} P4001 unknown identifier `missing`
 ```
 
-`tests/lsp_client.py` is a complete client in 130 lines; the `lsp`, `lsp_features`, `lsp_manifest` and `lsp_workspace` fixtures in `tests/test_runner.py` are the reference for every behaviour below.
+`tests/lsp_client.py` is a complete client in 130 lines; the `lsp`, `lsp_features`, `lsp_manifest` and `lsp_workspace` tests in `tests/harness/tooling.py` (`lsp_features` is split into `lsp_features_*`) are the reference for every behaviour below.
 
 ## What it answers
 
@@ -72,7 +72,7 @@ Each manifest is read once per change of the file (size and time), not once per 
 
 ## Memory: the rules the server is written by
 
-A language server lives for hours and is asked something hundreds of times a minute. Prismio has no garbage collector, so a leak per request is a process that the operating system eventually kills. The first version leaked 2.2 GB after twenty edits of a 99 KiB file. What it is held to now, in `tests/test_runner.py`: 130 rounds of six requests on a 99 KiB document grow the server by less than 6,000 KiB (it measures about 450).
+A language server lives for hours and is asked something hundreds of times a minute. Prismio has no garbage collector, so a leak per request is a process that the operating system eventually kills. The first version leaked 2.2 GB after twenty edits of a 99 KiB file. What it is held to now, by `lsp_features_memory` in `tests/harness/tooling.py`: 130 rounds of six requests on a 99 KiB document grow the server by less than 6,000 KiB (it measures about 450).
 
 1. **The server is its own program, `prismio-lsp`**, not part of the compiler binary. The ownership analysis is whole-program and shares one allocation site per library function; the compiler stores `substring` and `concat` results in containers all over its 85,000 lines, so linked into it every string the server read was treated as escaping and never released. `prismio lsp` starts the program beside it, so the command is unchanged.
 2. **A `String` function allocates on every path.** `return "".clone()`, never a literal on one path.

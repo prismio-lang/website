@@ -107,4 +107,4 @@ Then **prove the fixture discriminates**, by temporarily breaking one implementa
 
 Runtime verification (`--verify`) complements this and does not replace it. Two analysers can agree and still drive an incorrect release path, and the runtime ledger can balance while a returned view has already dangled. Keep value, manifest and ledger assertions together.
 
-Before merging, run the default corpus rather than the single source you were iterating on. `tools/release_gate.py` invokes the differential through `check_differential()`.
+Before merging, run the default corpus rather than the single source you were iterating on. The `verify`, `gate` and `release` profiles run it as the `aif_differential` check.

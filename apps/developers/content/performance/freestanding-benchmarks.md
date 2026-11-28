@@ -87,7 +87,7 @@ The combined file holds one report per suite:
 }
 ```
 
-Each suite's report keeps the schema it was written with (`hosted` is 3). `existing_suites()` reads the previous file first, so running one suite leaves the other as it was, and an older file from before the split is taken as the hosted report. Consumers that read the hosted data must go through `suites.hosted`; `tools/release_gate.py`'s `recorded_results()` does, with a fallback for an old file, and the website reads it through `getFreestandingDataset()` in `apps/web/lib/benchmarks.ts`.
+Each suite's report keeps the schema it was written with (`hosted` is 3). `existing_suites()` reads the previous file first, so running one suite leaves the other as it was, and an older file from before the split is taken as the hosted report. Consumers that read the hosted data must go through `suites.hosted`; `tools/testkit/workloads.py`'s `recorded_results()` does, with a fallback for an old file, and the website reads it through `getFreestandingDataset()` in `apps/web/lib/benchmarks.ts`.
 
 A freestanding report (`schema_version` 1) holds:
 
@@ -116,7 +116,7 @@ A freestanding report (`schema_version` 1) holds:
 5. Read the disassembly of the arm that is furthest from the others (`llvm-objdump -d --no-show-raw-insn benchmarks/build/freestanding/<arm>-suite.elf`) before believing a ratio. The `edit_distance` finding came from exactly that read.
 6. Run the C arm natively under `clang -fsanitize=address,undefined`, excluding the raw-address workloads: undefined behaviour in the C arm makes the arms agree on a wrong answer.
 
-`tests/test_runner.py` has a `freestanding_bench` test that runs the whole suite with `--runs 2` and checks that every catalog workload has an instruction count and a checksum for all three arms (the runner itself refuses disagreeing checksums) and that the repeated boots gave the same counts. It asserts no ratio: performance is recorded, not gated. It skips, as `freestanding` does, when a tool is missing. Run it, and the suite's `freestanding` test, after any change to codegen for the hardware builtins.
+`tests/harness/targets.py` has a `freestanding_bench` test that runs the whole suite with `--runs 2` and checks that every catalog workload has an instruction count and a checksum for all three arms (the runner itself refuses disagreeing checksums) and that the repeated boots gave the same counts. It asserts no ratio: performance is recorded, not gated. It skips, as `freestanding` does, when a tool is missing. Run it, and the suite's `freestanding` test, after any change to codegen for the hardware builtins.
 
 ## Integer overflow
 

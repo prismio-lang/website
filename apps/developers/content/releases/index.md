@@ -35,9 +35,9 @@ tagged until three platforms have agreed on the exact commit that would be tagge
 | Command | What it is for |
 |---|---|
 | `prismio build` | builds the compiler this checkout runs |
-| `prismio suite` | the test suite, for the fast loop |
-| `prismio verify` | suite, source lists, externs, AIF differential |
-| `prismio gate` | lint, then the release gate on a packaged candidate; run before every push |
+| `prismio suite` | the `dev` profile: every test, skipping what a cache key proves unchanged |
+| `prismio verify` | every test on a packaged toolchain, source lists, externs, both differentials, benchmark checksums |
+| `prismio gate` | lint, `verify` and the self-hosting checks on a packaged candidate; run before every push |
 | `prismio release` | the archive and `.sha256` for this host |
 | `prismio bench` | the cross-language benchmarks |
 
@@ -46,13 +46,13 @@ tagged until three platforms have agreed on the exact commit that would be tagge
    gate makes a new commit the gate has not seen. The seed is not part of it: it is `bootstrap/seed.ll`, a refreshed one is
    committed only when the maintainer says so, and a new one is cut after the tag (step 5).
 2. **`prismio gate`.** It lints, packages the host the way a user installs it, puts the pinned LLVM first on
-   `PATH`, and runs `tools/release_gate.py`: source lists, two successor generations, the IR fixpoint,
-   reproduction by the candidate, the committed seed, the full suite, the AIF differential, the corpus, the
-   `--verify` sweep, the environment-switch fallbacks, the JIT, cross-target behavior, and packaging with
+   `PATH`, and runs the `gate` profile of the test engine: every test with nothing taken from the cache, source
+   lists, externs, both differentials, every benchmark checksum, two successor generations, the IR fixpoint,
+   reproduction by the candidate, the committed seed, the `--verify` sweep, the environment-switch fallbacks, the JIT, cross-target behavior, and packaging with
    toolchain separation. Record the run in the release commit's message.
 3. **Push, then start CI by hand.** CI does not run on push. `gh workflow run ci.yml --ref main` starts it on
    `windows-latest`, `ubuntu-latest` (x86-64) and `macos-latest` (arm64): a three-generation bootstrap from the
-   committed seed, the fixpoint, the suite, the AIF differential, the seed check (target-neutral), packaging, separation, a smoke test of the packaged toolchain outside the checkout, and
+   committed seed, the fixpoint, the `verify` profile, the seed check (target-neutral), packaging, separation, a smoke test of the packaged toolchain outside the checkout, and
    `tools/release.py` on the runner, whose archive and checksum are uploaded as the `release-<OS>-<arch>`
    artifact. All three must be green **on the exact commit you pushed**.
 4. **Artifacts.** `prismio release` builds the archive for the host (`.tar.gz`, or `.zip` on Windows) and
@@ -78,7 +78,7 @@ Two things the gate does not check for you, and both fail it wholesale. **The ca
 toolchain**: a bare generation has no `lib/runtime/*.bc`, so every program the suite, the corpus and the verify
 sweep build fails to link (229 suite failures on 2026-09-25). `prismio gate` packages it for you. **The pinned
 LLVM must come first on `PATH`**: an older system `llvm-nm` and `clang` cannot read LLVM 23 bitcode or agree on
-its data layout. `prismio gate` and CI both put it there; only a hand-run `tools/release_gate.py` needs it
+its data layout. `prismio gate` and CI both put it there; only a hand-run `tools/release_gate.py --rc` needs it
 spelled out.
 
 Artifacts must be smoke-tested outside the repository so checkout sources cannot hide missing

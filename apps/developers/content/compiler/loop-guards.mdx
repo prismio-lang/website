@@ -480,7 +480,7 @@ An access to a fixed array whose subscript's interval lies inside `[0, N)` is ma
 `test_311_proved_indices.psm` holds the proved shapes and twelve that look provable and are not
 (an off-by-one `<=`, a `U32` below zero, an exit the end of the body does not see, a large `U32`
 cast, a mask one too wide, a store nothing bounds, a `let` bound twice), each of which must still
-stop at its index; `proved_indices` in `test_runner.py` reads the IR for which keep a check.
+stop at its index; `proved_indices` in `tests/harness/codegen.py` reads the IR for which keep a check.
 
 ## What a local array holds
 
@@ -653,7 +653,7 @@ with its own soundness argument:
 | min/max/abs intrinsics | `src/sema/builtins.psm`, `src/ir/expr.psm`, `std/math.psm` |
 | Float math builtins | `src/common/float_builtins.psm` (the table), marked safe in `src/ir/module.psm` |
 | Failure builtins (`panic`, `assert`, …) | marked safe in `src/ir/module.psm`; `irFlatGuardCount` counts only an `assert`'s condition, since the rest runs on the way out of the process |
-| Tests | `tests/test_119_loop_range_guard.psm`, `test_120_min_max_abs.psm`, `test_121_guard_effect_analysis.psm`, `test_169_loop_range_proofs.psm`, `test_179_proved_index_nsw.psm` (with `proved_index_nsw` in `test_runner.py`), `test_270_array_nowrap.psm` (with `array_nowrap`), `test_271_array_contents.psm` (with `array_contents`), `test_311_proved_indices.psm` (with `proved_indices`), `test_286_stride_tiling.psm` (with `stride_tiling`), `test_288_remainder_steps.psm` (with `remainder_steps_codegen`) |
+| Tests | `tests/test_119_loop_range_guard.psm`, `test_120_min_max_abs.psm`, `test_121_guard_effect_analysis.psm`, `test_169_loop_range_proofs.psm`, `test_179_proved_index_nsw.psm` (with `proved_index_nsw` in `tests/harness/codegen.py`), `test_270_array_nowrap.psm` (with `array_nowrap`), `test_271_array_contents.psm` (with `array_contents`), `test_311_proved_indices.psm` (with `proved_indices`), `test_286_stride_tiling.psm` (with `stride_tiling`), `test_288_remainder_steps.psm` (with `remainder_steps_codegen`) |
 
 ## Debugging a guard change
 

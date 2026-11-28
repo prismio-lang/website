@@ -3,7 +3,7 @@ title: Positive and negative regression tests
 description: How Prismio test fixtures establish accepted behavior, rejected boundaries, diagnostics, output, and ownership correctness.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-08"
+lastUpdated: "2026-11-28"
 tags: [testing, regression, diagnostics]
 related: [testing/overview, cookbook/add-a-language-feature, cookbook/add-a-diagnostic]
 ---
@@ -36,10 +36,12 @@ regression ambiguous and should not replace focused cases.
 
 ## Positive fixtures
 
-Files named `test_N_name.psm` are standalone programs. `run_test` compiles each through the
-selected compiler, executes it, and compares its exit/output contract. Unique output paths allow
-`run_parallel` to run fixtures concurrently. Tests that inspect generated IR or auxiliary files
-use dedicated runner functions rather than hiding shell work inside the source program.
+Files named `test_N_name.psm` are standalone programs. `tools/testkit/fixtures.py` compiles each
+through the selected compiler, executes it, and checks its exit status, its `expect-trap` cases
+and, if it names one with `// expect-output: file.out`, its exact standard output. A pass whose
+output differs from the last recorded one is listed as `changed output`. Each fixture builds into a
+temporary directory of its own, so fixtures run concurrently. Tests that inspect generated IR or
+auxiliary files are harness tests rather than shell work hidden inside the source program.
 
 Choose the next stable number only when adding to the ordered language suite. Highly focused
 non-numbered fixtures are used by specialized gates such as target, overflow, AIF concurrency,
@@ -47,9 +49,9 @@ pointer-return, and slice-bounds checks.
 
 ## Negative fixtures
 
-`neg_N_name.psm` files declare expected diagnostic fragments in their source comments.
-`expected_errors` extracts them; `run_negative_test` requires a nonzero compiler result and
-checks all expected meanings. A negative test should assert stable nouns and rule language, not
+`neg_N_name.psm` files declare expected diagnostic fragments in their source comments. The
+engine requires a nonzero compiler result, a diagnostic summary rather than a crash, and every
+`// expect-error:` fragment. A negative test should assert stable nouns and rule language, not
 terminal color, whitespace, or an entire sentence that blocks harmless copy improvement.
 
 `neg_12_multiple_errors.psm` and `neg_13_syntax_recovery.psm` protect continued analysis.
@@ -58,7 +60,7 @@ did not stop at the first issue.
 
 ## Specialized artifact assertions
 
-The runner contains explicit gates for implementation shapes:
+The harness modules in `tests/harness/` contain explicit gates for implementation shapes:
 
 - `run_struct_path_tbaa_test` checks alias metadata;
 - `run_counted_fill_codegen_test` checks counted container lowering;
@@ -72,6 +74,6 @@ The runner contains explicit gates for implementation shapes:
 Artifact matching should name the semantic property—specific call, metadata kind, field offset,
 block, or absence—not snapshot the entire IR unless whole-module identity is the property.
 
-Before committing a fixture, run it alone through the runner filter, run its neighboring subsystem
-gate, then run the complete suite with the same absolute compiler. Verify cleanup leaves no source
-directory artifacts.
+Before committing a fixture, run it alone (`prismio suite -k <name>`), run its neighboring suite
+(`prismio suite --suite aif`), then `prismio suite full` with the same compiler. The engine warns if
+a run leaves files in `tests/`.

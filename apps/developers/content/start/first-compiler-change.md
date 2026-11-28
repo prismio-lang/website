@@ -57,7 +57,8 @@ and inspect final machine code when optimization is the claim. For ownership cha
 `--verify`, assert returned values and mutations, then check allocation-ledger balance; a balanced
 ledger alone cannot detect every premature release.
 
-While iterating, run a named test through `PRISMIO=<generation> python3 tests/test_runner.py <name>`.
-Finish with `prismio verify` (the suite, source lists, externs and the AIF differential) and, for a
+While iterating, run a named test with `prismio suite <name>`, or
+`python3 tools/run_suite.py --compiler <packaged generation> <name>`.
+Finish with `prismio verify` (every test, source lists, externs, both differentials and the benchmark checksums) and, for a
 self-hosting, runtime, backend, or packaging change, `prismio gate`, which lints and runs the whole release
-gate on a packaged candidate. Do not run `prismio build` or edit `src/` while the suite is running.
+gate on a packaged candidate. Do not edit `src/`, `std/` or `runtime/` while a run is in progress: tests read them.

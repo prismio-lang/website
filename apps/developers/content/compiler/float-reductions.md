@@ -102,7 +102,7 @@ that by the suite.
 
 The tests are `tests/test_386_float_reductions.psm`, which checks the answers for every row of the
 table above (by tolerance where the grouping is free), and `run_float_reductions_test` in
-`tests/test_runner.py`. The harness test reads the IR function by function: `reassoc` on the 13
+`tests/harness/codegen.py`. The harness test reads the IR function by function: `reassoc` on the 13
 reduction shapes, on none of the 11 sequential ones, on nothing under `--strict-float`, and nowhere in
 `std._fmt.float`. It has to read the IR because a misplaced flag changes an answer only in its last bits,
 which a tolerance forgives.

@@ -53,12 +53,12 @@ Two things are still true. The frontend source must be parseable by the compiler
 
 A fixed-point check compares successive compiler outputs. It detects a compiler whose behavior depends on the generation used to build it. CI also rejects duplicate symbols in generated IR and verifies that the seed contains no host-specific target triple.
 
-`tools/release_gate.py` makes the comparison concrete. `check_generations()` bootstraps two
-successors from the release candidate, `check_fixpoint()` emits their compiler IR and compares the
-canonical result, `check_rc_reproduces()` checks that the release candidate reproduces generation
-one, and `check_seed()` confirms the compiler command can still reconstruct a usable seed-derived
-compiler. The same gate then runs the regression suite, AIF differential, corpus, verifier sweep,
-JIT, cross-target, and packaging checks.
+The `gate` profile makes the comparison concrete (`tools/testkit/checks.py`). `generations`
+bootstraps two successors from the release candidate, `fixpoint` emits their compiler IR and
+compares it, `candidate_reproduces` checks that the release candidate reproduces generation one,
+and `seed` confirms the committed seed can still build a compiler that builds this tree. The same
+profile then runs every test, both differentials, the benchmark checksums, the verifier sweep,
+the JIT, cross-target and packaging checks.
 
 A fixed point does not prove the compiler implements the intended language; two generations can agree on the same bug. Positive/negative regression tests and specification conformance remain necessary. The fixed point specifically establishes generation stability for the checked artifacts.
 

@@ -82,25 +82,21 @@ entry:
 And one regression test, through the runner that tests a *copy* of the compiler rather than the one currently running:
 
 ```bash
-python3 tools/run_suite.py --no-interactive -k neg_01_type_mismatch
+python3 tools/run_suite.py -k neg_01_type_mismatch
 ```
 
 ```text
-Running file fixtures on 8 worker(s)
+suite: profile dev, testing a copy of .prismio/build/debug/prismio
+suite: 1 test(s) on 10 cpu(s), at most 10 at once
 
-  [  1/1] (100%) ok     0.54s  neg_01_type_mismatch
+  [   1/1] (100%) ok     0.01s  neg_01_type_mismatch
 
-  file fixtures: 0.5s (1 passed, 0 failed)
-
-============================================================
-Filtered Test Results
 ============================================================
 Passed: 1
 Failed: 0
-Total:  1
-
-All selected tests passed!
-suite: testing a copy of .prismio/build/debug/prismio
+Total:  1   executed 1, 0.6s, cache read/write
+============================================================
+FILTERED run of profile dev: this is not the whole suite
 ```
 
 ## What a failure looks like

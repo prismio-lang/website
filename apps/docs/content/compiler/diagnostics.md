@@ -161,6 +161,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1138` | error | `std.io.input` is part of `std.io` | Import the package the message names |
 | `P1135` | warning | `std.old` is now `std.new` | The module [moved in 0.3](/migration/0.2-to-0.3). The old path is removed in the next release |
 | `P1136` | error | cannot write out.plib | The output file cannot be written |
+| `P1144` | error | `--emit-deps=` or `--emit-link-key=` takes a file to write | The flag was given with nothing after the `=` |
 | `P1029` | error | `--force-layout=` takes `<Type>:<hot-field-count>` | Write it as `--force-layout=Particle:8` |
 | `P1030` | error | `--budget=` must be at least 1 round | Give a positive round count |
 | `P1031` | error | `--target` requires an LLVM target triple | `prismio aif --target` needs one, for example `wasm32-unknown-unknown` |

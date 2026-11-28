@@ -34,33 +34,38 @@ libraries. All three layers are required for a credible release.
 
 ## Generation gate
 
-`tools/release_gate.py` is the release-level implementation. `bootstrap(compiler, out)` invokes
-the repository bootstrap path with an explicit host. `check_generations` builds generation one
-and generation two into a private work directory. The two binaries are both executable tests; the
-corresponding emitted IR carries the stronger reproducibility signal.
+The `gate` profile (`prismio gate`) is the release-level implementation; its checks are in
+`tools/testkit/checks.py`. `generations` builds generation one and generation two from the
+packaged candidate through `tools/bootstrap.py`, into a private work directory. The two binaries
+are both executable tests; the corresponding emitted IR carries the stronger reproducibility
+signal.
 
-`check_fixpoint` compares normalized generation outputs. A byte-identical fixed point means the
-compiler built by generation one emits the same compiler representation as the compiler built by
-generation two. `check_rc_reproduces` additionally asks the release candidate to reproduce the
+`fixpoint` compares the two generations' IR for `src/main.psm`. A byte-identical fixed point means
+the compiler built by generation one emits the same compiler representation as the compiler built
+by generation two. `candidate_reproduces` additionally asks the release candidate to reproduce the
 generation-one IR, preventing a separately built candidate from escaping the cycle.
 
-`check_seed` bootstraps from `bootstrap/seed.ll` the way a new machine does and verifies it remains capable of
-producing the candidate. Cutting a new seed is an explicit operation through `prismio seed` (`tools/refresh_seed.py`); it must follow reviewed source/runtime changes and a successful fixed point, and the
-result is committed only when the maintainer says so.
+`seed` bootstraps from `bootstrap/seed.ll` the way a new machine does and verifies the result
+still builds this tree. Cutting a new seed is an explicit operation through `prismio seed`
+(`tools/refresh_seed.py`); it must follow reviewed source/runtime changes and a successful fixed
+point, and the result is committed only when the maintainer says so.
 
-## Other release-gate functions
+## Other gate checks
 
-| Function | Gate |
+| Check | Gate |
 | --- | --- |
-| `check_source_lists` | Embedded/build source inventories match the repository |
-| `check_suite` | Complete positive, negative, and specialized compiler suite |
-| `check_differential` | Native AIF agrees with the independent model |
-| `check_corpus` | Representative programs compile and run |
-| `check_verify_sweep` | Runtime ledger reports no supported lifecycle violations |
-| `check_jit` | ORC execution matches native expectations |
-| `check_cross_target` | Target triple/layout and cross artifacts behave as recorded |
-| `check_packaging` | Installed layout works without checkout-relative resources |
-| `mnemonic_diff` | Reports function-level code-shape drift for review |
+| `source_lists`, `externs` | Source inventories match the repository and every extern has a definition |
+| the tests | Every fixture and harness test against the candidate |
+| `aif_differential`, `pir_differential` | Native AIF agrees with the independent model; the PIR interpreter with compiled programs |
+| `corpus`, `gate_workloads` | Every benchmark workload prints its recorded checksum |
+| `verify_sweep` | Runtime ledger reports no supported lifecycle violations |
+| `curated_runtime_off`, `object_cache_off` | The environment switches still give right answers |
+| `jit_run` | ORC execution matches native expectations |
+| `cross_target` | Cross artifacts for another triple build |
+| `packaged_toolchain` | Installed layout works without checkout-relative resources |
+| `mnemonic_diff` (`--old`) | Reports function-level code-shape drift for review |
+
+A check can be run alone, for example `prismio gate -k fixpoint -k generations`.
 
 Differences can come from nondeterministic declaration order, temporary paths, timestamps,
 uninitialized data, target defaults, hash iteration, or a real semantic change. Normalize only

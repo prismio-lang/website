@@ -112,7 +112,7 @@ aif-verify: FAILED -- an inferred fact did not hold at run time
 `PASS` is the program's own assertions (it checks its arithmetic and the exact arena object/region
 counts). `--verify`'s own `FAILED` line is a blunt instrument: it fires on *any* nonzero leak or
 violation count, with no notion of "expected." Knowing this one is expected takes a second source —
-`tests/test_runner.py`'s `run_aif_verify_test` asserts this exact fixture leaks exactly once, with a
+`tests/harness/aif.py`'s `run_aif_verify_test` asserts this exact fixture leaks exactly once, with a
 comment explaining why: the value is "too long-lived for the inner arena, and not its own scope, so
 the scope drop declines it too. Correct but imprecise." A leak here is the safe direction — the
 alternative wrong answer would be freeing memory a live pointer still uses, which is what the next
