@@ -63,7 +63,7 @@ fn third(items: Ptr<Int>, end: Ptr<Int>) -> Int {
 
 fn reset(p: Ptr<mut Header>, counter: Ptr<mut Int>) {
     p.magic = 0x5052534D        // a store at the field's own width
-    p.length = p.length + 1     // `+=` needs a plain variable, as for any field
+    p.length += 1               // read and write the field, at its own width
     counter.store(0)            // a scalar is written with `store`
 }
 

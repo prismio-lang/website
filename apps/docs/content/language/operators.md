@@ -128,7 +128,27 @@ fn main() -> Int {
 }
 ```
 
-Compound assignment is supported for plain variable bindings. It is not currently generalized to struct fields or indexed collection places. Assignment is a statement operation, not a value expression to embed inside a condition.
+The target of a compound assignment is a variable, or a field or element of one: `p.x += 1`, `v[i] += 1`, `grid.cells[2].count += 1`, `counts["a"] += 1` on a `HashMap` that holds the key (reading a missing one panics, as `m[key]` does), and `total.1 += 1` on a tuple. The root must be `mut`, as for `=`.
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+
+struct Point { x: Int }
+
+fn main() {
+    let mut points: Vec<Int> = [10, 20]
+    let mut p = Point { x: 1 }
+    let mut at = 0
+    p.x += 4
+    points[at] += p.x
+    points[at + 1] *= 2
+    println(points[0])      // 15
+    println(points[1])      // 40
+}
+```
+
+**The target is evaluated once.** `v[next()] += 1` calls `next()` one time, and the index is read before the right side runs, so a call on the right cannot move the element being changed. A target that starts at a call, such as `make().x += 1`, is an error: nothing else holds the value it would change. Assignment is a statement operation, not a value expression to embed inside a condition.
 
 ## Precedence
 

@@ -168,7 +168,7 @@ assignmentOp   = "=" | "+=" | "-=" | "*=" | "/=" | "%="
                | "&=" | "|=" | "^=" ;
 ```
 
-Semantic analysis restricts assignable destinations. Direct and compound assignment to a binding require `mut`; compound assignment currently supports a plain variable target rather than every member/index place.
+Semantic analysis restricts assignable destinations. Direct and compound assignment to a binding require `mut`. The target of a compound assignment is a variable, `*name`, or a path of member and index accesses rooted at a variable.
 
 ## Lexical exclusions
 

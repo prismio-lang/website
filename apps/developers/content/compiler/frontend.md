@@ -745,8 +745,10 @@ instead of from the object's IR key, which for a pointer is just `ptr`. `p.store
 rewritten by `semaPtrMethod` into the builtin with the receiver as its first operand, and
 `semaPtrAssignedItsPointee` turns `p = 5` into the message that names `store`. A volatile
 pointer's field write is reported once, while the target is typed, so the assignment check
-skips an invalid target. Compound assignment on a field (`p.length += 1`) is refused for every
-struct by `P3302`, because the desugaring names the target twice; that rule is not the pointer's.
+skips an invalid target. A compound assignment on a place (`p.length += 1`, `v[i] += 1`) is rewritten by the parser
+(`parseCompoundAssignment`) to `place = place op e`, binding an index that calls something, or any computed index when the
+right side calls something, to a hidden `$cN` ahead of the statement; `P3302` is left for a path that does not start at a
+variable.
 
 **Address operations** are one table, `ptrOpKind` in `common/mem_builtins.psm`, and one lowering,
 `ir_ptr_op` in `llvm-api-backend.c`; a kind is a number and the builtin is `__builtin_ptr_<op>`.
