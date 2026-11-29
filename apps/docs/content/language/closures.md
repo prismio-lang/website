@@ -42,13 +42,56 @@ The consequences are worth stating, because they are what make closures cheap he
 
 - **There is no function pointer, no vtable and no indirect call.** Each closure has its own type,
   each generic that takes one is specialized for it, and the call is direct.
-- **A closure has no spellable type.** `Closure$12$0` is compiler-generated, so a closure is always
-  received through a type parameter — `fn each<T, F>(items: Vec<T>, f: F)` — and that parameter
-  can say what the closure must look like with a [closure bound](#closure-bounds).
-- **A closure cannot be stored.** A generic parameter is a borrow, and moving a borrowed value into
-  a container is already rejected, so a closure lives for the call it is passed to.
+- **A closure's own type has no spelling.** `Closure$12$0` is compiler-generated. A generic receives it
+  through a type parameter — `fn each<T, F>(items: Vec<T>, f: F)`, which a [closure bound](#closure-bounds)
+  can constrain — and everything that keeps one uses a [function type](#function-types).
 
 A closure's body may answer nothing: `|x: Int| println(x)` is a closure whose `call` has no return type, and a generic that only calls it — `v.forEach(|x: Int| println(x))` — accepts it as it accepts any other.
+
+## Function types
+
+`fn(A, B) -> R` is a function held as a value, and `fn(A)` one that answers nothing. A closure or a named function converts to it wherever one is expected: a binding, an argument, a return, a struct field, a `Vec` element.
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+import std.string
+
+struct Button { label: String, onClick: fn(Int) -> String }
+
+fn double(x: Int) -> Int { return x * 2 }
+
+fn adder(n: Int) -> fn(Int) -> Int { return |x: Int| x + n }
+
+fn compose(sink f: fn(Int) -> Int, sink g: fn(Int) -> Int) -> fn(Int) -> Int {
+    return |x: Int| g(f(x))
+}
+
+fn button(i: Int) -> Button {
+    let prefix = "button ".concat(i.toString(), ": ")
+    return Button { label: "ok", onClick: |x: Int| prefix.concat(x.toString()) }
+}
+
+fn main() {
+    let mut ops = Vec<fn(Int) -> Int>()
+    ops.push(double)
+    ops.push(adder(100))
+    ops.push(compose(adder(1), adder(2)))
+    for op in ops {
+        println(op(3))                 // 6, 103, 6
+    }
+    println(ops[1](1))                 // 101
+    println(button(7).onClick(5))      // button 7: 5
+}
+```
+
+- **A function value owns what it captured.** Calling it borrows it. Assigning or passing it to a `sink` parameter moves it, as any value that owns memory.
+- **A closure that captures something only borrowed cannot become one**, because the value could outlive what was borrowed: a parameter that is not `sink`, a view of an element, a slice. Capture a copy (`let owned = name.clone()`) or take the parameter as `sink`.
+- **A named function converts by the expected type**, which also chooses among overloads: `let f: fn(String) -> Int = size`.
+- **It is not a function pointer.** The compiler sees the whole program, so each function type becomes an enum with one case per closure or function that is ever turned into it, and a call picks the case (defunctionalization). The calls are direct, a value of the type grows with the number of cases, and it cannot be given to C as a callback.
+- **Not yet:** handing one to a spawned task; an optional function type; storing one in a `HashMap` (values must be `Copy`); `if` and `match` as values whose branches are closures.
+
+A `Fn(A) -> R` bound still accepts a closure directly, with no function value in between.
 
 ## Parameter types are written
 
@@ -233,8 +276,7 @@ A closure still cannot capture the thing it is lent from: a capture is a move or
 ## Not in 0.3
 
 - Inferred parameter types, even against a closure bound: `|x| x + 1` is a parse error; write `|x: Int| x + 1`.
-- Storing a closure in a struct, a list, or a global.
-- Returning a closure from a function.
+- Storing a function value in a global.
 - Borrowing captures, and a `move` keyword to opt out of them.
 - Recursive closures.
 

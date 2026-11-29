@@ -537,6 +537,13 @@ parks an `import std.core.tuple` on the parser (`tupleImport`), which `parseModu
 the file imported it. `==` on a tuple reaches `eq` because `semaStructImplements` lets a generic impl on the template
 (`impl<A: Eq, B: Eq> Eq for Tuple2<A, B>`) answer for an instance; bound checking still asks only for an exact match.
 
+**Function types.** `fn(A) -> R` parses to an annotation `fn$type`, and `semaEnsureFnType` makes a payload enum
+`fnval$...` and a `call(self, ...)` for each signature. A closure (or a named function, rewritten into one) converts
+where a value of the type is expected (`semaFnCoerce`, reached from `semaCheckValue`, assignment and overload
+matching), which appends a variant to the enum and wraps the closure struct. `semaFinishFnTypes` writes each `call`'s
+`match` after every function is checked, when the variants are final. Nothing after sema knows function types exist.
+A closure that captured a borrowed value is recorded and refused at the conversion.
+
 **Type aliases.** A `TYPE_ALIAS_DECL` is expanded by `sema/type_aliases.psm` right after the merge, so sema, ownership,
 mangling and codegen never see one: every annotation naming it is rewritten to the target (generic parameters
 substituted), and an identifier before `.` or `(`, or a struct literal's name, is renamed. Cycles are refused first.

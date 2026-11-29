@@ -36,7 +36,8 @@ variant        = identifier ("(" type ("," type)* ")")? ;
 letDecl        = "let" "mut"? "unique"? pin? identifier
                  (":" type)? ("=" expression)? ;
 pin            = "pin" "(" tier ")" ;
-type           = identifier typeArgs? | "[" type "]" | type "?" ;
+type           = identifier typeArgs? | "[" type "]" | type "?" | functionType ;
+functionType   = "fn" "(" (type ("," type)*)? ")" ("->" type)? ;
 typeArgs       = "<" type ("," type)* ">" ;
 
 statement      = letDecl | block | ifStmt | loopKind | labeledLoop

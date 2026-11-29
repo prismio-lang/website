@@ -351,8 +351,7 @@ Declare an alias at the top level of a file. `private type` keeps it to that fil
 
 ## Types not implemented
 
-Prismio 0.3 has no union types, function types (a
-[closure](/language/closures) is passed as a generic `F`), arbitrary reference types, or
+Prismio 0.3 has no union types, arbitrary reference types, or
 user-written lifetime types. An array's length is written on a local `let`, a return type or a
 struct field; a parameter of one fixed length (`xs: Array<Int, 4>`) is not available yet — a `[T]`
 parameter takes any length. Do not infer support from examples written for proposals or older documentation.
