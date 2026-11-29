@@ -316,9 +316,42 @@ A tuple is not a new kind of value. `(Int, String)` is [`Tuple2<Int, String>`](/
 
 Two to four elements: past that, name the fields in a struct. There is no one-element tuple (`(x)` is `x`) and no `()`. Elements are numbered from zero, and `t.0.1` reaches the second element of the first.
 
+## Type aliases
+
+`type Name = T` gives a type another name. The alias is the type itself, not a new one: an `Id` goes where an `Int` is wanted, and two functions cannot be overloaded on the difference.
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+
+struct Point { x: Int, y: Int }
+
+type Id = Int
+type Path = Vec<Point>
+type Grid<T> = Vec<Vec<T>>
+type Spot = Point
+
+fn first(path: Path) -> Spot? {
+    if path.length == 0 { return none }
+    return Spot { x: path[0].x, y: path[0].y }
+}
+
+fn main() {
+    let id: Id = 7
+    let grid: Grid<Id> = [[id, 2], [3]]
+    let path = Path()
+    println(grid[0].length)          // 2
+    println(first(path) == none)     // true
+}
+```
+
+An alias can be written wherever a type is written, including generic arguments, casts and `Path()`, and `type Name<A>` takes type arguments. An alias of a plain named type also works before `.` and as a struct literal's name (`Colour.Red`, `Spot { x: 1, y: 2 }`). An alias of a composite type works before `(` and `.`, but a literal of it is written as `{ ... }` under an annotation.
+
+Declare an alias at the top level of a file. `private type` keeps it to that file; otherwise it is visible to the program like a struct. Refused: an alias defined in terms of itself, a name another type already has, an `impl` on an alias, an optional of an alias that is already optional, and a variable or parameter with an alias's name. Compiler messages name the type the alias stands for.
+
 ## Types not implemented
 
-Prismio 0.3 has no user-defined type aliases, union types, function types (a
+Prismio 0.3 has no union types, function types (a
 [closure](/language/closures) is passed as a generic `F`), arbitrary reference types, or
 user-written lifetime types. An array's length is written on a local `let`, a return type or a
 struct field; a parameter of one fixed length (`xs: Array<Int, 4>`) is not available yet — a `[T]`

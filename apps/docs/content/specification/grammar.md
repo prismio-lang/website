@@ -75,7 +75,8 @@ Methods, `impl` blocks, traits and closures **are**. A declaration may carry a l
 ```text
 declaration    = importDecl | implDecl | traitDecl
                | visibility? (letDecl | constDecl | fnModifier* fnDecl | propDecl | externDecl
-                              | structDecl | enumDecl) ;
+                              | structDecl | enumDecl | typeAliasDecl) ;
+typeAliasDecl  = "type" identifier typeParams? "=" type ;
 fnModifier     = "cold" | "hot" | "inline" ("(" ("always" | "never") ")")? | "noinline"
                | "noreturn" | "const" | "async" | "export" | "naked"
                | "section" "(" string ")" | "align" "(" integer ")" ;

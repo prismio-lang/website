@@ -537,6 +537,11 @@ parks an `import std.core.tuple` on the parser (`tupleImport`), which `parseModu
 the file imported it. `==` on a tuple reaches `eq` because `semaStructImplements` lets a generic impl on the template
 (`impl<A: Eq, B: Eq> Eq for Tuple2<A, B>`) answer for an instance; bound checking still asks only for an exact match.
 
+**Type aliases.** A `TYPE_ALIAS_DECL` is expanded by `sema/type_aliases.psm` right after the merge, so sema, ownership,
+mangling and codegen never see one: every annotation naming it is rewritten to the target (generic parameters
+substituted), and an identifier before `.` or `(`, or a struct literal's name, is renamed. Cycles are refused first.
+The index reads the alias's name back from the source (`ixWalkAliasName`).
+
 **Comparing optionals.** `semaBinaryExpr` refuses `==` and `!=` when both operands are `T?` and neither is the literal
 `none` (`semaIsBareNone`), so `generateScalarOptionalCompare` only meets a presence test in a program that checks. The
 replacement is `matches<T: Eq>` in `std/core/eq.psm`. The `Eq` impls for scalar `T?` stay reflexive. A
