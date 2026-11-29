@@ -17,6 +17,7 @@ prismio check <source.psm|build.ums> [--diagnostic-format=json] [--partial] [--o
 prismio fmt <source.psm|folder>... [--check] [--write] [--range <from>:<to>]
 prismio fmt --stdin [--range <from>:<to>]
 prismio dump-tokens
+prismio test <source.psm> [name...]
 prismio library-source <file.plib> <module>
 prismio lsp
 prismio dump-ast <source.psm>
@@ -33,7 +34,7 @@ The same commands with **no source named** act on the project the nearest ancest
 prismio init [name]
 prismio build [--release] [target...]
 prismio run [--release] [target] [-- program-args...]
-prismio test [--release] [test...]
+prismio test [--release] [name...]
 prismio clean [--release]
 prismio <declared-command> [args...]
 ```

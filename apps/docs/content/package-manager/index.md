@@ -85,9 +85,8 @@ or `src/main.psm` it did not create.
 
 ## Tests
 
-A `test(...)` target is an ordinary program, and **it passes when it exits 0**.
-That is the whole protocol — Prismio has no assertion library and no test
-attribute, so nothing richer would be a promise the language could keep.
+A `test(...)` target is a program. With [`@test` functions](/language/testing) it gives one test for each of
+them; without any, the program is one test and **passes when it exits 0**.
 
 ```ums
 targets {
@@ -103,19 +102,18 @@ targets {
 
 ```
 $ prismio test
-running 1 test(s)
-  ok    parser
-1 passed, 0 failed
+running 3 test(s)
+  ok    parser.readsANumber
+  ok    parser.refusesAnEmptyInput
+  skip  parser.readsUnicode  (waiting on the lexer)
+2 passed, 0 failed, 1 skipped
 ```
 
-`prismio test` exits non-zero when any test fails, so it works as a CI step.
-Every test is built and run even after one fails, and a test that does not
-compile is reported as a failed test rather than ending the run.
-`prismio test parser` runs only the tests named. Each test runs with the
-project root as its working directory, so a fixture path in a test is relative
-to `build.ums`. `prismio build` does **not** build test targets — the ordinary
-build is the one run constantly, and paying for the test programs every time buys
-nothing.
+`prismio test` exits non-zero when any test fails, so it works as a CI step. Every test is built and run even
+after one fails, and a target that does not compile is reported as a failed test rather than ending the run. A
+name picks a test target; a name that is no target picks the tests whose names contain it. Each test runs with
+the project root as its working directory, so a fixture path in a test is relative to `build.ums`.
+`prismio build` does **not** build test targets.
 
 ## The manifest
 

@@ -63,14 +63,16 @@ compiler is `--compiler`, else `$PRISMIO`, else the project host
 `stdlib/`), so a bare generation is refused. The slot's path is stable because emitted IR names
 standard-library files by path.
 
-`python3 tests/test_runner.py` still works: it runs the `full` profile against `--compiler`,
-`$PRISMIO` or the `prismio` on `PATH`.
-
 ## Discovery and metadata
 
 - `tests/test_*.psm` is a positive fixture (suite `run`); `tests/neg_*.psm` a negative one
   (suite `diagnostics`).
 - A fixture may add a header: `// test: suite=aif tags=views resources=threads cache=never`.
+- A positive fixture is usually `@test` functions and no `main`: it builds into a program that runs them, so it
+  goes through the same stages as any fixture. Keep a `main` when the whole program is the subject.
+- A negative fixture usually states its diagnostics with `@expect`. Such a file (and one with a trapping or skipped
+  test) is run by `prismio test` (kind `unit`), which must pass. `// expect-error:` is for what `@expect` cannot
+  state: a diagnostic that is not the checker's, a note, or code it cannot tag.
 - `// expect-error:`, `// expect-trap: <argument> => <message>` and
   `// expect-output: file.out` state what a pass is.
 - Everything else is a harness test in `tests/harness/<suite>.py`:

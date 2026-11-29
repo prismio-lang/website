@@ -156,6 +156,7 @@ export const docsConfig: DocsAppConfig = {
                         { label: "Ownership and borrowing", href: "/language/ownership-and-borrowing" },
                         { label: "Memory annotations", href: "/language/annotations" },
                         { label: "Tags · Experimental", href: "/language/tags" },
+                        { label: "Testing · Experimental", href: "/language/testing" },
                         { label: "Modules and imports", href: "/language/modules" },
                         { label: "What needs no import", href: "/language/prelude" },
                         { label: "Foreign functions", href: "/language/ffi" },

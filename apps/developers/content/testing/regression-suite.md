@@ -3,7 +3,7 @@ title: Positive and negative regression tests
 description: How Prismio test fixtures establish accepted behavior, rejected boundaries, diagnostics, output, and ownership correctness.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-11-28"
+lastUpdated: "2026-11-29"
 tags: [testing, regression, diagnostics]
 related: [testing/overview, cookbook/add-a-language-feature, cookbook/add-a-diagnostic]
 ---
@@ -49,7 +49,9 @@ pointer-return, and slice-bounds checks.
 
 ## Negative fixtures
 
-`neg_N_name.psm` files declare expected diagnostic fragments in their source comments. The
+`neg_N_name.psm` files put `@expect("P4xxx", message: "…")` on the code that must be refused;
+`prismio test` passes when each expectation is met and nothing else is wrong. Where that cannot be
+said, a file declares expected diagnostic fragments in `// expect-error:` comments instead, and the
 engine requires a nonzero compiler result, a diagnostic summary rather than a crash, and every
 `// expect-error:` fragment. A negative test should assert stable nouns and rule language, not
 terminal color, whitespace, or an entire sentence that blocks harmless copy improvement.

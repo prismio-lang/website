@@ -141,6 +141,11 @@ fn main() -> Int {
 }
 ```
 
+## Tests
+
+`@test` marks a function `prismio test` runs, and `@expect` code the checker must reject. Both are described
+under [testing](/language/testing).
+
 ## `@noalloc`
 
 `@noalloc` on a function or method is an error if the function, or anything it calls, allocates.

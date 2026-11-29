@@ -70,6 +70,20 @@ list of foreign and runtime functions known never to allocate is `neverAllocates
 for a function whose C source shows it. A debug build runs the full analysis once for the check, so
 the optimisation level does not change which programs compile.
 
+## `@test` and `@expect`
+
+`sema/testing.psm` runs after the checker. A test build records each `@test` function (and each declaration under
+`@expect`) as a `TestCase`; every build then unlinks from the module what must not be emitted. In a test build
+`generateTestDriver` (`ir/module.psm`) replaces the program's `main` with one that runs the test numbered by
+`PRISMIO_TEST_INDEX`, and `project/test_run.psm` starts one process per test and reports `PASS`, `FAIL` or `SKIP`
+through one `TestReport`.
+
+Expectations live in `common/expectations.psm`. `sema/tags.psm` registers them before checking any tag, and
+`common/diagnostics.psm` offers every error and warning to `expectClaim` first: a claimed one is counted apart,
+silent on a terminal and `"severity":"expected"` in JSON. `diag_check_expectations` reports what nothing claimed
+as `P4125`; `prismio test` defers that and fails the test instead. `check --expect-headers` registers a file's
+`// expect-error:` lines the same way, which is what the language server passes.
+
 ## Loop metadata
 
 `ir_loop_hints_begin` marks the branches that already reach a loop header, which are the way in.
