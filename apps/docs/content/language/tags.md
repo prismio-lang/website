@@ -13,7 +13,7 @@ about code: a note for the reader, a hint to the optimiser, or a check the compi
 **never changes what a program computes**. Delete every tag and the program gives the same answers,
 or, if a tag was refusing something, now builds.
 
-Tags are new in the development compiler (planned for 0.4).
+Tags are new in the development compiler (planned for 0.3).
 
 <!-- prismio-check: pass -->
 ```prismio
