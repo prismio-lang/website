@@ -249,6 +249,29 @@ fn missing() -> Entry? {
 
 Use `expect(value)` to obtain the underlying non-optional value after a runtime presence check, or `value ?? fallback` to supply one when it is `none`. Comparing with `none` does not automatically narrow the type.
 
+## Asking for a type
+
+`typeName(x)` is the type of `x` as a program writes it, folded to a `String` when the program is compiled. It needs no import. `x` is type checked but **never evaluated**, and nothing is moved into it. Inside a generic function each instance names its own type argument. A function you declare called `typeName` is called instead.
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+
+struct Point { x: Int, y: Int }
+
+fn describe<T>(value: T) -> String { return typeName(value) }
+
+fn main() {
+    let words: Vec<String> = ["a"]
+    println(typeName(words))                 // Vec<String>
+    println(typeName(words[0]))              // String
+    println(describe(Point { x: 1, y: 2 }))  // Point
+    println(describe(300 as U8?))            // U8?
+}
+```
+
+To ask without changing the program, `prismio check main.psm --type-of main.psm 12 9` prints the type of what is written at line 12, column 9; see [the CLI](/compiler/cli#editor-commands).
+
 ## Cast behavior
 
 Narrowing integer casts keep low bits. Signed widening sign-extends; unsigned, `Bool`, and `Char` widening zero-extends. Float-to-integer casts truncate toward zero and **saturate**: a value past the destination's range becomes its `MAX` or `MIN`, and NaN becomes 0. `1e10 as Int` is `Int.MAX`, never an arbitrary value.
