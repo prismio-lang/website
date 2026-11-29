@@ -167,7 +167,7 @@ enum Color { Red, Green, Blue }
 
 fn main() -> Int {
     let picked = 1 as Color?
-    println(picked == Color.Green as Color?)   // true
+    println(picked.matches(Color.Green))         // true
     println(7 as Color? == none)               // true
     return 0
 }

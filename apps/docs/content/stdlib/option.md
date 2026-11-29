@@ -50,6 +50,8 @@ fn main() {
 | `o.map(f)` | `U?`: `f` of the value, or `none` |
 | `o.andThen(f)` | `U?`: `f` of the value, where `f` itself returns a `U?`; or `none` |
 
+To compare two optionals, use [`a.matches(b)`](/language/optionals#comparing-two-optionals) from `std.core.eq`, which needs no import: `==` between two optionals is refused.
+
 They are ordinary generic functions whose first parameter is a `T?`, so `o.unwrapOr(x)` and `unwrapOr(o, x)` are one call. There is no `isSome` or `isNone`: `o != none` and `o == none` say it, and say it without an import. And there is no `Option<T>` to wrap a value in; see [Optionals](/language/optionals).
 
 `expect(o)` with no message is the compiler's, and needs no import: it stops with the line it was written on. `o.expect("message")` is this module's, and it makes you say why the value had to be there:

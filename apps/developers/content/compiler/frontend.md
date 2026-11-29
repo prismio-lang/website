@@ -537,6 +537,12 @@ parks an `import std.core.tuple` on the parser (`tupleImport`), which `parseModu
 the file imported it. `==` on a tuple reaches `eq` because `semaStructImplements` lets a generic impl on the template
 (`impl<A: Eq, B: Eq> Eq for Tuple2<A, B>`) answer for an instance; bound checking still asks only for an exact match.
 
+**Comparing optionals.** `semaBinaryExpr` refuses `==` and `!=` when both operands are `T?` and neither is the literal
+`none` (`semaIsBareNone`), so `generateScalarOptionalCompare` only meets a presence test in a program that checks. The
+replacement is `matches<T: Eq>` in `std/core/eq.psm`. The `Eq` impls for scalar `T?` stay reflexive. A
+fieldless enum gets a derived `Eq` when the program writes it as `E?` and calls something named `matches`
+(`driver/derived_impls.psm`).
+
 **`if` and `match` as values.** `parse/value_exprs.psm`. `parseIfExpr` and `parseMatchExpr`, reached from the primary
 parser at the keywords, rewrite the expression to statements and return the name of a temporary: `let $v0: $infer`, then an
 `IF_STATEMENT` or `MATCH_STATEMENT` whose branches are blocks assigning `$v0`. They are queued on the parser (`preHead`) and

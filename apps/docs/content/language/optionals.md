@@ -75,7 +75,7 @@ A [conversion that can fail](/language/conversions) produces one: `300 as U8?` i
 | `expect(o)` | the value, or a [panic](/language/error-handling#when-the-program-cannot-go-on) naming the line when it is `none` |
 | `o.expect("message")` | the value, or a panic that prints `message` when it is `none` |
 | `o.unwrapOr(fallback)` | the value, or `fallback`: `??` as a method call (for a number and a reference alike) |
-| `a == b` | equal when both are `none`, or both present with equal values (a scalar `T?`) |
+| `a.matches(b)` | whether both have a value and the values are equal; `false` if either is `none` ([comparing two optionals](#comparing-two-optionals)) |
 
 Comparing with `none` does not narrow the type: `expect` is still needed after
 the test.
@@ -108,6 +108,49 @@ fn main() -> Int { return read(none) }
 Write `expect(item).value` after handling the absent case. And a `T?` is not a
 `T`: `let n: Int = maybe` is refused. Take the value out with `expect`,
 `unwrapOr`, or a comparison first.
+
+## Comparing two optionals
+
+`==` and `!=` between two optionals are a compile error. Two `none`s would be equal, so two lookups that both failed would count as the same answer. In a login check, that lets in a user whose password hash could not be computed against an account that has no hash:
+
+<!-- prismio-check: fail -->
+```prismio
+fn hash(password: String) -> String? { return none }        // the hashing failed
+fn storedHash(user: String) -> String? { return none }      // a locked account
+
+fn mayLogIn(user: String, password: String) -> Bool {
+    return hash(password) == storedHash(user)               // refused
+}
+```
+
+`a.matches(b)` is `true` only when both have a value and the values are equal:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+
+fn hash(password: String) -> String? { return none }
+fn storedHash(user: String) -> String? { return none }
+
+fn main() {
+    println(hash("secret").matches(storedHash("root")))     // false
+
+    let count: Int? = 3
+    println(count.matches(3))                               // true
+    println(count.matches(none))                            // false
+}
+```
+
+| `a`, `b` | `a.matches(b)` |
+|---|---|
+| both present, equal | `true` |
+| both present, different | `false` |
+| one is `none` | `false` |
+| both are `none` | `false` |
+
+It needs `T: Eq`: every scalar, `String`, tuples of `Eq` types, an enum without payloads, and your own type with an [`impl Eq`](/language/traits#the-standard-vocabulary). `x == none` and `x != none` are unchanged. When two `none`s really should count as equal, say so: `(a == none and b == none) or a.matches(b)`.
+
+Generic code is the exception. `Eq` on a scalar `T?` treats two `none`s as equal, which is what lets `contains(none)` find one in a `Vec<Int?>`, so a `T: Eq` function given two absent `Int?`s answers that they are equal.
 
 ## None-coalescing
 
@@ -149,6 +192,8 @@ fn main() {
   `a ?? (b + 1)`, and `a ?? b == c` is `(a ?? b) == c`.
   A String result is the optional's own, or the fallback: it borrows from them as the
   result of any function that returns one of its arguments does.
+
+Comparing two fallbacks is allowed, and means what it says: `(a ?? 0) == (b ?? 0)` treats an absent value as `0`, so two `none`s are equal. When that is not what you mean, use `a.matches(b)`.
 
 ## In containers, and printing
 

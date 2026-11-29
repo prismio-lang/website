@@ -546,7 +546,7 @@ module. They are part of the language and [need no import](/language/prelude).
 
 | module | trait | what it gives you |
 |---|---|---|
-| `std.core.eq` | `Eq` | `eq`, and `==` / `!=` on your type |
+| `std.core.eq` | `Eq` | `eq`, `==` / `!=` on your type, and `a.matches(b)` on two optionals |
 | `std.core.ord` | `Ord` | `cmp`, and the relational operators |
 | `std.core.display` | `Display` | `show`, a value's text |
 | `std.core.iter` | `Iterator` | `for ... in` over your own type |

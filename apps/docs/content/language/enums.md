@@ -97,7 +97,7 @@ fn main() -> Int {
     println(Color.Blue as Int)               // 2
     let saved = 1
     let restored = saved as Color?
-    println(restored == Color.Green as Color?) // true
+    println(restored.matches(Color.Green))       // true
     println(9 as Color? == none)             // true
     return 0
 }
@@ -311,7 +311,7 @@ fn main() -> Int {
 
 ## Enums as map keys
 
-A fieldless enum is an integer underneath, so `Copy`, `Eq` and `Key` need no `impl` to be written: an enum that appears as a type argument gets them. Write your own `impl` for any of the three and yours is used instead.
+A fieldless enum is an integer underneath, so `Copy`, `Eq` and `Key` need no `impl` to be written: an enum that appears as a type argument gets them, and one compared as an optional with [`matches`](/language/optionals#comparing-two-optionals) gets `Eq`. Write your own `impl` for any of the three and yours is used instead.
 
 <!-- prismio-check: pass -->
 ```prismio
