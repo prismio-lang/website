@@ -50,7 +50,7 @@ related: [compiler/overview, aif/overview, llvm/overview]
 
 **region** — A lexical allocation scope, optionally constrained by a byte budget.
 
-**seed compiler** — Target-neutral LLVM IR, committed in the compiler repository as `bootstrap/seed.ll` and also attached to each release as `prismio-seed-<version>.ll`, used to break the initial self-hosting cycle.
+**seed compiler** — Target-neutral LLVM IR for the compiler, pinned by SHA-256 in `bootstrap/zstage.json` and downloaded from a mirror, used to break the initial self-hosting cycle.
 
 **sink parameter** — A parameter that consumes a move-only argument.
 

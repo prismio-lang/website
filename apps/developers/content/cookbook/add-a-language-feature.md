@@ -128,13 +128,15 @@ A feature is not complete while `dump-ast`, `check`, a native build, and the rel
 
 ## Why new syntax lands in two steps
 
-The bootstrap seed is LLVM IR, committed as `bootstrap/seed.ll`: the compiler that exists before any compiler does, because a self-hosted compiler needs *something* to build its first generation from. That seed has to be able to parse everything under `src/`. If you teach the frontend a new construct and use it in `src/` in the same change, the seed can no longer parse the compiler's own source, and bootstrapping from scratch breaks — a failure mode nothing in `tests/` or `aif/corpus/` exercises, because both assume a working compiler already exists.
+The bootstrap seed is LLVM IR for an earlier compiler, pinned by hash in `bootstrap/zstage.json`: the compiler that exists before any compiler does, because a self-hosted compiler needs *something* to build its first generation from. That seed has to be able to parse everything under `src/`. If you teach the frontend a new construct and use it in `src/` in the same change, the seed can no longer parse the compiler's own source, and bootstrapping from scratch breaks — a failure mode nothing in `tests/` or `aif/corpus/` exercises, because both assume a working compiler already exists.
 
-Land it in two steps: teach the frontend, cut a seed (`prismio seed`) and have the maintainer commit it, *then* use the new syntax in `src/`. A refreshed seed is never committed on its own initiative: it is about 20 MB and `.githooks/pre-commit` refuses it.
+Land it in two steps: teach the frontend and commit it, cut and publish a seed and commit the new pin, *then* use the new syntax in `src/`. Publishing needs the maintainer's accounts.
 
 ```bash
-# after the frontend change is in place, before anything in src/ uses it:
-prismio seed   # tools/refresh_seed.py --compiler build/gen2; needs `prismio bootstrap` first
+# after the frontend change is committed, before anything in src/ uses it:
+prismio bootstrap          # build/gen2 from that commit
+prismio seed               # cut it, check it bootstraps, repin bootstrap/zstage.json
+prismio seed publish       # upload to every mirror and read it back
 ```
 
 Separately, a behavior-preserving change (one that should alter nothing about what the compiler emits) must produce byte-identical output for every program in `tests/` and `benchmarks/hosted/prismio/`. That is checked by building two generations and comparing them to a fixed point, running the full suite, and running the AIF differential:

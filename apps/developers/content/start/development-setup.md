@@ -9,7 +9,7 @@ related: [compiler/bootstrap, start/local-compiler-loop, tooling/debugging-targe
 ---
 
 Compiler development requires the checkout's pinned LLVM, a C toolchain, Python for the test harness, and either an
-installed Prismio compiler or the bootstrap seed (`bootstrap/seed.ll`, in the checkout). Run setup commands from the compiler
+installed Prismio compiler or the bootstrap seed, which `bootstrap/zstage.json` pins and the bootstrap downloads. Run setup commands from the compiler
 repository root: the bootstrap scripts resolve `src`, `runtime`, `bootstrap`, and
 `third_party/llvm-paths.json` relative to that checkout.
 
@@ -59,8 +59,8 @@ generation you intend to test instead:
 python3 tools/run_suite.py full --compiler .prismio/build/debug/prismio
 ```
 
-If no installed compiler is available, build the first generation from the committed IR seed, `bootstrap/seed.ll`, then
-build two self-hosted generations:
+If no installed compiler is available, build the first generation from the pinned IR seed (downloaded once, hash-checked and
+cached per user), then build two self-hosted generations:
 
 ```bash
 python3 tools/bootstrap.py --seed --out build/gen0
@@ -68,7 +68,7 @@ python3 tools/bootstrap.py --compiler build/gen0 --out build/gen1
 python3 tools/bootstrap.py --compiler build/gen1 --out build/gen2
 ```
 
-`tools/bootstrap.py` is the same script on Windows; `--compiler` builds from an existing generation (without it the committed seed is used; `--seed <path>` names another) and `--promote` installs the last generation as the checkout's local toolchain. Once a compiler exists, `build.ums` declares the repository's own commands: `prismio bootstrap` (the three steps above; `--promote` adds that flag), `prismio seed`, `prismio build`, `prismio suite`, `prismio verify`, `prismio gate` and `prismio release` (see [how a release is cut](/releases)). The compiler links three LLVM backends, AArch64, X86 and WebAssembly; they are listed in `runtime/prismio_llvm.h` and `tools/setup_llvm.py`, and `tools/check_source_lists.py` fails if the two disagree. The committed seed (`bootstrap/seed.ll`) only has to be able to parse `src/`; a newer one is cut with `prismio seed` (`tools/refresh_seed.py`) and committed only when the maintainer says so. The script compiles the LLVM bridge and runtime support, consume the same source inventory, use a
+`tools/bootstrap.py` is the same script on Windows; `--compiler` builds from an existing generation (`--seed` alone uses the pinned seed; `--seed <path>` names a `.ll` or `.ll.xz` file) and `--promote` installs the last generation as the checkout's local toolchain. Once a compiler exists, `build.ums` declares the repository's own commands: `prismio bootstrap` (the three generations, starting from a compiler already on the machine when one can build the tree; `--promote` as above), `prismio seed`, `prismio build`, `prismio suite`, `prismio verify`, `prismio gate` and `prismio release` (see [how a release is cut](/releases)). The compiler links three LLVM backends, AArch64, X86 and WebAssembly; they are listed in `runtime/prismio_llvm.h` and `tools/setup_llvm.py`, and `tools/check_source_lists.py` fails if the two disagree. The pinned seed only has to be able to build `src/`; a newer one is cut with `prismio seed` and published with `prismio seed publish` (see [bootstrapping](/compiler/bootstrap)). The script compiles the LLVM bridge and runtime support, consume the same source inventory, use a
 content-keyed object cache, link into a temporary path, and install the completed compiler
 atomically. `PRISMIO_LLVM_DIR` overrides recorded LLVM discovery. `PRISMIO_OBJ_CACHE=0` disables
 the cache when investigating it.

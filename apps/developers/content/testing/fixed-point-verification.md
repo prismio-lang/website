@@ -11,7 +11,7 @@ related: [compiler/bootstrap, tooling/compiler-host-and-promotion, runtime/platf
 A self-hosted compiler can reproduce the same bug across generations. Fixed-point agreement is a
 determinism and bootstrap check, not a proof of semantic correctness.
 
-The target-neutral committed seed builds an initial native compiler. That generation compiles the
+The target-neutral pinned seed builds an initial native compiler. That generation compiles the
 current source into the next, which compiles it again. Relevant emitted compiler IR is compared
 between successive generations.
 
@@ -45,10 +45,12 @@ the compiler built by generation one emits the same compiler representation as t
 by generation two. `candidate_reproduces` additionally asks the release candidate to reproduce the
 generation-one IR, preventing a separately built candidate from escaping the cycle.
 
-`seed` bootstraps from `bootstrap/seed.ll` the way a new machine does and verifies the result
-still builds this tree. Cutting a new seed is an explicit operation through `prismio seed`
-(`tools/refresh_seed.py`); it must follow reviewed source/runtime changes and a successful fixed
-point, and the result is committed only when the maintainer says so.
+`seed` bootstraps from the seed `bootstrap/zstage.json` pins, the way a new machine does, and
+verifies the result still builds this tree. `stage0_published` downloads that seed from every
+mirror in the pin and checks its hash, so a pin that exists on one machine only cannot pass.
+Cutting a new seed is an explicit operation through `prismio seed`; it must follow reviewed
+source/runtime changes and a successful fixed point. `prismio seed verify` re-cuts from the
+pin's `built_from` commit and compares ([bootstrapping](/compiler/bootstrap)).
 
 ## Other gate checks
 
