@@ -89,23 +89,20 @@ if (candidate == none) {
 }
 ```
 
-A field of a `T?` struct is not reachable without `expect`:
+A field of a `T?` struct is not reachable until the optional is known to hold a value:
 
 <!-- prismio-check: fail -->
 ```prismio
 struct Item { value: Int }
 
 fn read(item: Item?) -> Int {
-    if (item != none) {
-        return item.value
-    }
-    return 0
+    return item.value
 }
 
 fn main() -> Int { return read(none) }
 ```
 
-Write `expect(item).value` after handling the absent case. And a `T?` is not a
+Test it against `none` first, which [narrows](#narrowing) it, or write `expect(item).value`. And a `T?` is not a
 `T`: `let n: Int = maybe` is refused. Take the value out with `expect`,
 `unwrapOr`, or a comparison first.
 
