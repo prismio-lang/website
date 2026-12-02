@@ -38,31 +38,72 @@ prismio run -- --port 8080 "a file.txt"
 
 ## Profiles
 
-A build uses the `debug` profile unless `--release` is given, and each writes
-to its own directory under `.prismio/build/`.
+A profile is a named set of build settings, and each builds into its own directory under `.prismio/build/`. A build uses
+the `debug` profile unless you ask for another: `--release` is `--profile release`, `--profile <name>` picks any profile
+the manifest declares, and `build { defaultProfile = "..." }` changes what no flag means. Giving two different profiles is an
+error.
 
-| Profile | Debug info (`-g`) | Overflow checks | Optimised |
+| Profile | Optimization | Debug info (`-g`) | Overflow checks |
 |---|---|---|---|
-| `debug` | yes | yes | no: `-g` builds the program at `-O0` |
-| `release` | no | no | yes |
+| `debug` | `none` (-O1) | yes | yes |
+| `release` | `performance` (-O3) | no | no |
 
-A `profiles` block changes either setting for its profile:
+`optimization` is the one setting that decides how hard the compiler works, and debug information no longer changes it:
+
+| `optimization` | Level | Meaning |
+|---|---|---|
+| `none` | -O1 | Only the cheap, debugger-friendly optimizations |
+| `size` | -Os | Smaller code where it costs little speed |
+| `minSize` | -Oz | Smallest code, speed second |
+| `balanced` | -O2 | A middle road |
+| `performance` | -O3 | Run-time speed first |
+
+A `profiles` block changes what a profile sets, and declares profiles of your own. A profile of your own says where it
+starts with `inherits`, then lists what differs:
 
 ```ums
+build {
+    defaultProfile = "debug"
+}
+
 profiles {
     debug {
         overflowChecks = false
     }
+
+    releaseSize {
+        inherits = "release"
+        optimization = size
+    }
 }
 ```
+
+`prismio build --profile releaseSize` builds the second. A profile name is letters and digits, starting with a lowercase
+letter, at most 32 characters. Inheritance may chain; a cycle, an unknown profile and a custom profile with no `inherits`
+are each an error.
 
 Overflow checks apply to your code, not to the standard library, which is
 written against wrapping arithmetic and is built the same way in every profile.
 
-`strictFloat = true` in either profile keeps every float add in source order, as
+`strictFloat = true` in a profile keeps every float add in source order, as
 `--strict-float` does: a loop that sums floats then gives the same bits as a
 sequential sum, and runs at the speed C++ and Rust give it. It is off by default.
 See [`--strict-float`](/compiler/cli#build-options).
+
+### Words, not strings
+
+A setting that takes one of a few fixed values is written as a bare word: `optimization = size`,
+`runtime = none`, `codeModel = kernel`. The qualified form (`OptimizationPolicy.size`) works too. Manifests written for
+0.2 with a string (`runtime = "none"`) still build, with a warning, and `prismio fmt --fix build.ums` rewrites them. The
+string form is removed in 0.4. These words belong to the language, so a `const` or `enum` of your own cannot be named
+`none`, `size`, `performance` or any other variant.
+
+### Formatting a manifest
+
+`prismio fmt build.ums` lays a manifest out the way `prismio fmt` does a program: four spaces, one blank line between
+top-level blocks, a list on one line when it fits in 100 columns and one item per line, with a trailing comma, when it
+does not. Comments stay where you wrote them. `--check` and `--write` work as for source, a folder also stands for the
+`build.ums` in it, and a manifest that does not parse is refused and left alone.
 
 ```bash
 prismio init hello
@@ -245,7 +286,7 @@ A Prismio function calls the C one through an `extern fn` declaration. [Calling 
 A response file is how a manifest uses flags another tool computed, such as
 `pkg-config` output, without writing one machine's paths into `build.ums`.
 
-Two target properties go with native code. `runtime = "none"` leaves out the
+Two target properties go with native code. `runtime = none` leaves out the
 Prismio runtime the toolchain installs, for a program whose C provides every
 runtime function itself. `exportDynamic = true` makes the executable's own
 symbols visible to code it loads while running.
@@ -254,7 +295,7 @@ A target with no operating system under it adds `freestanding = true`, `triple =
 
 The Prismio compiler is built exactly this way. Its repository's `build.ums`
 lists the compiler's C runtime and backend as `native` sources, declares
-`runtime = "none"` because it carries the runtime from its own checkout, and
+`runtime = none` because it carries the runtime from its own checkout, and
 links LLVM through response files. Nothing about the compiler is built into the
 toolchain you install.
 

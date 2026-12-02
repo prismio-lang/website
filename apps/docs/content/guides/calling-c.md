@@ -231,7 +231,7 @@ targets {
 
 ## Programs that carry their own runtime
 
-Two target properties go with native code. `runtime = "none"` leaves out the Prismio runtime the toolchain installs, for a program whose C provides every runtime function itself. `exportDynamic = true` makes the executable's own symbols visible to code it loads while running. Most programs need neither. The Prismio compiler uses both: its `build.ums` lists its own C runtime and LLVM backend as `native` sources.
+Two target properties go with native code. `runtime = none` leaves out the Prismio runtime the toolchain installs, for a program whose C provides every runtime function itself. `exportDynamic = true` makes the executable's own symbols visible to code it loads while running. Most programs need neither. The Prismio compiler uses both: its `build.ums` lists its own C runtime and LLVM backend as `native` sources.
 
 ## Not available yet
 

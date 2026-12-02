@@ -41,7 +41,7 @@ profiles {
 targets {
     executable("app") {
         entry = "src/main.psm"
-        runtime = "installed"
+        runtime = installed
         exportDynamic = false
         native {
             source("c/util.c")
@@ -177,6 +177,7 @@ Constants and enums are resolved before the module is written, so a version buil
 |---|---|---|
 | `toolchain` | the project's own compiler | at most once, and first if present |
 | `project` | the project's identity | at most once |
+| `build` | which profile builds by default | at most once (`UMS2015`) |
 | `profiles` | per-profile settings | at most once |
 | `targets` | what the project builds | at most once |
 | `dependencies` | other projects it uses | at most once |
@@ -210,26 +211,72 @@ Each key may appear once (`UMS2002`), values must be string literals (`UMS2001`)
 
 ### `profiles`
 
-A profile is the set of build choices behind `--release`. `debug` is the default and `release` is selected by `--release`.
+A profile is the set of build choices behind `--release` and `--profile`. `debug` and `release` always exist; a block of
+either changes what it sets, and a block of any other name declares a profile of your own. `defaultProfile`, in the
+`build` block, names the profile used when no flag is given.
 
 ```ums
+build {
+    defaultProfile = "debug"
+}
+
 profiles {
     debug {
         overflowChecks = false
     }
-    release {
-        debugInfo = true
+
+    releaseSize {
+        inherits = "release"
+        optimization = size
     }
 }
 ```
 
 | Key | Accepts | `debug` default | `release` default | Meaning |
 |---|---|---|---|---|
-| `debugInfo` | `true` or `false` | `true` | `false` | build with `-g`, and the program's object step at `-O0` so a debugger can see every variable |
+| `inherits` | a profile's name, as a string | none | none | copy every setting of that profile, then apply this block's. Required (`UMS2713`) in a profile that is not `debug` or `release` |
+| `optimization` | `none`, `size`, `minSize`, `balanced` or `performance` | `none` | `performance` | the level the program's object step runs at: -O1, -Os, -Oz, -O2, -O3. `none` is -O1, and a manifest cannot ask for -O0 |
+| `debugInfo` | `true` or `false` | `true` | `false` | build with `-g`. It no longer changes the optimization level: `debugInfo = true` with `optimization = none` builds `-O1 -g` |
 | `overflowChecks` | `true` or `false` | `true` | `false` | trap on integer overflow in the project's own code. Standard-library code is never checked, because some of it wraps on purpose |
 | `strictFloat` | `true` or `false` | `false` | `false` | keep every float add in source order (`--strict-float`): no [loop reduction](/compiler/float-reductions) is summed in another order |
 
-Each profile is written at most once (`UMS2702`), and the block holds only `debug { }` and `release { }` (`UMS2701`). Every block is checked whether or not it is the selected profile, so a mistake in `release` is found while building `debug`. Only the selected profile's block changes the build. A value that is not `true` or `false` is `UMS2704`, and a key other than those three is `UMS2703`.
+A profile name is `[a-z][A-Za-z0-9]*`, at most 32 characters (`UMS2701`), written at most once (`UMS2702`). Every block is
+checked whether or not it is the selected profile, so a mistake in `release` is found while building `debug`. Only the
+selected profile's settings, with its `inherits` chain applied, change the build. An unknown setting is `UMS2714` and a
+value of the wrong type is `UMS2715`, which names the type and its variants. `inherits` naming nothing is `UMS2712` and a
+cycle is `UMS2711`. The output is `.prismio/build/<profile>/`, so profiles never share objects.
+
+The `build` block holds `defaultProfile` only, and at most once (`UMS2015`); a name that is not a profile is `UMS2710`.
+`--profile <name>` on `build`, `run`, `test` and `clean` selects a profile and `--release` is `--profile release`; naming two
+different ones is `P1148`, and `--profile` with no name is `P1149`. A profile that does not exist is `UMS2712`.
+
+#### Built-in enums
+
+A key that takes one of a few words takes a variant of a type UMS owns, written bare (`runtime = none`) or qualified
+(`RuntimeMode.none`). The key says which type a bare word is, so `none` can be a variant of two types.
+
+| Type | Variants | Used by |
+|---|---|---|
+| `OptimizationPolicy` | `none`, `size`, `minSize`, `balanced`, `performance` | `optimization` |
+| `RuntimeMode` | `installed`, `none` | a target's `runtime` |
+| `CodeModel` | `small`, `kernel`, `medium`, `large` | a target's `codeModel` |
+| `SizeUnit`, `BudgetMode` | reserved for 0.4 | |
+
+A word that is not a variant of the key's type, or a variant of another type, is `UMS2715`. A `const` or `enum` may not take a
+built-in's name or one of its variants' (`UMS2608`), so a manifest written now cannot change meaning when 0.4's types
+arrive. The 0.2 string (`runtime = "none"`) still lowers, with warning `UMS2730`; a warning does not stop a build and is
+printed once. It becomes an error in 0.4, and `prismio fmt --fix` rewrites it.
+
+#### Formatting
+
+`ums/format/format.psm` is the manifest formatter, called by `prismio fmt` for a `.ums` file and by the language server's
+formatting request for a `.ums` document. It reprints from the lexer's tokens and the text between them, not from the AST, so
+a construct lowering does not know survives and a value is printed as written. Layout: four spaces per level, one blank line
+between top-level blocks, none after `{` or before `}`; a list stays on one line when its statement fits in 100 columns and
+has no comment inside, otherwise one item per line with a trailing comma. A comment stays on its line or above its
+statement, and a `;` is dropped. A manifest with a lex or parse error is refused (nothing is written). The tests format this
+repository's `build.ums`, `sandbox/build.ums` and the fixtures twice (idempotent) and compare their tokens and comments
+before and after.
 
 ### `targets`
 
@@ -246,12 +293,12 @@ The name is a string, unique among targets (`UMS2105`), and follows the name rul
 | Key or block | Accepts | Default | Notes |
 |---|---|---|---|
 | `entry` | string path | required | The source file the target is built from, relative to `build.ums`. Must exist (`UMS2309`, `UMS2310`) |
-| `runtime` | `"installed"` or `"none"` | `"installed"` | `"installed"` merges the Prismio runtime the toolchain ships into the program. `"none"` is for a target whose native sources define every runtime symbol themselves, as the compiler's own do (`UMS2114`) |
+| `runtime` | `installed` or `none` | `installed` | `installed` merges the Prismio runtime the toolchain ships into the program. `none` is for a target whose native sources define every runtime symbol themselves, as the compiler's own do (`UMS2114`) |
 | `exportDynamic` | `true` or `false` | `false` | make the executable's own symbols visible to code it loads while running, such as a JIT-compiled module (`UMS2115`) |
 | `freestanding` | `true` or `false` | `false` | build with no operating system under the program: the installed runtime, the C library, startup files, `-lm` and `-lpthread` are not linked, and the image is static (`UMS2115`) |
 | `triple` | string | the host | the LLVM target triple, such as `aarch64-unknown-none-elf`. Selected for this target and reset to the host after it (`P1097` when LLVM does not know it) |
 | `features` | string | none | an LLVM feature list for code generation, such as `-neon,-fp-armv8` |
-| `codeModel` | `"small"`, `"kernel"`, `"medium"` or `"large"` | the target's | the code model (`UMS2116`) |
+| `codeModel` | `small`, `kernel`, `medium` or `large` | the target's | the code model (`UMS2116` for an unknown string, `UMS2715` for another word) |
 | `noRedZone` | `true` or `false` | `false` | mark every function `noredzone` (`UMS2115`) |
 | `native { }` | block | none | C and C++ sources this target compiles and links. At most once (`UMS2110`) |
 | `link { }` | block | none | linker inputs, in order. At most once (`UMS2110`) |
@@ -342,7 +389,7 @@ build.ums:11:20: error[UMS2324]: native source 'c/checksum.rs' is not a C or C++
 
 Loading collects every diagnostic it can before printing any, so one run reports several independent mistakes. A diagnostic that reports something missing altogether, such as a required property, points at the block that should have held it.
 
-**Reading the table.** `x` stands for the name or value the message fills in. The ranges follow the stage that reports them: `UMS0xxx` finding the file, `UMS1xxx` reading it, `UMS20xx`–`UMS23xx` lowering and validation of the model, `UMS24xx` the toolchain block, `UMS25xx`–`UMS26xx` commands, `UMS27xx` profiles and `UMS3xxx` planning.
+**Reading the table.** `x` stands for the name or value the message fills in. The ranges follow the stage that reports them: `UMS0xxx` finding the file, `UMS1xxx` reading it, `UMS20xx`–`UMS23xx` lowering and validation of the model, `UMS24xx` the toolchain block, `UMS25xx`–`UMS26xx` commands, `UMS27xx` profiles and enums and `UMS3xxx` planning.
 
 ### Finding and reading the file
 
@@ -380,7 +427,7 @@ A name or value that fails here keeps its raw text, so lowering may report the s
 | `UMS2003` | project metadata contains properties, not nested DSL calls | Write `key = value` in `project` |
 | `UMS2004` | unknown project property 'x' | The keys are `name`, `version`, `prismio`, `description`, `license`, `licenseFile` and `authors` |
 | `UMS2005` | top-level elements must be named blocks | Put the statement inside a block |
-| `UMS2006` | unknown top-level block 'x' | The blocks are `toolchain`, `project`, `profiles`, `targets`, `dependencies` and `commands` |
+| `UMS2006` | unknown top-level block 'x' | The blocks are `toolchain`, `project`, `build`, `profiles`, `targets`, `dependencies` and `commands` |
 | `UMS2007` | build.ums may contain only one project block | Merge the blocks |
 | `UMS2008` | build.ums may contain only one targets block | Merge the blocks |
 | `UMS2009` | build.ums may contain only one dependencies block | Merge the blocks |
@@ -389,6 +436,7 @@ A name or value that fails here keeps its raw text, so lowering may report the s
 | `UMS2012` | every project.authors item must be a string literal | Quote each author |
 | `UMS2013` | build.ums may contain only one commands block | Merge the blocks |
 | `UMS2014` | build.ums may contain only one profiles block | Merge the blocks |
+| `UMS2015` | build.ums may contain only one build block | Merge the blocks |
 | `UMS2301` | project.name is required | Add `name = "..."` to `project` |
 | `UMS2302` | project.name may contain only letters, digits, '.', '_' and '-' | Rename. A name starts with a letter, digit or `_`; `.`, `..` and a leading `-` are not names |
 | `UMS2303` | project.version is required | Add `version = "0.1.0"` |
@@ -420,9 +468,9 @@ A name or value that fails here keeps its raw text, so lowering may report the s
 | `UMS2111` | native takes no arguments | Write `native { ... }` |
 | `UMS2112` | unknown native declaration 'x'; expected source, include, define, flag or responseFile | Use one of those five |
 | `UMS2113` | X requires at least one string argument, or X takes strings | Give each `native` call one or more string literals |
-| `UMS2114` | target runtime is "installed" or "none", not "x" | Use one of the two |
+| `UMS2114` | target runtime is installed, none, not "x" | Use one of the two |
 | `UMS2115` | target exportDynamic, freestanding or noRedZone must be true or false | Write `true` or `false`, unquoted |
-| `UMS2116` | target codeModel is small, kernel, medium or large, not "x" | Use one of the four |
+| `UMS2116` | target codeModel is small, kernel, medium, large, not "x" | Use one of the four |
 | `UMS2117` | after takes no arguments, or after contains run(...) and shell(...) steps | Write `after { run(...) shell(...) }` |
 | `UMS2118` | an after step runs an executable target with no after steps of its own, which 'x' is not | Name such a target, or a `.py` or `.psm` file |
 | `UMS2307` | at least one build target is required | Declare a target in `targets` |
@@ -483,10 +531,16 @@ A name or value that fails here keeps its raw text, so lowering may report the s
 
 | Code | Message | What to do |
 |---|---|---|
-| `UMS2701` | profiles holds debug { ... } and release { ... }, not 'x' | Only those two profile blocks exist |
+| `UMS2608` | 'x' is a built-in enum or one of its variants and cannot be declared | Rename the constant or enum |
+| `UMS2701` | a profile is a name (letters and digits, starting with a lowercase letter, at most 32) and a block, not 'x' | Rename the profile |
 | `UMS2702` | profile 'x' is declared more than once | Keep one |
-| `UMS2703` | unknown profile setting 'x'; expected debugInfo, overflowChecks or strictFloat | Use one of those three |
-| `UMS2704` | profile setting 'x' must be true or false | Write `true` or `false`, unquoted |
+| `UMS2710` | defaultProfile 'x' is not a profile | Declare it, or name `debug` or `release` |
+| `UMS2711` | profile 'x' inherits itself | Break the cycle |
+| `UMS2712` | profile 'x' inherits 'y', which is not a profile; or there is no profile 'x' | Declare it, or fix the name |
+| `UMS2713` | profile 'x' must say where it starts | Write `inherits = "debug"` or `"release"` |
+| `UMS2714` | unknown profile setting 'x'; expected inherits, optimization, debugInfo, overflowChecks or strictFloat | Use one of those. In `build`, only `defaultProfile` |
+| `UMS2715` | x takes a T: its variants | Write one of the variants, bare or as `T.variant`; a flag takes `true` or `false`, `inherits` a string |
+| `UMS2730` | write `key = word`: the string form is removed in 0.4.0 | A warning. Run `prismio fmt --fix build.ums` |
 | `UMS3001` | invalid build profile 'x' | A profile name holds letters, digits, `-` and `_` |
 
 The codes not listed are not issued. `UMS2315` is unassigned, and a number is not reused.
