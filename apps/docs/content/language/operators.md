@@ -242,14 +242,6 @@ supported; past that, build a `Vec<String>` and call `join` on it.
 Both sides of `+` must be Strings. Nothing is promoted implicitly, so write
 `"n = " + count.toString()`.
 
-## No user-defined operator overloading
-
-Prismio 0.3 has [traits](/language/traits) and [`impl` blocks](/language/methods),
-but a trait cannot give a type an operator: the String operators above are compiler
-desugarings for one built-in type, not an overloadable protocol. Structs and lists
-do not acquire arithmetic or comparison behavior merely because their fields or
-elements support it. Write a named function for domain-specific operations.
-
 ## Operators on your own types
 
 `+ - * /` and unary `-` on a struct are the methods of `impl Add`, `Sub`, `Mul`, `Div` and `Neg` (in the prelude),
