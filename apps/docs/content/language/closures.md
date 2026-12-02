@@ -137,6 +137,28 @@ fn main() -> Int {
 }
 ```
 
+**A closure that assigns a captured variable works on its own copy.** Its state lives between calls, so a
+counter closure answers 1, 2, 3, but the outer variable never changes. Reading that variable in the enclosing
+function after the closure was made is therefore an error, rather than a quiet stale value:
+
+<!-- prismio-check: fail -->
+```prismio
+import std.io
+
+fn main() -> Int {
+    let mut count = 0
+    let bump = || {
+        count += 1
+        return count
+    }
+    bump()
+    println(count.toString())
+    return 0
+}
+```
+
+Read the value through the closure, or give the closure a variable of its own, and the program is fine.
+
 By value is not a default chosen over borrowing — it is the only sound option today, because
 Prismio has no way to hold a borrow in a struct field. `.clone()` the value first if the original
 is needed afterwards.
