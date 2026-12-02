@@ -296,19 +296,65 @@ fn describe(k: Int) -> String {
 
 See [control flow](/language/control-flow#if-let-and-let--else) for the forms, `while let`, and the rule that a `let ... else`'s `else` has to leave the block.
 
+## `match` on an optional
+
+A `match` with a `none` arm and an arm that names the value, in either order, as a statement or as a value:
+
+<!-- prismio-check: pass -->
+```prismio
+fn find(n: Int) -> Int? {
+    if (n > 2) { return n * 10 }
+    return none
+}
+
+fn main() -> Int {
+    let big = match find(4) {
+        none => 0
+        v => v
+    }
+    return big - 40
+}
+```
+
+The other arm may be `_` when the value is not needed. There are exactly two arms and no guard; it is the same test
+and `expect` that `if let` writes.
+
+## Narrowing
+
+After a test against `none`, the optional reads as its value, with no `expect`: in the block of `if x != none`,
+on the right of `x != none and ..`, in the `else` of `if x == none`, and for the rest of a block after
+`if x == none { return .. }`. Assigning the variable, or declaring another of its name, ends it.
+
+<!-- prismio-check: pass -->
+```prismio
+fn describe(o: Int?) -> Int {
+    if (o == none) { return -1 }
+    return o + 1
+}
+
+fn main() -> Int {
+    let a: Int? = 5
+    let mut total = 0
+    if (a != none and a > 3) { total += a }
+    return total + describe(a) - 11
+}
+```
+
+`expect(x)`, `x ?? d`, `x == none` and the methods of an optional still read the optional itself.
+
 ## Results, and where `T?` stops
 
 A `T?` says a value may be absent and not why. When the reason matters, return a
 [`Result<T, E>`](/stdlib/option#result), and turn between the two with `ok()` and `err()` (a
-`Result` to an optional) and `okOr(error)` (an optional to a `Result`).
+`Result` to an optional) and `okOr(error)` (an optional to a `Result`). `?` on an optional in a function that
+returns a `Result` is refused with that advice.
 
 ## Not in 0.3
 
 - optional chaining such as `value?.field`: test with `!= none` and read through
   `expect`, or use `??`;
 - a postfix force-unwrap such as `value!`: use `expect`;
-- flow narrowing after a comparison, and `match` on a `T?`: compare with `none` and read the
-  value with `expect(o)`, or take it out with [`if let`](/language/control-flow#if-let-and-let--else);
+- narrowing through a loop condition (`while x != none`), a field (`p.next != none`), or a global;
 - `T??`, and `Channel<Int?>`: a channel carries references;
 - a `HashMap` whose value is an owned `T?` (`String?`), for the reason a `HashMap`'s
   value may not be an owned type yet.

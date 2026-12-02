@@ -478,10 +478,35 @@ fn main() -> Int {
 
 Two functions may each declare a `helper`, a method may declare one, and a nested function may declare its own. The compiler names each `outer$inner`, so none can collide with a name a program wrote.
 
+## Named and default arguments
+
+A parameter may have a default, and a call may name its arguments:
+
+<!-- prismio-check: pass -->
+```prismio
+fn text(value: Int, size: Int = 14, bold: Bool = false) -> Int {
+    if (bold) { return value + size + 1000 }
+    return value + size
+}
+
+fn main() -> Int {
+    let a = text(1)                       // size and bold take their defaults
+    let b = text(1, bold: true)
+    let c = text(size: 5, value: 1)       // any order once named
+    return a + b + c - 1036
+}
+```
+
+Positional arguments come first. A default is a constant: a literal, `none`, a negated literal, a `const` or a
+variant. A parameter that is `inout` or `sink` has none. Methods and generic functions take both. A call is put in
+parameter order with the defaults copied in before overloads are chosen, by the first declaration of the name that can
+take what is written, and a call that fits a declaration as written is not changed. A parameter name is part of
+a function's API once callers write it. Not for `extern fn`, closures and function values, builtins, or functions with a
+pack.
+
 ## Not implemented
 
-Named functions cannot currently define optional/default arguments
-or use expression bodies, and take any number of arguments only through a
+Named functions cannot currently use expression bodies, and take any number of arguments only through a
 [pack](/language/variadics). Functions may declare
 [type parameters](/language/generics) with one or more [trait bounds](/language/traits).
 Closures provide anonymous capturing callables, and method-call syntax plus `impl`
