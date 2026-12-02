@@ -167,6 +167,26 @@ This is also why closures cost the ownership model nothing. A capture is spelled
 struct-literal field, so an owned capture is moved into a field exactly the way any other struct
 literal moves one; there is no new escape route and no new lifetime rule.
 
+## Leaving the parameter types out
+
+Where the closure meets a type that says what its parameters are, write only the names:
+
+<!-- prismio-check: pass -->
+```prismio
+fn apply<T, U, F: Fn(T) -> U>(x: T, f: F) -> U { return f(x) }
+
+fn main() -> Int {
+    let double: fn(Int) -> Int = |x| x * 2
+    let a = apply(4, |x| x + 1)         // T is solved from 4, so x is an Int
+    let o: Int? = 5
+    let b = o.map(|v| v * 2)
+    return double(a) + expect(b) - 20
+}
+```
+
+The type comes from a `fn(A, B) -> R` that the closure is converted to, or from an `F: Fn(T) -> U` bound once the
+other arguments have solved `T`. Written anywhere else, `|x| x + 1` is an error that names the parameter.
+
 ## Three spellings of one call
 
 `call`'s first parameter is the receiver, so a closure is a [method](/language/methods) like any
@@ -297,7 +317,7 @@ A closure still cannot capture the thing it is lent from: a capture is a move or
 
 ## Not in 0.3
 
-- Inferred parameter types, even against a closure bound: `|x| x + 1` is a parse error; write `|x: Int| x + 1`.
+- Inferred parameter types where nothing says them: `let f = |x| x + 1` is an error. Types are inferred only where a `fn(...)` type or an `F: Fn(T) -> U` bound says them.
 - Storing a function value in a global.
 - Borrowing captures, and a `move` keyword to opt out of them.
 - Recursive closures.

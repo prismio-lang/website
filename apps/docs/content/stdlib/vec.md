@@ -29,7 +29,7 @@ fn main() -> Int {
 
 The type was called `List<T>` before 0.1's collections work. That spelling is now an error that names `Vec<T>`; nothing else about the type changed.
 
-**Not available yet:** a chunked `Vec<T, N>` whose elements never move as it grows, a `VecDeque<T>` with `pushFront` and `popFront`, lazy iterator adapters (`v.iter().map(…)`), and a `pop`/`removeAt` that moves the element out instead of copying it (so works without `T: Copy`). They are planned; [what to use until then](/language/arrays-and-lists#not-available-yet).
+**Not available yet:** a chunked `Vec<T, N>` whose elements never move as it grows, a `VecDeque<T>` with `pushFront` and `popFront`, and a `pop`/`removeAt` that moves the element out instead of copying it (so works without `T: Copy`). They are planned; [what to use until then](/language/arrays-and-lists#not-available-yet).
 
 ## Build one
 
@@ -347,3 +347,23 @@ fn main() -> Int {
 ```
 
 ``error: `list_push` is internal to the standard library`` — ``note: write `v.push(x)` ``.
+
+## Lazy iterators
+
+`import std.collections.iter` adds `v.iter()` and adapters that run only when a terminal pulls items through
+the chain, with no intermediate Vec:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.collections.iter
+
+fn main() -> Int {
+    let v: Vec<Int> = [1, 2, 3, 4, 5, 6]
+    let total = v.iter().filter(|x| x % 2 == 0).map(|x| x * 10).sum()
+    return total - 120
+}
+```
+
+Adapters: `map`, `filter`. Terminals: `sum` (of `Int`), `count`, `collect` (into a `Vec`), `any`, `all`.
+`iter()` copies the vector (an iterator cannot hold a borrow), so elements are `Copy`. `filter` reads one item
+ahead, because `hasNext` cannot advance. Not yet: `take`, `zip`, `enumerate`, `fold` over an iterator.
