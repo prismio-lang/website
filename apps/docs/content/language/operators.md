@@ -249,3 +249,24 @@ but a trait cannot give a type an operator: the String operators above are compi
 desugarings for one built-in type, not an overloadable protocol. Structs and lists
 do not acquire arithmetic or comparison behavior merely because their fields or
 elements support it. Write a named function for domain-specific operations.
+
+## Operators on your own types
+
+`+ - * /` and unary `-` on a struct are the methods of `impl Add`, `Sub`, `Mul`, `Div` and `Neg` (in the prelude),
+and `a += b` follows `+`. Operands and result are the struct: `fn add(self, other: Self) -> Self`.
+
+<!-- prismio-check: pass -->
+```prismio
+struct V2 { x: Int, y: Int }
+
+impl Add for V2 { fn add(self, other: Self) -> Self { return V2 { x: self.x + other.x, y: self.y + other.y } } }
+impl Neg for V2 { fn neg(self) -> Self { return V2 { x: 0 - self.x, y: 0 - self.y } } }
+
+fn main() -> Int {
+    let a = V2 { x: 1, y: 2 }
+    let b = -(a + a)
+    return b.x + 2
+}
+```
+
+A `Vec2 * Float` is an ordinary method. `==` is `Eq`, `v[i]` is `at`, and ordering is not overloaded.

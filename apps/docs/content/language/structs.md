@@ -250,3 +250,28 @@ When a struct contains another move-only value, constructing the outer struct tr
 - Field assignment through an immutable binding is currently accepted and may be tightened.
 
 Use standalone functions for behavior and keep foreign-facing layouts behind a small [FFI](/language/ffi) layer.
+
+## Field defaults, struct update and `@derive`
+
+A field may have a constant default, a literal that leaves it out takes it, and `..base` supplies every field not
+written from a variable or field path:
+
+<!-- prismio-check: pass -->
+```prismio
+@derive(Eq, Display)
+struct Config {
+    width: Int = 80
+    height: Int = 24
+    title: String = "untitled"
+}
+
+fn main() -> Int {
+    let a = Config { height: 30 }
+    let b = Config { width: 5, ..a }
+    if (Eq.eq(a, b)) { return 1 }
+    return b.width + b.height - 35
+}
+```
+
+`@derive(Eq, Display, Copy, Ord)` writes those `impl`s from the fields, in order (`Ord` compares field by field).
+Structs only, not generic ones; an enum's impl is written by hand.

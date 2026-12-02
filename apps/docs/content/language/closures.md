@@ -167,6 +167,30 @@ This is also why closures cost the ownership model nothing. A capture is spelled
 struct-literal field, so an owned capture is moved into a field exactly the way any other struct
 literal moves one; there is no new escape route and no new lifetime rule.
 
+## A function type that may be absent, and closures in branches
+
+`(fn(Int) -> Int)?` is a function type that may be `none` (the parentheses keep the `?` off the result). A closure
+converts to it where it is written, and `if`/`match` values may have closure branches when the value is stored as a
+function type:
+
+<!-- prismio-check: pass -->
+```prismio
+struct Hooks { onDone: (fn(Int) -> Int)? }
+
+fn main() -> Int {
+    let a = Hooks { onDone: |n: Int| n + 1 }
+    let b: fn(Int) -> Int = if (a.onDone != none) { |x: Int| x * 2 } else { |x: Int| x }
+    if (a.onDone != none) {
+        let f = expect(a.onDone)
+        return f(1) + b(2) - 6
+    }
+    return 1
+}
+```
+
+Without the written function type, two closures are two types and the branches disagree; the error says where to
+write it.
+
 ## Leaving the parameter types out
 
 Where the closure meets a type that says what its parameters are, write only the names:

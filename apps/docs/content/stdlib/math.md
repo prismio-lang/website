@@ -249,9 +249,19 @@ This prints 5, 2 and 9.
 | --- | --- | --- |
 | Random numbers (`std.random`) | seeded generators, ranges, shuffles | a small xorshift or PCG in your own module — about ten lines |
 | Functions on `F32`, `F16`, `BF16`, `F128` | the types exist, but `sqrt`, `sin`, `pow` and the rest are `Float`'s | cast to `Float` and back: `(x as Float).sqrt() as F32` |
-| Checked and saturating integer arithmetic | `checkedAdd`, `saturatingMul`, overflow as a `T?` | compare against `Int.MAX` before the operation, or compute in `I64` |
 | Bit counting and rotation | `countOnes`, `leadingZeros`, `trailingZeros`, `rotateLeft` | a loop over `(x >> i) & 1`; `extern fn` to a C builtin wrapper |
 | `Float` bit access | `toBits`, `fromBits`, `nextUp` | not expressible without them |
 | Special functions | `erf`, `gamma`, Bessel functions | `extern fn erf(x: Float) -> Float` from the C library |
 | Big integers, decimals, complex numbers | arbitrary precision, base-10 money, `a + bi` | a struct of your own; `I64` covers most counting |
 | Vectors and matrices | `Vec3`, `Mat4`, SIMD types | a struct with `Float` fields; the loops vectorise where their shape allows |
+
+## Wrapping, checked and saturating arithmetic
+
+On `Int` and `I64`: `wrappingAdd`/`Sub`/`Mul` (defined wraparound), `checkedAdd`/`Sub`/`Mul` (a `T?`, `none` on overflow)
+and `saturatingAdd`/`Sub`/`Mul` (stop at the limit): `Int.MAX.checkedAdd(1)` is `none`, `Int.MAX.saturatingAdd(5)` is
+`Int.MAX`. Other widths compute in `I64`.
+
+## Random numbers
+
+`import std.random`: `Rng.seeded(42)` is a SplitMix64 stream that is the same everywhere; `Rng.fromClock()` differs each run.
+`nextU64()`, `below(n)`, `range(lo, hi)`, `nextFloat()` in `[0, 1)` and `nextBool()`. Not for keys or tokens.

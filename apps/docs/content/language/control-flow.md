@@ -465,3 +465,21 @@ This conservative restriction prevents a path that succeeds once and becomes a u
 | **`(key, value)` from an `Iterator`** | return a struct from `next()` and read its fields |
 | **`defer`** and exceptions | release explicitly on each path |
 | **`\|` between patterns**, and a struct or tuple pattern inside a variant's | a second `match` or an `if let` in the arm |
+
+## Statements before a branch's value
+
+A branch of an `if` or `match` expression may run statements first; its last line is the value:
+
+<!-- prismio-check: pass -->
+```prismio
+fn main() -> Int {
+    let n = 3
+    let v = if (n > 2) {
+        let t = n * 10
+        t + 1
+    } else {
+        0
+    }
+    return v - 31
+}
+```
