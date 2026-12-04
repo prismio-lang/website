@@ -120,7 +120,10 @@ and containers are interpreter objects, and a failed bounds check or `expect` en
 compiled program's message and status. It reports on standard error each view read after the place
 it was read from was written. A view of a `Vec` element is not one: it is the `Vec` and the index,
 read again once the `Vec` is written, while a field read out of the element before the write stays a
-view of the old one and is reported. A program that reaches a refused function or an unmodelled runtime
+view of the old one and is reported. An element passed to a call stays the element it
+was, in the compiled program as here. Where the analysis counts the element type, the compiled call
+holds the element until it returns, so that a callee which stores over the index does not free what
+its parameter names. A program that reaches a refused function or an unmodelled runtime
 call ends with `pir ineligible:` and status 125.
 
 It is not a leak checker for the compiled program. Its list of objects that never ended counts
