@@ -161,11 +161,33 @@ ownership analysis ([AIF](/aif/overview)) still decides whether it may be releas
   name is released on every other path. `pick` above.
 
 - **What an assignment replaces.** A `let mut` value that another binding takes is released at each
-  reassignment when that binding is dead by then.
+  reassignment when that binding is dead by then. Where the old value, or a view of it, is still
+  read later in the same block, it is released when the block is left instead:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+import std.string
+
+fn word(n: Int) -> String { return "a string longer than twelve bytes ".concat(n.toString()) }
+fn peek(s: String) -> String { return s }
+
+fn main() -> Int {
+    let mut cur = word(0)
+    for i in 1..<4 {
+        let held = peek(cur)
+        cur = word(i)
+        println(held)      // the old value: released at the end of this pass
+    }
+    println(cur)
+    return 0
+}
+```
 
 One decision goes the other way. A field, element or `match` binder read out of a local is a view of
 it, and the code generator alone releases the local's old value under such a view. Where PIR sees the
-view read after the store, that store keeps the old value:
+view read after the store, that store does not release it there. It is released when the block is
+left, as above, or kept where something outlives the block:
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -182,13 +204,15 @@ fn main() -> Int {
     let mut node = named(1)
     let label = node.label
     node = named(2)
-    println(label)       // the first label; the old struct is kept for it
+    println(label)       // the first label; the old struct lives until `main` returns
     println(node.id)
     return 0
 }
 ```
 
-Apart from that store, the plan only adds releases where there were none; it never moves one. Where PIR
+Apart from that store, the plan only adds releases where there were none; it never moves one.
+Releasing at the end of a block is declined where the block is left from further in (a `return`,
+`break` or `continue` nested inside it, after the store) and for a bare `{ }` block. Where PIR
 did not look, the code generator keeps every value of such a local, so `--pir=off` leaks more there. The interpreter ends the
 object at each of these points and stops with `pir violation` if it is used afterwards. A planned
 move that code generation did not emit fails the build as a compiler bug.
