@@ -24,7 +24,7 @@ So the analysis is written **twice**, deliberately:
 ## Run it
 
 ```bash
-python3 tools/aif_differential.py --compiler .prismio/build/debug/prismio
+python3 tools/aif_differential.py --compiler .prismio/build/release/prismio
 ```
 
 `--compiler` needs a working toolchain layout, not just a compiler binary — the project host that `prismio build` promotes works, and so does a packaged `dist/Prismio/bin/prismio`. A bare generation under `build/` does not; it has no `lib/` or `stdlib/` beside it.
@@ -38,7 +38,7 @@ In-compiler engine and oracle agree on all 19 source(s).
 While chasing a specific failure, pass paths to check just those programs:
 
 ```bash
-python3 tools/aif_differential.py --compiler .prismio/build/debug/prismio tests/test_45_aif_affine_collections.psm
+python3 tools/aif_differential.py --compiler .prismio/build/release/prismio tests/test_45_aif_affine_collections.psm
 ```
 
 ## Reading a failure

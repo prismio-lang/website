@@ -124,6 +124,22 @@ hello/
 `init` refuses if `build.ums` already exists, and never rewrites a `.gitignore`
 or `src/main.psm` it did not create.
 
+### Targets that are already built
+
+`prismio build` and `prismio run` do not build a target again while nothing it was built from has changed. The line
+says so:
+
+```text
+Up to date .prismio/build/debug/app
+```
+
+A target is built again after a change to any of these: a source or compiled module it imports, the list of modules in
+a directory it imports from, a native source or a header one includes, a response file, a library or linker input,
+`build.ums`, the profile, the compiler, a `PRISMIO_*` or SDK environment variable, or the output itself. Its `after`
+steps run either way. A target is always built when the build printed a warning (so the warning is not lost), when the
+project has dependencies, and when the program declares a workload to measure. `PRISMIO_BUILD_CACHE=0` builds every
+target, and `PRISMIO_BUILD_CACHE_TRACE=1` prints why each one was or was not built.
+
 ## Tests
 
 A `test(...)` target is a program. With [`@test` functions](/language/testing) it gives one test for each of

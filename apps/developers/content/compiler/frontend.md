@@ -42,7 +42,7 @@ resolution](/compiler/overview#what-each-stage-decides), a `std.*` import
 resolves to a precompiled `.plib` in the library beside the compiler:
 
 ```text
-{"format":"aif-ast","version":1,"source":"hello.psm","compiler":"0.1.0","files":[{"id":0,"path":"hello.psm"},{"id":1,"path":"~/prismio/.prismio/build/stdlib/io.plib"}],"decls":[ ... 72 declarations ... ]}
+{"format":"aif-ast","version":1,"source":"hello.psm","compiler":"0.1.0","files":[{"id":0,"path":"hello.psm"},{"id":1,"path":"~/prismio/.prismio/build/release/stdlib/io.plib"}],"decls":[ ... 72 declarations ... ]}
 ```
 
 `dump-ast` prints one JSON line; re-indented and with repeated boilerplate keys

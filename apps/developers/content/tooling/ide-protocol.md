@@ -53,7 +53,7 @@ are never JSON.
 A project can name its own compiler in `build.ums`, and the installed `prismio` forwards commands
 to it, but only when this machine built it. An editor should not have to know any of that. When a
 command carries `--diagnostic-format=json` or `--manifest`, the launcher prints no toolchain
-announcement and no `P1077` (the project compiler was not built on this machine), and answers with
+announcement and no `P1077` (the project compiler is not the one this machine last built), and answers with
 the global compiler, so `check` works in a freshly cloned project whose host has not been built.
 
 Three launcher warnings are still printed as diagnostics with no file: `P1052` (the configured host

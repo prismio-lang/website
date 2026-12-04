@@ -21,19 +21,19 @@ $P --version
 ```text
 prismio 0.3.0
 llvm 23.1.5
-compiler ~/prismio/.prismio/build/debug
-stdlib ~/prismio/.prismio/build/stdlib
+compiler ~/prismio/.prismio/build/release
+stdlib ~/prismio/.prismio/build/release/stdlib
 ```
 
-**The trap:** inside the compiler checkout, a bare `prismio` is not the compiler you built. `prismio init`/`build`/`run` at the repository root are project commands, and the checkout's own `build.ums` names `.prismio/build/debug/prismio` as its `toolchain.host` — so global `prismio` silently forwards to that project host and prints a line saying so before anything else:
+**The trap:** inside the compiler checkout, a bare `prismio` is not the compiler you built. `prismio init`/`build`/`run` at the repository root are project commands, and the checkout's own `build.ums` names `.prismio/build/release/prismio` as its `toolchain.host` — so global `prismio` silently forwards to that project host and prints a line saying so before anything else:
 
 ```text
-Using local toolchain: ~/prismio/.prismio/build/debug/prismio
+Using local toolchain: ~/prismio/.prismio/build/release/prismio
 prismio 0.3.0
 ...
 ```
 
-If you are comparing two builds, call each one **by path** (`$P` in this page always means `.prismio/build/debug/prismio`, never bare `prismio`). Two measurements taken through the launcher can silently measure the same forwarded compiler twice.
+If you are comparing two builds, call each one **by path** (`$P` in this page always means `.prismio/build/release/prismio`, never bare `prismio`). Two measurements taken through the launcher can silently measure the same forwarded compiler twice.
 
 **2. Reduce to the smallest source that still reproduces it.** A project failure should also be reduced to a direct single-file command when possible — that separates the **Unified Manifest System** (UMS, the `build.ums` project layer) planning a build from the compiler actually running one. If a program with no imports still disagrees, the bug is in something every program touches.
 
@@ -226,13 +226,13 @@ $P build pin_refuted.psm -o pin_refuted.ll
 
 ```text
 error[P5002]: pin(T1) cannot hold: this value is T2
-    --> ~/prismio/.prismio/build/stdlib/string.plib:2126:35
+    --> ~/prismio/.prismio/build/release/stdlib/string.plib:2126:35
      |
 2126 |         if (total <= 12) { return __builtin_string_concat_inline2(self, other) }
      |                                   ^
   note: inference converged, so this is a proven-false assertion rather than a limit of the analysis
 error[P5002]: pin(T1) cannot hold: this value is T2
-    --> ~/prismio/.prismio/build/stdlib/string.plib:2127:19
+    --> ~/prismio/.prismio/build/release/stdlib/string.plib:2127:19
      |
 2127 |         let out = str_with_capacity(total)
      |                   ^
@@ -292,7 +292,7 @@ Failed: 0
 Total:  1
 
 All selected tests passed!
-suite: testing a copy of .prismio/build/debug/prismio
+suite: testing a copy of .prismio/build/release/prismio
 ```
 
 Once isolated, add the failing program before changing implementation. Preserve an artifact assertion when the bug depends on IR shape, symbol presence, layout, or generated metadata. Run the full suite and fixed-point checks after the focused case passes.
@@ -302,7 +302,7 @@ Once isolated, add the failing program before changing implementation. Preserve 
 Sometimes the question is not "what does this program do" but "when did this program start doing that" — a bisection across commits. This needs two full toolchain layouts (a bare `build/genN` has no `lib/` or `stdlib/` beside it, so a compiler binary alone will not run programs), so it does not fit in a single checkout:
 
 1. Add a second checkout with `git worktree add ../prismio-old <commit>` rather than switching branches in place.
-2. Build each worktree's own compiler and let it promote its own `.prismio/build/debug/prismio` toolchain layout.
+2. Build each worktree's own compiler and let it promote its own `.prismio/build/release/prismio` toolchain layout.
 3. Copy each generation's whole `bin/` + `lib/` + `stdlib/` layout somewhere stable, so a later `prismio build` in either worktree cannot overwrite the binary you are about to compare.
 4. Run the same reduced program through both compilers **by path** — never bare `prismio` (see the trap above) — and diff `--manifest` output, or the emitted `.ll`, between them.
 

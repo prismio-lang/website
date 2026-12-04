@@ -62,7 +62,7 @@ prismio dump-ast hello.psm
 ```
 
 ```text
-{"format":"aif-ast","version":1,"source":"hello.psm","compiler":"0.1.0","files":[{"id":0,"path":"hello.psm"},{"id":1,"path":"~/prismio/.prismio/build/stdlib/io.plib"}],"decls":[{"k":"EXTERN_FUNCTION","s1":"prismio_rt_print_float", ...
+{"format":"aif-ast","version":1,"source":"hello.psm","compiler":"0.1.0","files":[{"id":0,"path":"hello.psm"},{"id":1,"path":"~/prismio/.prismio/build/release/stdlib/io.plib"}],"decls":[{"k":"EXTERN_FUNCTION","s1":"prismio_rt_print_float", ...
 ```
 
 `check` prints nothing at all on success — no output means the program is accepted.
@@ -136,13 +136,13 @@ prismio build pin_refuted.psm -o pin_refuted.ll
 
 ```text
 error[P5002]: pin(T1) cannot hold: this value is T2
-    --> ~/prismio/.prismio/build/stdlib/string.plib:2126:35
+    --> ~/prismio/.prismio/build/release/stdlib/string.plib:2126:35
      |
 2126 |         if (total <= 12) { return __builtin_string_concat_inline2(self, other) }
      |                                   ^
   note: inference converged, so this is a proven-false assertion rather than a limit of the analysis
 error[P5002]: pin(T1) cannot hold: this value is T2
-    --> ~/prismio/.prismio/build/stdlib/string.plib:2127:19
+    --> ~/prismio/.prismio/build/release/stdlib/string.plib:2127:19
      |
 2127 |         let out = str_with_capacity(total)
      |                   ^

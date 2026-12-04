@@ -163,7 +163,7 @@ python3 tools/run_suite.py -k neg_01_type_mismatch
 ```
 
 ```text
-suite: profile dev, testing a copy of .prismio/build/debug/prismio
+suite: profile dev, testing a copy of .prismio/build/release/prismio
 suite: 1 test(s) on 10 cpu(s), at most 10 at once
 
   [   1/1] (100%) ok     0.01s  neg_01_type_mismatch

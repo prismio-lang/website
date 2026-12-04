@@ -59,7 +59,7 @@ reports mixed outcomes as flaky.
 
 The engine tests a copy of the toolchain, in a numbered slot under `.prismio/test-cache/`. The
 compiler is `--compiler`, else `$PRISMIO`, else the project host
-`.prismio/build/debug/prismio`, else `dist/Prismio`. A compiler is a layout (`bin/`, `lib/`,
+`.prismio/build/release/prismio`, else `dist/Prismio`. A compiler is a layout (`bin/`, `lib/`,
 `stdlib/`), so a bare generation is refused. The slot's path is stable because emitted IR names
 standard-library files by path.
 

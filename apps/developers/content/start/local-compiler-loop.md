@@ -8,7 +8,7 @@ tags: [workflow, self-hosting, ums]
 related: [tooling/compiler-host-and-promotion, testing/fixed-point-verification, compiler/bootstrap]
 ---
 
-The repository is a UMS project whose `build.ums` names `.prismio/build/debug/prismio` as its
+The repository is a UMS project whose `build.ums` names `.prismio/build/release/prismio` as its
 project-local compiler host. The installed parent reads the bootstrap-safe host block through
 `umsProjectHost()`. When the host is absent, or was not built on this machine, it performs the
 command itself. When the host exists and this machine built it, `dispatchToUmsHost()` forwards the
@@ -35,14 +35,14 @@ single-file command; shell `PATH` alone is not sufficient evidence.
 ## Make a particular generation the host
 
 You have a compiler at `build/gen3` and want the repository's commands to use it. **Copying it over
-`.prismio/build/debug/prismio` does not work.** A host is run only if this machine promoted it, and
+`.prismio/build/release/prismio` does not work.** A host is run only if this machine promoted it, and
 promotion is what writes `prismio.trusted` beside it, recording the file's identity. A copy has no
 stamp, so the launcher leaves it alone and the global compiler serves the command:
 
 ```text
-warning[P1077]: the project compiler was not built on this machine, so it will not be run
-  note: .prismio/build/debug/prismio
-  note: `prismio build` builds it here; until then the global compiler serves this project
+warning[P1077]: the project compiler is not the one this machine last built, so it will not be run
+  note: .prismio/build/release/prismio
+  note: `prismio build --release` builds it here; until then the global compiler serves this project
 Using global toolchain: /usr/local/bin/prismio
 ```
 
@@ -51,14 +51,14 @@ checkout **under a name other than `prismio`**, because a compiler named `prismi
 project host instead of acting as itself:
 
 ```bash
-build/gen3 build
+build/gen3 build --release
 ```
 
 That builds the `prismio` target with `gen3`, stages the result, checks that it starts, promotes it,
 and writes the stamp. An editor never sees the `P1077` warning: with `--diagnostic-format=json` the
 launcher stays quiet, and the global compiler answers `check`.
 
-**`prismio clean` removes the whole profile directory**, `.prismio/build/debug/` with the host, its
+**`prismio clean` removes the whole profile directory**, `.prismio/build/release/` with the host, its
 stamp, and the `lib/` and `stdlib/` built beside it, and then the launcher removes the running host
 itself. Keep nothing in that directory that you want back, such as a parked older compiler; put it
 under `build/`.

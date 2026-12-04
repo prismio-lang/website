@@ -27,11 +27,11 @@ prismio --version
 ```
 
 ```text
-Using local toolchain: ~/prismio/.prismio/build/debug/prismio
+Using local toolchain: ~/prismio/.prismio/build/release/prismio
 prismio 0.3.0
 llvm 23.1.5
-compiler ~/prismio/.prismio/build/debug
-stdlib ~/prismio/.prismio/build/stdlib
+compiler ~/prismio/.prismio/build/release
+stdlib ~/prismio/.prismio/build/release/stdlib
 ```
 
 The first line appears only inside a checkout: the `prismio` on your `PATH` found a locally built compiler and handed the command to it. Read that line before trusting any result — [the local compiler loop](/start/local-compiler-loop) explains why it can point somewhere you did not expect.
@@ -86,7 +86,7 @@ python3 tools/run_suite.py -k neg_01_type_mismatch
 ```
 
 ```text
-suite: profile dev, testing a copy of .prismio/build/debug/prismio
+suite: profile dev, testing a copy of .prismio/build/release/prismio
 suite: 1 test(s) on 10 cpu(s), at most 10 at once
 
   [   1/1] (100%) ok     0.01s  neg_01_type_mismatch
@@ -134,7 +134,7 @@ Every section uses these. Deeper pages expand their own acronyms again, because 
 | --- | --- |
 | **Generation** | One build of the compiler. `build/gen1` is built by the seed, `gen2` by `gen1`, and so on. |
 | **Seed** | Target-neutral LLVM IR: pinned by hash in `bootstrap/zstage.json`. It builds the first generation without needing an existing Prismio compiler, which is what breaks the self-hosting cycle. |
-| **Project host** | The compiler at `.prismio/build/debug/prismio`, which `prismio build` in the checkout replaces. It moves every time you build, so evidence names a generation instead. |
+| **Project host** | The compiler at `.prismio/build/release/prismio`, which `prismio build` in the checkout replaces. It moves every time you build, so evidence names a generation instead. |
 | **Fixed point** | Two successive generations built from the same source produce the same output. It is how a self-hosted compiler checks that it still compiles itself correctly. |
 | **Sema** | Semantic analysis: name resolution, types, overloads, generics, traits, and ownership. It runs after parsing and before anything is generated. |
 | **AIF** | The Adaptive Inference Framework — the pass that decides where each allocation lives: stack, arena, heap, or reference counted. See [the AIF overview](/aif/overview). |

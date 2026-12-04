@@ -229,7 +229,7 @@ stdout, it broke the manifest's one guarantee, that its first line is
 
 `std.*` is compiler-owned rather than resolved relative to the importing
 program's source root: it comes from the `stdlib/` beside the running compiler,
-`<compiler>/../stdlib` and then `<compiler>/stdlib`, as a `.plib` or, beside a
+`<compiler>/stdlib` and then `<compiler>/../stdlib`, as a `.plib` or, beside a
 bare generation, as source. A program inside a checkout reads the same library as
 one outside it, so a `std/` edit reaches programs after the next `prismio build`.
 Only a module checked or compiled on its own (`--module`) reads its siblings from

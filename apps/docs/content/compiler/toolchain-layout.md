@@ -48,7 +48,7 @@ The folders are `std`'s own: `std.collections.map` lives at `stdlib/collections/
 
 ## One library per compiler
 
-`std.*` always comes from the `stdlib/` beside the running compiler (`<compiler>/../stdlib`, then `<compiler>/stdlib`), wherever the program being built is. A program's own `std/` directory never answers for it, and no setting points anywhere else: a different library is a different compiler. A build of the compiler's checkout leaves a complete toolchain under `.prismio/build/`, so an edit to `std/` there reaches programs after the next `prismio build`.
+`std.*` always comes from the `stdlib/` beside the running compiler (`<compiler>/stdlib`, then `<compiler>/../stdlib`), wherever the program being built is. A program's own `std/` directory never answers for it, and no setting points anywhere else: a different library is a different compiler. A build of the compiler's checkout leaves a complete toolchain in its profile directory under `.prismio/build/`, so an edit to `std/` there reaches programs after the next `prismio build`.
 
 ## Reading a missing-module error
 

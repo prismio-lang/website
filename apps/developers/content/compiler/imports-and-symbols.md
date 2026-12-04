@@ -107,7 +107,7 @@ Free functions do not get this leniency: calling an unqualified free function st
 
 ## Standard modules
 
-`std.*` is not parsed from an ordinary relative path. It resolves from one place, the `stdlib/` beside the running compiler (`<compiler>/../stdlib`, then `<compiler>/stdlib`), which holds precompiled `.plib` modules whose interfaces the resolver reads, or, beside a bare generation, a copy of the source. A module's path is its location: `std.collections.map` is `core/map.plib` there. Its header says what it needs, and every import of it is checked against that; a folder beginning with `_` is sealed to the library. [How the standard library is built](/runtime/standard-library) covers the headers, the lang items the compiler asks the library for, and the lazy prelude. When an unexpected standard module shows up, check `prismio --version`: it prints both the compiler and the resolved library location.
+`std.*` is not parsed from an ordinary relative path. It resolves from one place, the `stdlib/` beside the running compiler (`<compiler>/stdlib`, then `<compiler>/../stdlib`), which holds precompiled `.plib` modules whose interfaces the resolver reads, or, beside a bare generation, a copy of the source. A module's path is its location: `std.collections.map` is `core/map.plib` there. Its header says what it needs, and every import of it is checked against that; a folder beginning with `_` is sealed to the library. [How the standard library is built](/runtime/standard-library) covers the headers, the lang items the compiler asks the library for, and the lazy prelude. When an unexpected standard module shows up, check `prismio --version`: it prints both the compiler and the resolved library location.
 
 ```bash
 prismio --version
@@ -116,8 +116,8 @@ prismio --version
 ```text
 prismio 0.3.0
 llvm 23.1.5
-compiler ~/prismio/.prismio/build/debug
-stdlib ~/prismio/.prismio/build/stdlib
+compiler ~/prismio/.prismio/build/release
+stdlib ~/prismio/.prismio/build/release/stdlib
 ```
 
 A `.plib` that will not open at all — missing, incompatible, or corrupted — is a separate failure from a source file that is simply absent: it is an installation problem, not a typo in an import, so it gets its own code (`P1068`) telling the reader to reinstall rather than to go hunting through their own tree. An ordinary missing source file reports `P1001` instead: `cannot read imported module … : no such file …`.

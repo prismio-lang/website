@@ -56,7 +56,7 @@ Programs are optimized and emitted in process, and the object is linked by the s
 generation you intend to test instead:
 
 ```bash
-python3 tools/run_suite.py full --compiler .prismio/build/debug/prismio
+python3 tools/run_suite.py full --compiler .prismio/build/release/prismio
 ```
 
 If no installed compiler is available, build the first generation from the pinned IR seed (downloaded once, hash-checked and
@@ -74,7 +74,7 @@ atomically. `PRISMIO_LLVM_DIR` overrides recorded LLVM discovery. `PRISMIO_OBJ_C
 the cache when investigating it.
 
 For fixed-point work, use a named generation such as `build/gen2`. For the normal repository loop,
-use `prismio build`; `build.ums` routes project commands to `.prismio/build/debug/prismio` once the
+use `prismio build`; `build.ums` routes project commands to `.prismio/build/release/prismio` once the
 local host exists and this machine has promoted it. A copied binary is not run (`P1077`); see
 [the local compiler loop](/start/local-compiler-loop#make-a-particular-generation-the-host).
 

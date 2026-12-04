@@ -15,7 +15,7 @@ same sequencing to establish an A/A noise floor.
 
 Use `benchmarks/run.py --only <name>` for maintained comparisons. For a compiler-internal case,
 reduce the source without removing the hot mechanism and preserve an output checksum. Do not begin
-from a wall-clock anecdote produced by a debug compiler or a moving `.prismio/build/debug/prismio`
+from a wall-clock anecdote produced by a debug compiler or a moving `.prismio/build/release/prismio`
 host.
 
 ## Decompose before changing architecture

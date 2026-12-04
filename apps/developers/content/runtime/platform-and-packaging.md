@@ -51,7 +51,7 @@ refuses a macOS artifact above either floor, and a Windows one that imports `VCR
 `MSVCP*`. On Linux it prints the newest glibc version each binary needs.
 
 Everything is located relative to the running executable — `find_in_lib_dir` searches
-`<exe>/../lib` then `<exe>/lib`, and `std.*` resolves from `<exe>/../stdlib`, else `<exe>/stdlib` — so a prefix
+`<exe>/lib` then `<exe>/../lib`, and `std.*` resolves from `<exe>/stdlib`, else `<exe>/../stdlib` — so a prefix
 relocates as a unit and there is no installation path compiled in. **A lone `bin/prismio` is not a
 compiler**: it can build a compiler from a checkout, whose build.ums names every C source it needs,
 and cannot build a single ordinary program.
@@ -72,13 +72,14 @@ That is why building a compiler (unlike building a program) still needs a checko
 
 ## The local toolchain
 
-`prismio build` in this checkout leaves the same layout beside the host it promotes, with the
-profile directory as the `bin` directory:
+`prismio build` in this checkout makes the profile directory a toolchain of its own, the runtime and
+standard library beside the compiler. Each profile has its own, so building one never rewrites
+another's:
 
 ```text
-.prismio/build/debug/prismio       the host
-.prismio/build/lib/runtime/*.bc
-.prismio/build/stdlib/**/*.plib
+.prismio/build/release/prismio       the host
+.prismio/build/release/lib/runtime/*.bc
+.prismio/build/release/stdlib/**/*.plib
 ```
 
 The compiler does not produce it. The checkout's `build.ums` declares an `after` step on the

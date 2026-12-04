@@ -20,9 +20,9 @@ describe:
 
 ## Where `std` comes from
 
-`std.*` resolves from one place, the `stdlib/` of the running compiler: `<compiler>/../stdlib`
-first (an installed toolchain, and a project's `.prismio/build/`), then `<compiler>/stdlib` (a bare
-generation). It holds compiled `.plib` modules, or source that is compiled with the program. No
+`std.*` resolves from one place, the `stdlib/` of the running compiler: `<compiler>/stdlib`
+first (a project's profile directory, and a bare generation), then `<compiler>/../stdlib` (an
+installed toolchain). It holds compiled `.plib` modules, or source that is compiled with the program. No
 manifest key and no environment variable points anywhere else: a different library is a different
 compiler.
 
@@ -172,7 +172,7 @@ The checkout runs it after building the compiler, from `build.ums`:
 executable("prismio") {
     // ...
     after {
-        run("toolchain-layout", "--compiler", output, "--out", ".prismio/build")
+        run("toolchain-layout", "--compiler", output)
     }
 }
 ```

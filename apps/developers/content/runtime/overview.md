@@ -51,7 +51,7 @@ The two `concat` results are the two allocations; both were released, and nothin
 The runtime ships as LLVM bitcode beside the compiler, in an instrumented and an ordinary build:
 
 ```bash
-ls .prismio/build/lib/runtime/
+ls .prismio/build/release/lib/runtime/
 ```
 
 ```text

@@ -8,12 +8,12 @@ tags: [ums, self-hosting, compiler]
 related: [start/local-compiler-loop, compiler/bootstrap, testing/fixed-point-verification]
 ---
 
-The compiler repository names `.prismio/build/debug/prismio` as its optional project host. This
+The compiler repository names `.prismio/build/release/prismio` as its optional project host. This
 lets compiler development use the generation produced by the checkout while retaining an installed
 compiler that can recover or bootstrap.
 
 The manifest spells the host without an extension so one `build.ums` serves every platform. On
-Windows the file is `.prismio/build/debug/prismio.exe`: `umsExecutablePath` appends `.exe` to the
+Windows the file is `.prismio/build/release/prismio.exe`: `umsExecutablePath` appends `.exe` to the
 host path and to every executable and test target's output, as the single-file driver always has.
 An extension-less host cannot be started from `cmd.exe`, which is how the build invokes it to emit
 the local standard library.
@@ -30,7 +30,7 @@ that compiler is missing, unrunnable or too old is how a project ends up built b
 not choose:
 
 ```text
-Using local toolchain: /repo/.prismio/build/debug/prismio
+Using local toolchain: /repo/.prismio/build/release/prismio
 Using global toolchain: /opt/homebrew/opt/prismio/bin/prismio
 ```
 
@@ -51,13 +51,15 @@ device, inode, size and modification time to the nanosecond (volume serial, file
 last-write time on Windows) -- `host_identity` in `runtime/build_driver.c`. The launcher compares it
 before anything starts the host (`compiler_host_stamp_matches`). A clone cannot carry a matching
 stamp, because the inode and mtime are assigned when the checkout writes the file, and a host edited
-or replaced after promotion stops matching. On a mismatch the launcher warns `P1077` and serves the
-command itself; `prismio build` builds and promotes a host, which records it.
+or replaced after promotion stops matching. Off Windows the device number is recorded and not
+compared: it names a mount, and macOS can give a volume another one while the file is unchanged. On a
+mismatch the launcher warns `P1077` and serves the command itself, naming the command that builds the
+host (`prismio build`, or `prismio build --release` where the host is a release output).
 
 Identity rather than a content hash, because hashing a 130 MB compiler would cost about a second on
 every command. The stamp, not the path, is what keeps a cloned repository from choosing a program
 to run: `toolchain.host` may be relative to the manifest or absolute, and a sub-project may name its
-parent's host (`../.prismio/build/debug/prismio`). `clean` removes the host only when it is the
+parent's host (`../.prismio/build/release/prismio`). `clean` removes the host only when it is the
 project's own build output, relative and under `.prismio/` with no `..`, so a sub-project's `clean`
 never deletes its parent's compiler.
 
