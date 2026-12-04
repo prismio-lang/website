@@ -123,7 +123,8 @@ read again once the `Vec` is written, while a field read out of the element befo
 view of the old one and is reported. An element passed to a call stays the element it
 was, in the compiled program as here. Where the analysis counts the element type, the compiled call
 holds the element until it returns, so that a callee which stores over the index does not free what
-its parameter names. It goes on holding it where the callee returns the element or may keep it. A program that reaches a refused function or an unmodelled runtime
+its parameter names. It goes on holding it where the callee returns the element or a view into it, or
+may keep it, and where the call starts a task. A program that reaches a refused function or an unmodelled runtime
 call ends with `pir ineligible:` and status 125.
 
 It is not a leak checker for the compiled program. Its list of objects that never ended counts
