@@ -72,7 +72,7 @@ Four analyses, all in the compiler and none changing what a program means.
 **2. Facts an unchecked access implies** (`src/ir/nowrap.psm`). See
 [Loop guards](/compiler/loop-guards#facts-an-unchecked-access-implies).
 
-- An `Array<T, N>` or `[T]` element is addressed without a check, and the language requires an
+- An `Array<T, N>` or `[T]` element access is checked or proved, and the language requires an
   index to be in range. An access that ran therefore had its index in `[0, len)`, and every length
   fits `Int`.
 - That marks two kinds of `+`/`-` `nsw`. The first is any whose operands the facts bound, so it

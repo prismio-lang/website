@@ -309,6 +309,7 @@ const LIMIT: U8 = 200
 
 fn main() -> Int {
     const half = CELLS / 2              // a local constant: 32
+    const quarter = half / 2            // from another local constant
     let cells: Array<Int, area(2)> = [1, 2, 3, 4]
     println(half + cells.length)
     return 0
@@ -322,8 +323,9 @@ number or `true`/`false` it came to -- there is nothing left to run.
 
 A constant is made of integers, `Bool`, global constants, the operators on them and calls to
 `const fn`s, or it is a [`String`](#string-constants). A value that cannot be worked out at compile time is an error where it is written, not
-a surprise at run time. A *local* constant cannot read another local, even another local constant:
-write the global, or the arithmetic.
+a surprise at run time. A *local* constant also reads the local constants declared before it in
+its block or an enclosing one. Any other local of a name hides the global of that name, and a
+constant cannot read it.
 
 ```text
 error[P4001]: this constant cannot be worked out at compile time: `plain` is not a `const fn`, so it cannot run at compile time; declare it `const fn`

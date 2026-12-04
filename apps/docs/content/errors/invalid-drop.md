@@ -14,6 +14,8 @@ related: [language/ownership-and-borrowing, language/arrays-and-lists, errors/mo
 
 Arrays, integers, floats, booleans, characters, raw pointer scalar values, and fieldless enums use copy behavior under the current source model. A raw pointer address also does not prove ownership of its pointee.
 
+The operand is a name: a local or a `sink` parameter. A field, an element, a call's result, a `match` binder and a global are each released by something else too, so `drop` refuses them (`P4132`).
+
 ## Why it happens
 
 Code may try to imitate manual destruction from another language or may call `drop` inside a function whose ordinary parameter only borrows.

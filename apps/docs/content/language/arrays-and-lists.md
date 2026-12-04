@@ -112,7 +112,7 @@ fn main() -> Int {
 | Change in place | `sort`, `sortBy`, `reverse`, `swap`, `fill`; the array has to be `let mut` and its elements numbers, `Bool`, `Char` or payload-free enums |
 | Copy out | `toVec()`, a new `Vec` — the way to `sorted`, `reversed`, `take` and the other methods that return a Vec: `a.toVec().sorted()` |
 
-An array has no `isEmpty`, because its length is at least one. A method that grows or shrinks (`push`, `insert`, `pop`, `removeAt`) is a Vec's, and asked of an array the error names the array (`` `x` is an `Array<Int, 3>`, a fixed-length array, and `push` is a `Vec` method ``) and says to write `let x: Vec<Int> = [...]` for a list that can grow. A `[T]` parameter takes any length and does not know its own, so `xs.length` and `xs.contains(1)` are errors that say so. Pass the length beside the parameter and call the long form: `contains(xs, n, 1)`, `min(xs, n)`.
+An array has no `isEmpty`. A method that grows or shrinks (`push`, `insert`, `pop`, `removeAt`) is a Vec's, and asked of an array the error names the array (`` `x` is an `Array<Int, 3>`, a fixed-length array, and `push` is a `Vec` method ``) and says to write `let x: Vec<Int> = [...]` for a list that can grow. All of the above work on a `[T]` parameter too, which [carries its length](#copies-and-views); a method other than `length` and `first` needs a named receiver there.
 
 ### Replacing an element
 
@@ -144,7 +144,7 @@ fn main() -> Int {
 
 An array whose length is known is a value. `let b = a` gives `b` storage of its own and copies the elements; `d = c` copies `c`'s elements into `d`, and the two lengths have to be equal.
 
-A parameter written `[T]` takes an array of any length, and it is a **view** of the caller's array, not a copy: a store through it is the caller's, and so is a store through a name bound from it. Because its length is not known, it cannot be copied into an `Array<T, N>`.
+A parameter written `[T]` takes an array of any length, and it is a **view** of the caller's array, not a copy: a store through it is the caller's, and so is a store through a name bound from it. The view carries the array's length, so `xs.length`, `for x in xs` and the methods above work on it, and every index into it is checked. Its length is not part of its type, so it cannot be copied into an `Array<T, N>`.
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -158,6 +158,22 @@ fn main() -> Int {
     b[0] = 9
     clear(a)
     return a[0] + b[0] - 9
+}
+```
+
+<!-- prismio-check: pass -->
+```prismio
+fn total(xs: [Int]) -> Int {
+    let mut sum = 0
+    for x in xs {
+        sum += x
+    }
+    return sum
+}
+
+fn main() -> Int {
+    let a = [1, 2, 3]
+    return total(a) + total([4]) - 10
 }
 ```
 
@@ -187,7 +203,7 @@ fn main() -> Int {
 }
 ```
 
-The returned array must have exactly `N` elements, and they must own nothing, as they must for any copied array. A `[T]` parameter's length is not known, so it cannot be returned as `Array<T, N>`. A function declared `-> [T]` still returns a view, so only an array it was given can leave through it — returning a local array that way is refused, with an error that points at `Array<T, N>`:
+The returned array must have exactly `N` elements, and they must own nothing, as they must for any copied array. A `[T]` view's length is not in its type, so it cannot be returned as `Array<T, N>`. A function declared `-> [T]` still returns a view, so only an array it was given can leave through it — returning a local array that way is refused, with an error that points at `Array<T, N>`:
 
 <!-- prismio-check: fail -->
 ```prismio
@@ -247,9 +263,9 @@ struct Names {
 fn main() -> Int { return 0 }
 ```
 
-A length is written in three places only: a local `let`, a return type and a struct field. A parameter takes `[T]` and gets its length from each call; a type argument (`Vec<Array<Int, 4>>`), an optional, an `extern` signature and a module-level `let` cannot carry one.
+A length is written in three places only: a local `let`, a return type and a struct field. A parameter takes `[T]` and gets its length from each call; a type argument (`Vec<Array<Int, 4>>`), an optional, an `extern` signature and a module-level `let` cannot carry one. An `extern fn` or `export fn` cannot take or return a `[T]` at all (`P4133`): C has no type for an address with its length, so pass a `Ptr` and a count.
 
-Indexing an `Array<T, N>` is checked. A constant index outside `[0, N)` is a compile error (`index 3 is out of range for an array of length 3`), and any other one stops the program with the index and the length. An index the compiler proves in range pays nothing for it, and a simple counting loop pays one compare before it starts. The proof follows integers of any width up to 32 bits, comparisons on both branches of an `if`, what a loop keeps true across its iterations, and what a local array can hold, so a binary search's `table[mid]` under `while (lo < hi)` and a walk `at = next[at]` through an array of indices are both unchecked. **A `[T]` view is not checked yet**: it does not carry its length, so an index outside it is [undefined behaviour](/specification/behavior#bounds-and-storage) until it does. Check one that may be out of range against the length you passed beside it.
+Indexing an `Array<T, N>` is checked. A constant index outside `[0, N)` is a compile error (`index 3 is out of range for an array of length 3`), and any other one stops the program with the index and the length. An index the compiler proves in range pays nothing for it, and a simple counting loop pays one compare before it starts. The proof follows integers of any width up to 32 bits, comparisons on both branches of an `if`, what a loop keeps true across its iterations, and what a local array can hold, so a binary search's `table[mid]` under `while (lo < hi)` and a walk `at = next[at]` through an array of indices are both unchecked. A `[T]` view is checked the same way against the length it carries; since that length is only known at run time, the check is made on every access. Each row of a `[[T]]` carries its own length.
 
 ## Vec
 
@@ -357,7 +373,33 @@ error[P4001]: cannot change what `view` views: the view is read-only
 
 A Slice stores the Vec's identity, an offset and a length — not a pointer into the element block. Growing the Vec may move that block, and an existing Slice stays valid because each access finds the block again. Construction and every access are bounds checked: an invalid range or an out-of-range access stops the program with a bounds error instead of reading freed memory.
 
-The memory analysis keeps the viewed Vec alive at least as long as any Slice of it, so a Slice can be returned from a function without a written lifetime. A Slice cannot be stored directly in a Vec, because its three-word descriptor does not fit a boxed slot; wrap it in a struct to keep a collection of views.
+### A Slice cannot outlive what it views
+
+A Slice is only as good as the Vec it views, so the compiler refuses a program that would read one after that Vec is gone. Reassigning the Vec, moving it, replacing the field or the row it lives in, or passing a struct that contains it as `inout` ends every Slice of it. Growing the Vec with `push` does not. Slice it again afterwards, or copy the elements out with `toVec()`.
+
+<!-- prismio-check: fail -->
+```prismio
+fn main() -> Int {
+    let mut values: Vec<Int> = [10, 20, 30]
+    let head = values[0..<2]
+    values = [40]
+    return head[0]
+}
+```
+
+```text
+error[P4129]: `head` views storage that has since been reassigned
+```
+
+The same check covers the other ways of leaving the Vec behind:
+
+- A function may return a Slice of what it was given, but not of a local, a `sink` parameter or a temporary (P4130).
+- A Slice cannot be assigned to a binding that lives longer than the Vec, or kept in a global, a Vec, a channel or a trait object.
+- A struct, a tuple or an enum value that holds a Slice follows the same rules as the Slice.
+- A drop on any branch counts. Inside a loop, replacing a Vec that a Slice declared outside the loop views is refused (P4131).
+- A function's result may view anything its arguments view or own, so the compiler treats it that way at the call.
+
+The check is made one function at a time. A function that reassigns a global is not followed into the code holding a Slice of that global.
 
 A Slice is not a C buffer. An `extern fn` taking or returning `Slice<T>` is rejected until explicit marshalling exists; copy into a C-compatible buffer at the boundary.
 
@@ -397,8 +439,8 @@ fn main() -> Int {
 | Assignment | copy (a `[T]` parameter is a view) | move |
 | Returned from a function | by value, declared `-> Array<T, N>` | yes |
 | In a struct field | in place, declared `Array<T, N>` | yes, as a pointer to the Vec |
-| `for x in …` | yes, when the length is known | yes |
-| `.length` | yes, when the length is known | yes |
+| `for x in …` | yes | yes |
+| `.length` | yes | yes |
 | Index type | `Int` | `Int` |
 
 ## DataView
@@ -411,12 +453,10 @@ These are not in Prismio 0.3. Each is planned, and this page will say so when on
 
 | Missing | Use today |
 | --- | --- |
-| **A parameter of one fixed length** (`xs: Array<Int, 4>`), compiled once per length | a `[T]` parameter, with the length passed beside it |
-| **`.length` on a `[T]` parameter**, and `for x in` over one | a length passed beside the parameter: `for i in 0..<n` |
+| **A parameter of one fixed length** (`xs: Array<Int, 4>`), compiled once per length | a `[T]` parameter, which knows its length at run time |
 | **An array field in a generic struct**, or one whose elements own memory | a struct without type parameters, or a `Vec<T>` field |
 | **Copying an array of arrays**, or of elements that own memory (today a second binding shares them) | copy row by row into an `Array<T, N>` |
 | **Slices of arrays** — `Slice<T>` views a `Vec<T>` only | index the array directly, or build a `Vec<T>` |
-| **Bounds checks on array indexing** | keep indices in range; a `Slice` checks every access |
 | **Chunked vectors** — `Vec<T, N>` and `Vec<T, Chunk>`, whose elements never move as they grow | `Vec<T>` |
 | **A moving `pop`/`removeAt`** — handing the element out rather than a copy, so a `T` without `Copy` can be popped | read the last element with `v[v.length - 1]`, then `truncate` |
 | **`VecDeque<T>`**, a double-ended queue | a `Vec<T>` used as a stack, or with a moving head index |

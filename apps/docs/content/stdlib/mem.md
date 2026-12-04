@@ -1,6 +1,6 @@
 ---
 title: Memory and buffers
-description: The std.mem module — Buffer, a bounds-checked byte buffer with typed little- and big-endian reads and writes; alloc, realloc and free for memory a program manages itself; and Arena, a bump allocator you reset in one step.
+description: The std.mem module — Buffer, a bounds-checked byte buffer with typed little- and big-endian reads and writes; owning blocks of typed values; alloc, realloc and free for memory a program manages itself; and Arena, a bump allocator you reset in one step.
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-10-09"
@@ -42,17 +42,18 @@ fn main() -> Int {
 }
 ```
 
-## Three tools, two kinds of ownership
+## Four tools, two kinds of ownership
 
 | Tool | What it is | Who frees it | Checked |
 | --- | --- | --- | --- |
 | `Buffer` | a run of bytes with a length | freed automatically, like a `Vec` | every access is bounds-checked |
+| `Block<T>` | room for a count of plain-data values | freed automatically, or at once by `free` | use after `free` is a compile error |
 | `alloc` / `free` | a block named by its address, a `Usize` | **you**, with `free` | no: like C |
 | `Arena` | one block that hands out aligned pieces | freed automatically; `reset` reuses it | allocation is checked, the addresses are not |
 
-**A `Buffer` and an `Arena` are ordinary values.** Their bytes are freed when the value is, exactly as a `Vec`'s are, so there is nothing to forget.
+**A `Buffer`, a `Block` and an `Arena` are ordinary values.** Their bytes are freed when the value is, exactly as a `Vec`'s are, so there is nothing to forget.
 
-**An address from `alloc` is just a number.** Nothing frees it for you, nothing stops you using it after `free`, and a load or store through it is unchecked. What you do get is the ledger: build with [`--verify`](/guides/memory-and-aif) and a block you never freed is reported as a leak, and one freed twice as a violation.
+**An address from `alloc` is just a number.** Nothing frees it for you, and a load or store through it is unchecked. What you do get is a [`--verify`](/guides/memory-and-aif) build: a block you never freed is reported as a leak, and freeing one twice stops the program.
 
 ## `Buffer`
 
@@ -186,16 +187,57 @@ fn main() -> Int {
 | `compare(a, b, count)` | `-1`, `0` or `1` as the first differing byte of `a` is below, equal to or above `b`'s |
 | `stringFromCString(pointer)` | a copy of the NUL-terminated text a C function left at `pointer`, as a `String` you own. The pointer's bytes are not touched or freed |
 
-A block can also be a typed pointer, for a `T` of plain data (numbers, `Bool`, `Char`, enums, pointers and structs of those; a type that owns memory is refused by the pointer type):
+## `Block<T>`: typed memory you own
 
-| Function | Meaning |
+`allocOf<T>(count)` is room for `count` values of a plain-data `T` (numbers, `Bool`, `Char`, enums, pointers and structs of those; a type that owns memory is refused by the pointer type). It answers a `Block<T>`, which owns the memory.
+
+| On a block | Meaning |
 |---|---|
-| `allocOf<T>(count)` | room for `count` of `T` as a `Ptr<mut T>`; the contents are whatever was there |
-| `allocZeroedOf<T>(count)` | the same, zero-filled |
-| `reallocOf(block, count)` | the block grown or shrunk to room for `count`, possibly moved; the old pointer is dead afterwards |
-| `free(block)` | gives a block from any of these back |
+| `allocOf<T>(count)`, `allocZeroedOf<T>(count)` | a new block, zero-filled |
+| `block.at(i)` | a `Ptr<mut T>` to element `i`; an index outside the block stops the program |
+| `block.pointer` | a pointer to the first element; stepping it needs [`import std.raw`](/stdlib/raw) |
+| `block.length` | how many values there is room for |
+| `reallocOf(block, count)` | takes the block and answers one with room for `count`, keeping the values |
+| `free(block)` | releases it now |
 
-There is no size to compute and no cast: the element size is read off the type, so a padded struct and a packed one are each their own. `let headers = allocZeroedOf<Header>(4)` is a `Ptr<mut Header>` four elements long; step it with `headers.offset(i)`, and the pointer is as unchecked as an address is.
+<!-- prismio-check: pass -->
+```prismio
+import std.mem
+
+repr(C) struct Header {
+    magic: U32,
+    length: U32,
+}
+
+fn main() -> Int {
+    let headers = allocZeroedOf<Header>(4)
+    headers.at(3).magic = 7
+    let grown = reallocOf(headers, 8)
+    if grown.at(3).magic != 7 { return 1 }
+    free(grown)
+    return 0
+}
+```
+
+A block is moved like any other value. It is released where its scope ends if you do not `free` it, and after `free`, or after it has moved, naming it is a compile error. So is using a pointer taken from it once it is gone, or returning such a pointer from the function that owns the block:
+
+<!-- prismio-check: fail -->
+```prismio
+import std.mem
+
+fn main() -> Int {
+    let block = allocOf<Int>(1)
+    let p = block.pointer
+    free(block)
+    return p.load()
+}
+```
+
+```text
+error[P4129]: `p` views storage that has since been moved
+```
+
+The compiler follows a pointer through bindings and calls. One kept in a struct field or a `Vec` is not followed; a `--verify` build stops the program when it is used after the block is gone.
 
 Sizes and addresses are `Usize`. **An allocation never returns `0`.** A program that runs out of memory stops with `runtime error: out of memory allocating N bytes`, so there is no failure value to test after every call.
 
@@ -242,7 +284,7 @@ fn main() -> Int {
 aif-verify: 6 allocated, 5 released, 1 leaked, 0 violation(s)
 ```
 
-A block you never freed shows as **leaked**. Freeing one twice, or freeing an address `alloc` never returned, shows as a **violation**. A use after `free` is not reported: it is a read, not an allocator event.
+A block you never freed shows as **leaked**. Freeing one twice, or freeing an address `alloc` never returned, stops the program. So does a load or store through a [typed pointer](/language/pointers) into memory that has been released. A read at a raw address (`a.loadU32()`) is not checked.
 
 ## `Arena`
 

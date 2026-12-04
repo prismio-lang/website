@@ -51,11 +51,11 @@ Each indexed collection has its own out-of-range rule:
 | Indexing | Index outside `[0, length)` |
 | --- | --- |
 | `Array<T, N>` | a constant index is a compile error; any other stops the program with a bounds error |
-| a `[T]` view | **undefined behaviour** (it does not carry its length yet) |
+| a `[T]` view | stops the program with a bounds error |
 | `Slice<T>` | stops the program with a bounds error |
 | `Vec<T>` | stops the program with a bounds error |
 
-A `[T]` view is indexed with no check, and the compiler relies on every index being in range. After an access to `a[i]`, it treats `i` as having been in `[0, length)`, and it marks arithmetic on `i` as unable to wrap where that follows. An out-of-range index is therefore not just a stray read or write: it can change what arithmetic before or after it in the same function computes. Check an index that may be out of range against the length before using it. An `Array<T, N>` index is checked, so on it the same assumption is one the check makes true.
+A `[T]` view carries its length at run time, and every index into it is checked against it. The compiler relies on that check as it does for an `Array<T, N>`: after an access to `a[i]`, it treats `i` as having been in `[0, length)`.
 
 Returning local arrays is statically rejected to prevent a known stack escape, but this does not turn every raw pointer or foreign buffer operation into checked access.
 

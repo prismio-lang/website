@@ -127,6 +127,14 @@ admits it only for elements that own nothing.
   element is, so a `Vec` stores such a struct inline, and `di_type_for` describes it as a
   `DW_TAG_array_type` member with a subrange of `N`.
 
+- **A `[T]` with no length** (`typeIrKey` answers `struct:prismio.view`) is the first-class pair
+  `%prismio.view { ptr, i32 }`: address and element count. It is passed, returned, stored and
+  captured by value, like `prismio.slice`. An array whose type states its length stays a bare `ptr`,
+  and `irValueForPlace` (`src/ir/array_view.psm`) builds the pair where one meets a view-typed
+  parameter, binding, return, field or row. The rows of an array of arrays are always pairs. A global
+  array of structs is laid out as the structs themselves, so using it as a value builds a frame table
+  of their addresses. No `extern fn` or `export fn` signature may hold the pair (`P4133`).
+
 ## Named structs and layout
 
 `ir_struct_type_begin`, `ir_struct_type_field`, and `ir_struct_type_end` build named LLVM

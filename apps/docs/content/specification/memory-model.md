@@ -48,7 +48,7 @@ Comparison with `none` does not refine the static type along a branch. The progr
 
 An array is `Array<T, N>`: `N` elements in the defining function's frame, placed in the entry block so a declaration inside a loop reuses one slot. `[T]` and `Array<T>` take `N` from an initializer; `Array<T, N>` without one is zero-filled where the declaration executes, and requires an element type with a zero.
 
-An array whose length is known and whose elements own nothing is a value: binding it (`let b = a`) allocates storage for `b` and copies the elements, and assigning it (`d = c`) copies into `d`'s storage, requiring equal lengths. A `[T]` parameter takes an array of any length as a view of the caller's storage; a store through it, or through a name bound from it, writes the caller's array. An array of arrays, or of elements that own memory, is shared by a second binding in 0.1 rather than copied.
+An array whose length is known and whose elements own nothing is a value: binding it (`let b = a`) allocates storage for `b` and copies the elements, and assigning it (`d = c`) copies into `d`'s storage, requiring equal lengths. A `[T]` parameter takes an array of any length as a view of the caller's storage: the array's address and its length. A store through it, or through a name bound from it, writes the caller's array, and every index is checked against that length. Each element of an array of arrays is such a view. An array of arrays, or of elements that own memory, is shared by a second binding in 0.1 rather than copied.
 
 A function declared `-> Array<T, N>` returns its array by value: the elements are copied out of the returning frame into storage the caller provides, so the result is again an array in the caller's frame. A function declared `-> [T]` returns a view, and a local array cannot leave through it because its storage would escape the function frame.
 
@@ -70,9 +70,11 @@ Slice construction, nesting, reads, and writes through a Slice are range checked
 mutable slices are allowed within one task. This model promises memory safety, not a Rust-style
 no-aliasing guarantee.
 
-The analysis applies the view escape rule: if a Slice escapes a scope, the underlying Vec's escape
-is raised to at least the same extent. Returning a Slice can therefore change the Vec's allocation
-tier instead of producing a lifetime error. A pin may still turn that tier change into a diagnostic.
+A program that reads a Slice after the Vec it views has been reassigned, moved or has gone out of
+scope is rejected at compile time, and so is one that returns a Slice of a local, a `sink` parameter
+or a temporary, or stores a Slice somewhere that outlives what it views. The rules are listed under
+[Slices](/language/arrays-and-lists#a-slice-cannot-outlive-what-it-views). They are checked within one
+function: a callee that reassigns a global is not followed.
 
 ## Foreign boundaries
 

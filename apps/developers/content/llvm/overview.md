@@ -77,7 +77,7 @@ Three things in that output are worth knowing before you read any more of it:
 - **Every parameter and binding gets its own stack slot** (`alloca`), and every read is a `load`. That is how the frontend emits, and LLVM's `mem2reg` removes it. A `.ll` file is written at the bridge's configured optimisation level, which is 0 by default, so you see it raw. A native build runs a whole-program `-O3` later, after the standard library and runtime have been merged in — see [the compiler overview](/compiler/overview).
 - **`Int` is `i32`.** A C `size_t` crossing an `extern fn` needs `I64`, not `Int`.
 
-`--target` changes the triple and data layout the module is built for. The host `.ll` above carries neither line; a cross target writes both:
+Every module starts with a `target datalayout` line (left out of the excerpt above): sizes and alignments are asked while the IR is built, so the layout has to be there first. A host build names no triple, except on Windows or with `-g`. `--target` replaces the layout and adds the triple:
 
 ```bash
 prismio build add.psm --target wasm32-unknown-unknown -o w.ll
@@ -149,7 +149,7 @@ This is why the frontend must use structured operations such as `ir_add`, `ir_st
 
 ### Module lifecycle in LLVM
 
-`ir_module_start` creates the context, module, and builder as needed, then installs the selected target and data layout. `ir_module_set_target` writes the exact triple and layout selected by `common.target`.
+`ir_module_start` creates the context, module, and builder as needed, and puts the host's data layout on the module. `ir_module_set_target` writes the exact triple and layout selected by `common.target`.
 
 Function declarations use `LLVMFunctionType` and `LLVMAddFunction`. Definitions are staged: `ir_function_begin` records the return type, `ir_function_param` records each parameter, `ir_function_body_start` materialises the function and entry block, and `ir_function_end` closes the pending state. This staging lets attributes be applied only after the complete signature exists.
 

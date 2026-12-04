@@ -277,7 +277,7 @@ imported `std.core.option` still has it.
 
 **An array is not a type argument of a type.** `monoArgsHoldArray` runs where a written type with
 type arguments is resolved (`semaAnnotationInner` in `src/sema/types.psm`) and refuses an unsized
-array among them: a `[T]` without a length is a pointer to elements in the declaring frame, and a
+array among them: a `[T]` without a length points at elements in the declaring frame, and a
 `Box<[Int]>` built from a local and returned read that dead frame. Because it runs on annotations,
 it also catches a generic function whose `T` is an array when the instantiated body writes
 `Result<T, String>` (`tests/neg_199_array_inferred_type_argument.psm`); a generic function's own `T` may

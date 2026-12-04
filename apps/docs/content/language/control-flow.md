@@ -350,7 +350,7 @@ Without a range operator, `for` visits the elements of a collection:
 | `String` | each byte, as a `Char` | index, `Char` |
 | `Vec<T>` | each element | index, element |
 | `Slice<T>` | each element of the view | index, element |
-| `Array<T, N>`, `[T]` with a known length | each element | index, element |
+| `Array<T, N>`, `[T]` | each element | index, element |
 | `HashMap<K, V>` | each key, in insertion order | key, value |
 | `HashSet<K>` | each key, in position order (insertion order until the first removal) | — |
 | a type implementing [`Iterator`](/language/traits) | each `next()` | — |
@@ -385,7 +385,6 @@ fn main() -> Int {
 - **The collection is borrowed, not moved**, so it is still usable after the loop.
 - **The collection can be any expression.** `for line in text.lines()` evaluates `text.lines()` once, keeps the result for the loop, and releases it when the enclosing block ends. A name or a field (`for b in shelf.books`) is read in place.
 - **Changing a Vec while iterating it** is not an error, but the loop visits the length it had when the loop began.
-- **An array must have a known length.** A `[T]` parameter takes arrays of any length and does not know its own, so pass the length beside it and write `for i in 0..<n`.
 
 Your own types join in by implementing `Iterator` from `std.core.iter` — `hasNext(self)` and `next(inout self)`. The iterator is advanced in place, so iterating a name requires a `let mut` binding; a call that returns an iterator (`for x in countdown(5)`) needs nothing.
 
@@ -461,7 +460,6 @@ This conservative restriction prevents a path that succeeds once and becomes a u
 | --- | --- |
 | **A branch with several statements** in an `if` or `match` expression (`if c { let t = f(); t + 1 } else { 0 }`) | bind the value first, or write the `if` as a statement that assigns |
 | **A `break` that carries a value** out of a `loop` | assign into a `let mut` declared before the loop, then `break` |
-| **`for` over a `[T]` parameter**, whose length is not known | pass the length and write `for i in 0..<n` |
 | **`(key, value)` from an `Iterator`** | return a struct from `next()` and read its fields |
 | **`defer`** and exceptions | release explicitly on each path |
 | **`\|` between patterns**, and a struct or tuple pattern inside a variant's | a second `match` or an `if let` in the arm |

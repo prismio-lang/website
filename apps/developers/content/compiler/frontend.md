@@ -791,7 +791,7 @@ release half. `AtomicOrder` is declared in `std/sys/raw.psm`, which is why the m
 as leading `$mut` / `$volatile` markers, then the pointee -- because its display name, `Ptr<mut U8>`, is no identifier and a
 substituted annotation with that name resolves to nothing. `monoMatchParam` solves `T` from a `Ptr<T>` parameter by stepping
 over the markers (`typePtrAnnotationPointee`) to the pointee, and `monoArgumentFits` lets `typePtrConverts` admit a `Ptr<mut T>`
-where a generic `Ptr<T>` is wanted. `std.mem`'s `allocOf<T>` is the first user: it reads the element size off the type as the
+where a generic `Ptr<T>` is wanted. `std.mem`'s `Block<T>` is the first user: it reads the element size off the type as the
 distance a pointer moves for one element, which the optimiser folds to a constant.
 
 A `Slice` is `{ handle, offset, length }` with the handle a list header, which is why a pointer cannot become one: there is no
