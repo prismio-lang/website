@@ -188,8 +188,8 @@ fn main() -> Int {
 }
 ```
 
-Apart from that store, the plan only adds releases where there were none; it never moves one. Without a
-move, a drop or a kept store, the emitted program is identical to the one `--pir=off` builds. The interpreter ends the
+Apart from that store, the plan only adds releases where there were none; it never moves one. Where PIR
+did not look, the code generator keeps every value of such a local, so `--pir=off` leaks more there. The interpreter ends the
 object at each of these points and stops with `pir violation` if it is used afterwards. A planned
 move that code generation did not emit fails the build as a compiler bug.
 
@@ -210,8 +210,8 @@ To compare the two, run the tools with `--build-flag=--pir=off`
 
 - It generates no code, and nothing optimises over it.
 - Closures called as values, trait objects, tasks, `async`, `region`, `scope` and functions that
-  take an address are refused. In a refused function, and under `--pir=off`, a reassigned local can
-  still be released under a view of one of its fields.
+  take an address are refused. In a refused function, and under `--pir=off`, a local that a field or
+  element is read out of before an assignment releases none of its values.
 - Most values it can see die and today's code does not release are left. In the compiler's own
   source the analysis answers that another holder may exist, and PIR cannot disprove it; the plan
   releases nothing there.
