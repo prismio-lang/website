@@ -3,7 +3,7 @@ title: PIR, the middle IR
 description: What PIR is in 0.3, the plan every build follows, the flags that dump, measure and interpret it, and the differential.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-28"
+lastUpdated: "2026-12-04"
 tags: [compiler, pir, ownership, drops, interpreter]
 related: [compiler/ownership-and-drop-lowering, compiler/pipeline-and-driver, aif/overview, testing/fixed-point-verification]
 ---
@@ -15,7 +15,8 @@ elements and globals are ordered by state versions. The design is `docs/PIR_PLAN
 compiler repository, and the code is `src/pir/`.
 
 **PIR is a stage of every build.** After type checking, the compiler builds PIR, verifies it and
-writes a [plan](#the-plan): which values are moved at last use and which are dropped on exit edges.
+writes a [plan](#the-plan): which values are moved at last use, which are dropped on exit edges, and
+what each assignment to a local may release.
 The ownership analysis and code generation follow that plan. **In 0.3, PIR does not generate
 code**: LLVM IR is still emitted from the syntax tree.
 
@@ -159,8 +160,36 @@ ownership analysis ([AIF](/aif/overview)) still decides whether it may be releas
 - **A path that does not return a value.** A binding that some `return` carries out under another
   name is released on every other path. `pick` above.
 
-It only adds releases where there were none; it never moves or removes one. Without a move or a
-drop, the emitted program is identical to the one `--pir=off` builds. The interpreter ends the
+- **What an assignment replaces.** A `let mut` value that another binding takes is released at each
+  reassignment when that binding is dead by then.
+
+One decision goes the other way. A field, element or `match` binder read out of a local is a view of
+it, and the code generator alone releases the local's old value under such a view. Where PIR sees the
+view read after the store, that store keeps the old value:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+import std.string
+
+struct Named { label: String, id: Int }
+
+fn named(n: Int) -> Named {
+    return Named { label: "a label longer than twelve bytes ".concat(n.toString()), id: n }
+}
+
+fn main() -> Int {
+    let mut node = named(1)
+    let label = node.label
+    node = named(2)
+    println(label)       // the first label; the old struct is kept for it
+    println(node.id)
+    return 0
+}
+```
+
+Apart from that store, the plan only adds releases where there were none; it never moves one. Without a
+move, a drop or a kept store, the emitted program is identical to the one `--pir=off` builds. The interpreter ends the
 object at each of these points and stops with `pir violation` if it is used afterwards. A planned
 move that code generation did not emit fails the build as a compiler bug.
 
@@ -171,7 +200,7 @@ the same either way.
 **What it costs.** Building the compiler with the plan takes 8.7% more instructions than under
 `--pir=off`, 11.7% more wall time and 16.2% more peak memory (`build src/main.psm -o x.ll`, median
 of 5, 2026-11-28). That is above the 5% budget set for it, and was accepted so that PIR runs on
-every build; bringing the cost down is planned for 0.4 (`docs/PIR_PLAN.md` §20.5).
+every build; bringing the cost down is the last item of `docs/PIR_PLAN.md` §20.5.
 
 To compare the two, run the tools with `--build-flag=--pir=off`
 (`pir_differential.py`, `sanitizer_smoke.py`, `docs/pir_impact/audit.py`), or
@@ -181,7 +210,8 @@ To compare the two, run the tools with `--build-flag=--pir=off`
 
 - It generates no code, and nothing optimises over it.
 - Closures called as values, trait objects, tasks, `async`, `region`, `scope` and functions that
-  take an address are refused.
+  take an address are refused. In a refused function, and under `--pir=off`, a reassigned local can
+  still be released under a view of one of its fields.
 - Most values it can see die and today's code does not release are left. In the compiler's own
   source the analysis answers that another holder may exist, and PIR cannot disprove it; the plan
   releases nothing there.
