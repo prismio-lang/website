@@ -351,7 +351,7 @@ Two things still keep what they were read from: a struct field or a slice elemen
 
 `items[i] = x` replaces an element. Storing a view — `items[i] = items[j]`, or `others.push(items[0])` — puts one element in two slots. That is allowed, and it changes how the element's type is stored: the compiler counts references to it from then on, so each slot's release is safe. Store `copyOf(items[j])` instead when two independent values are what you want.
 
-Removing an element that another name still views is safe: a view of a struct element reads what has moved into its index, and a `String` read keeps its text, because a removed element that owns memory is released with the Vec, not at the removal. See [removing an element another name still reads](/stdlib/vec#removing-an-element-another-name-still-reads).
+Removing an element that another name still views is safe. A view of a struct element reads what has moved into its index. A `String` read currently keeps the text it read: a removed element that owns memory is released with the Vec, not at the removal. See [removing an element another name still reads](/stdlib/vec#removing-an-element-another-name-still-reads).
 
 ## Slices
 
