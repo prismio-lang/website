@@ -120,11 +120,16 @@ and containers are interpreter objects, and a failed bounds check or `expect` en
 compiled program's message and status. It reports on standard error each view read after the place
 it was read from was written. A view of a `Vec` element is not one: it is the `Vec` and the index,
 read again once the `Vec` is written, while a field read out of the element before the write stays a
-view of the old one and is reported. An element passed to a call stays the element it
-was, in the compiled program as here. Where the analysis counts the element type, the compiled call
-holds the element until it returns, so that a callee which stores over the index does not free what
-its parameter names. It goes on holding it where the callee returns the element or a view into it, or
-may keep it, and where the call starts a task. A program that reaches a refused function or an unmodelled runtime
+view of the old one and is reported. A struct element passed to a call is the `Vec` and the index too
+where the parameter takes that form, and stays the element it was otherwise. Both the compiler and the
+interpreter ask `src/aifcore/param_views.psm`: a plain borrow, of a function reached only by direct calls
+that returns nothing or a scalar, only reads the parameter's fields or passes it on, reads no field held
+inside it, and may store over an element of that type, with some call passing it a view. Every condition
+comes from the checked program, never from the analysis, whose facts differ with the analysis level.
+Where the analysis counts the element type, the compiled call holds the element until it returns, so
+that a callee which stores over the index does not free what its caller passed. It goes on holding it
+where the callee returns the element or a view into it, or may keep it, and where the call starts a
+task. A program that reaches a refused function or an unmodelled runtime
 call ends with `pir ineligible:` and status 125.
 
 It is not a leak checker for the compiled program. Its list of objects that never ended counts

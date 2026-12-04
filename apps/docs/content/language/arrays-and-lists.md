@@ -347,7 +347,29 @@ fn main() -> Int {
 }
 ```
 
-Two things still keep what they were read from: a struct field or a slice element read out of such a struct `Vec`, and a struct that owns memory once it has been passed to a function.
+A struct that owns memory is passed to a function as the view too, when the function only reads its fields or passes it on, and returns nothing, a number, a `Bool` or a `Char`:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+import std.string
+
+struct Person { name: String }
+
+fn replaceThenRead(person: Person, inout people: Vec<Person>) -> Int {
+    people[0] = Person { name: "Grace Hopper, the second".concat("!") }
+    println(person.name)     // Grace Hopper, the second!
+    return 0
+}
+
+fn main() -> Int {
+    let mut people: Vec<Person> = []
+    people.push(Person { name: "Ada Lovelace, the first".concat("!") })
+    return replaceThenRead(people[0], people)
+}
+```
+
+Otherwise the parameter keeps the element it was passed: where the function stores it, returns it or something that could hold part of it, hands it to a trait object or a task, or reads a struct or array field held inside it; where it is a trait object's method, a task, an `export fn` or a library function; and where the element was read through another (`rows[i][j]`). A struct field or a slice element read out of such a struct `Vec` also keeps what it was read from.
 
 `items[i] = x` replaces an element. Storing a view — `items[i] = items[j]`, or `others.push(items[0])` — puts one element in two slots. That is allowed, and it changes how the element's type is stored: the compiler counts references to it from then on, so each slot's release is safe. Store `copyOf(items[j])` instead when two independent values are what you want.
 
