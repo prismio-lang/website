@@ -190,7 +190,7 @@ fn main() -> Int {
 }
 ```
 
-This is safe. **Where a view may still be in use, a removed element that owns memory is released with the Vec, not at the removal** — exactly what the Vec would have released had the element stayed, so a removal can never free something a view still reads. Scalars and structs with no owned fields own nothing, so removing them holds nothing back.
+This is safe. (A view of a struct element is the Vec and an index, so after a removal it reads what moved into that index, and stops the program if there is nothing there; see [arrays and Vecs](/language/arrays-and-lists).) **Where a view may still be in use, a removed element that owns memory is released with the Vec, not at the removal** — exactly what the Vec would have released had the element stayed, so a removal can never free something a view still reads. Scalars and structs with no owned fields own nothing, so removing them holds nothing back.
 
 **Where no view can be in use, the removal releases at once.** `clear`, `truncate` and `removeAt` do that when the Vec was created in the same function (`let buf: Vec<String>`, `= []`), no element of it has been read, sliced or lent to another function before the removal, and — inside a loop — no view of an element is assigned to anything that outlives the iteration. The common case qualifies:
 

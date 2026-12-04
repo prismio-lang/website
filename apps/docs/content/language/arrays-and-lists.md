@@ -310,7 +310,7 @@ fn main() -> Int {
 
 `items[0]` is a view of the element, not a copy. Methods that hand an element out — `pop`, `removeAt`, `get` — return a copy instead, so they need `T: Copy`.
 
-For a struct of plain data, which a `Vec` stores inline, a view is the `Vec` and the index: it reads what is at that index when it is read, however much the `Vec` has grown since, and reading it once the `Vec` no longer has that index stops the program.
+A view of a struct element is the `Vec` and the index: it reads what is at that index when it is read, however much the `Vec` has grown since, and reading it once the `Vec` no longer has that index stops the program.
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -326,11 +326,32 @@ fn main() -> Int {
 }
 ```
 
-Where such a view would cross a function boundary it is a copy: a returned element, and an argument when the call can change the same `Vec` or hand the argument back. Passing an element `inout` to a call that can change its `Vec` is an error (`P4115`). An element that owns memory is stored by reference, and a view of it still reads the element it was taken from after that slot is given another one.
+Where such a view would cross a function boundary it is a copy: a returned element, and an argument when the call can change the same `Vec` or hand the argument back. Passing an element `inout` to a call that can change its `Vec` is an error (`P4115`).
+
+The rule is the same for a struct that owns memory:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+import std.string
+
+struct Person { name: String }
+
+fn main() -> Int {
+    let mut people: Vec<Person> = []
+    people.push(Person { name: "Ada Lovelace, the first".concat("!") })
+    let first = people[0]
+    people[0] = Person { name: "Grace Hopper, the second".concat("!") }
+    println(first.name)      // Grace Hopper, the second!
+    return 0
+}
+```
+
+Two things still keep what they were read from: a struct field or a slice element read out of such a struct `Vec`, and a struct that owns memory once it has been passed to a function.
 
 `items[i] = x` replaces an element. Storing a view — `items[i] = items[j]`, or `others.push(items[0])` — puts one element in two slots. That is allowed, and it changes how the element's type is stored: the compiler counts references to it from then on, so each slot's release is safe. Store `copyOf(items[j])` instead when two independent values are what you want.
 
-Removing an element that another name still views is safe: a removed element that owns memory is released with the Vec, not at the removal. See [removing an element another name still reads](/stdlib/vec#removing-an-element-another-name-still-reads).
+Removing an element that another name still views is safe: a view of a struct element reads what has moved into its index, and a `String` read keeps its text, because a removed element that owns memory is released with the Vec, not at the removal. See [removing an element another name still reads](/stdlib/vec#removing-an-element-another-name-still-reads).
 
 ## Slices
 

@@ -118,7 +118,9 @@ prismio build pir.psm --pir-run
 `--pir-run` executes `main` with the language's semantics: a struct or `Vec` is a handle, strings
 and containers are interpreter objects, and a failed bounds check or `expect` ends with the
 compiled program's message and status. It reports on standard error each view read after the place
-it was read from was written. A program that reaches a refused function or an unmodelled runtime
+it was read from was written. A view of a `Vec` element is not one: it is the `Vec` and the index,
+read again once the `Vec` is written, while a field read out of the element before the write stays a
+view of the old one and is reported. A program that reaches a refused function or an unmodelled runtime
 call ends with `pir ineligible:` and status 125.
 
 It is not a leak checker for the compiled program. Its list of objects that never ended counts
