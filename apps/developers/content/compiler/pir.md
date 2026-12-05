@@ -130,7 +130,9 @@ comes from the checked program, never from the analysis, whose facts differ with
 Where the analysis counts the element type, the compiled call holds the element until it returns, so
 that a callee which stores over the index does not free what its caller passed. It goes on holding it
 where the callee returns the element or a view into it, or may keep it, and where the call starts a
-task. A program that reaches a refused function or an unmodelled runtime
+task. A struct field's store takes no count while the struct's release gives one back, so a counted
+element put into a field, a module-level value or a result takes one from its `Vec`, and a counted
+struct read out of a field into a second holder is pinned and never released. A program that reaches a refused function or an unmodelled runtime
 call ends with `pir ineligible:` and status 125.
 
 It is not a leak checker for the compiled program. Its list of objects that never ended counts

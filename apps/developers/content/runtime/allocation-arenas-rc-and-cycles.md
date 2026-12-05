@@ -90,7 +90,10 @@ Individual arena objects must not enter ordinary drop lists.
 `rc_attach_cold` associates hot/cold split storage so the final release reclaims both records;
 `rc_cold_slot` locates that companion.
 
-`rc_retain_atomic` and `rc_release_atomic` are the cross-thread variants. AIF's thread domain
+`rc_pin` sets a count no run of releases brings to zero. Codegen calls it where a struct read out of
+a field gains a second holder: a field's store takes no count, so no finite one would be right.
+
+`rc_retain_atomic`, `rc_release_atomic` and `rc_pin_atomic` are the cross-thread variants. AIF's thread domain
 selects them only when overlap is possible. Using atomics for every value would be safe but would
 erase an intended optimization; using non-atomic operations for a shared value is incorrect.
 
