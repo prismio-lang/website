@@ -119,7 +119,8 @@ prismio build pir.psm --pir-run
 and containers are interpreter objects, and a failed bounds check or `expect` ends with the
 compiled program's message and status. It reports on standard error each view read after the place
 it was read from was written. A view of a `Vec` element is not one: it is the `Vec` and the index,
-read again once the `Vec` is written, while a field read out of the element before the write stays a
+read again once the `Vec` is written. So is a struct held inside such an element, and an element read
+through a slice. A `String`, a `Vec` or a struct the element points to, read before the write, stays a
 view of the old one and is reported. A struct element passed to a call is the `Vec` and the index too
 where the parameter takes that form, and stays the element it was otherwise. Both the compiler and the
 interpreter ask `src/aifcore/param_views.psm`: a plain borrow, of a function reached only by direct calls

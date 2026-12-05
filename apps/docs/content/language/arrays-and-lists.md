@@ -369,7 +369,31 @@ fn main() -> Int {
 }
 ```
 
-Otherwise the parameter keeps the element it was passed: where the function stores it, returns it or something that could hold part of it, hands it to a trait object or a task, or reads a struct or array field held inside it; where it is a trait object's method, a task, an `export fn` or a library function; and where the element was read through another (`rows[i][j]`). A struct field or a slice element read out of such a struct `Vec` also keeps what it was read from.
+A struct held inside the element is part of it, and an element read through a slice is an element, so a binding of either is a view too:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+import std.string
+
+struct Place { floor: Int, desk: Int }
+struct Person { name: String, place: Place }
+
+fn main() -> Int {
+    let mut people: Vec<Person> = []
+    people.push(Person { name: "Ada Lovelace, the first".concat("!"), place: Place { floor: 1, desk: 2 } })
+    let place = people[0].place
+    let first = people[0..<1][0]
+    people[0] = Person { name: "Grace Hopper, the second".concat("!"), place: Place { floor: 7, desk: 8 } }
+    println(first.name)      // Grace Hopper, the second!
+    println(place.floor)     // 7
+    return 0
+}
+```
+
+A `String`, a `Vec` or a struct that owns memory, held in a field of the element, is a value of its own: `let name = people[0].name` currently keeps the name it read.
+
+Otherwise the parameter keeps the element it was passed: where the function stores it, returns it or something that could hold part of it, hands it to a trait object or a task, or reads a struct or array field held inside it; where it is a trait object's method, a task, an `export fn` or a library function; and where the element was read through another (`rows[i][j]`). A struct held inside an element, passed straight to a call or through a binding of it, is kept the same way.
 
 `items[i] = x` replaces an element. Storing a view — `items[i] = items[j]`, or `others.push(items[0])` — puts one element in two slots. That is allowed, and it changes how the element's type is stored: the compiler counts references to it from then on, so each slot's release is safe. Store `copyOf(items[j])` instead when two independent values are what you want.
 
