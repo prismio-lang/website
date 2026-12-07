@@ -98,14 +98,15 @@ prismio build pir.psm --pir-coverage -o pir
 
 The report counts covered functions, verifier findings, ownership facts, and the refusals by
 reason with the first function that met each. A refused function is skipped by the interpreter and
-by the plan; the program still builds. Measured on 2026-11-28:
+by the plan; the program still builds. Measured on 2026-12-07:
 
 | Input | Covered | Refused, by reason |
 |---|---|---|
-| The compiler (`src/main.psm`) | 4,748 of 4,759 | indirect call 11 |
-| The standard library | 985 of 985 | none |
-| `tests/test_*.psm`, their own functions | 2,402 of 2,528 | `async fn` 49, `spawn` 20, `region` 16, address of a place 12, indirect call 10, `dyn` call 4, task scope 4, aliased `inout` argument 3, index of a non-container 3, `dyn` construction 2, computed match pattern 2, untyped expression 1 |
-| Hosted benchmarks, their own functions | 282 of 288 | `spawn` 6 |
+| The compiler (`src/main.psm`), with the library it uses | 5,499 of 5,501 | carried local moved in a loop 1, local with no value 1 |
+| `tests/`, the PIR probes and the hosted benchmarks, their own functions | 3,603 of 3,774 | `async fn` 53, `spawn` 37, `dyn` call 18, `region` 17, address of a place 13, untyped expression 11, `dyn` construction 6, task scope 5, aliased `inout` argument 3, computed match pattern 3, index of a non-container 3, local with no value 2 |
+
+A call through a function value is built, but the function that makes one is **unplanned**: PIR takes
+no decision there, does not interpret it, and its callers treat it as not covered.
 
 "Address of a place" is a function that takes `&x` or `&mut x`.
 
@@ -247,8 +248,7 @@ To compare the two, run the tools with `--build-flag=--pir=off`
 ## What it does not do yet
 
 - It generates no code, and nothing optimises over it.
-- Closures called as values, trait objects, tasks, `async`, `region`, `scope` and functions that
-  take an address are refused. In a refused function, and under `--pir=off`, a local that a field or
+- Trait objects, tasks, `async`, `region`, `scope` and functions that take an address are refused. In a refused function, and under `--pir=off`, a local that a field or
   element is read out of before an assignment releases none of its values.
 - Most values it can see die and today's code does not release are left. In the compiler's own
   source the analysis answers that another holder may exist, and PIR cannot disprove it; the plan
