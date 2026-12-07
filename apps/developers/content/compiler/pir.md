@@ -102,11 +102,10 @@ by the plan; the program still builds. Measured on 2026-12-07:
 
 | Input | Covered | Refused, by reason |
 |---|---|---|
-| The compiler (`src/main.psm`), with the library it uses | 5,499 of 5,501 | carried local moved in a loop 1, local with no value 1 |
-| `tests/`, the PIR probes and the hosted benchmarks, their own functions | 3,603 of 3,774 | `async fn` 53, `spawn` 37, `dyn` call 18, `region` 17, address of a place 13, untyped expression 11, `dyn` construction 6, task scope 5, aliased `inout` argument 3, computed match pattern 3, index of a non-container 3, local with no value 2 |
+| The compiler (`src/main.psm`), with the library it uses | 5,500 of 5,500 | none |
+| `tests/`, the PIR probes and the hosted benchmarks, their own functions | 3,605 of 3,774 | `async fn` 53, `spawn` 37, `dyn` call 18, `region` 17, address of a place 13, untyped expression 11, `dyn` construction 6, task scope 5, aliased `inout` argument 3, computed match pattern 3, index of a non-container 3 |
 
-A call through a function value is built, but the function that makes one is **unplanned**: PIR takes
-no decision there, does not interpret it, and its callers treat it as not covered.
+A call of a function value is a call of a generated `call` function, built like any other.
 
 "Address of a place" is a function that takes `&x` or `&mut x`.
 
