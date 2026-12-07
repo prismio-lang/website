@@ -50,7 +50,11 @@ made the analysis give up on the whole table (the 2026-08-29 attempt at `V: Copy
 reason). A copy leaves the table; the element does not. For a scalar `copyOf` is the identity, so the update
 and removal loops are unchanged.
 
-**Release at the store.** A displaced or removed element is released at once only when the checker can show no
+**A place reached through a `borrow` field is never released at the store.** What it holds is the lender's, which
+other names reach, so no walk of one function's names can prove that nothing views it (`irPlaceIsLent`,
+`src/ir/overwrites.psm`). Its element and field stores park, and it is never a closed column.
+
+**Release at the store.** Elsewhere a displaced or removed element is released at once only when the checker can show no
 view of an element is live: `src/ir/overwrites.psm` and `semaRemovalVerdict` for a fresh local `Vec`, and, for a
 field, `src/ir/columns.psm`, which proves it per program. A private `Vec` field of owning elements is a **closed
 column** when every use of it in the module is a list builtin with the column as its first argument, every `list_get`
