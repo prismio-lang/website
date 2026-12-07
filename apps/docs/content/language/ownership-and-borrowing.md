@@ -65,7 +65,7 @@ The signature contains no `borrow` keyword for ordinary Prismio functions. Borro
 
 A borrowed parameter may inspect its value and pass another borrow to an ordinary parameter. It cannot transfer ownership into a new owning location, send the value to `sink`, or call `drop` on the borrowed owner.
 
-This call-scoped rule is narrower than a general reference/lifetime system. Prismio 0.3 does not let a function return a reference to its parameter or store a first-class borrow for later use.
+This call-scoped rule is narrower than a general reference/lifetime system: there is no reference type, and no lifetime is written. A borrow that has to be kept goes in a [borrowing field](#borrowing-fields).
 
 ## Transfer with sink
 
@@ -134,6 +134,50 @@ After construction, `envelope` owns the string and `text` is moved. Similarly, `
 
 Be explicit about ownership at API boundaries. A read-only helper should accept an ordinary parameter. A state-changing helper should use `inout`. An operation that takes responsibility for storage or destruction should use `sink`.
 
+## Borrowing fields
+
+A struct field can borrow instead of own. `borrow name: T` holds a value someone else owns and only reads it; `borrow mut name: T` may also change it. The struct releases nothing of what the field holds, and giving the field a value does not move it.
+
+<!-- prismio-check: pass -->
+```prismio
+import std.collections.vec
+
+struct Report {
+    borrow limits: Vec<Int>      // read
+    borrow mut found: Vec<Int>   // appended to
+}
+
+fn check(report: Report, value: Int) {
+    if (value > report.limits[0]) { report.found.push(value) }
+}
+
+fn main() -> Int {
+    let limits: Vec<Int> = [10]
+    let mut found: Vec<Int> = []
+    let report = Report { limits: limits, found: found }
+    check(report, 4)
+    check(report, 40)
+    return found.length - 1
+}
+```
+
+`borrow mut` takes only what could be passed `inout` at that point: a `let mut` binding, an `inout` parameter or another `borrow mut` field. Through `borrow` nothing can be changed, including a field of a borrowed struct or a name given the value:
+
+<!-- prismio-check: fail -->
+```prismio
+import std.collections.vec
+
+struct Report { borrow limits: Vec<Int> }
+
+fn raise(report: Report) {
+    report.limits.push(20)
+}
+
+fn main() -> Int { return 0 }
+```
+
+The field's type is a `Vec`, an enum or a struct held by pointer; a number or a `String` is copied, so it needs no borrow, and a generic struct cannot declare one yet. A struct with a borrowing field is a view, as a struct holding a `Slice` is: it cannot go into a global, a `Vec`, a channel or a task, it cannot outlive what it borrows, and it cannot be used after that is moved or reassigned. The same holds for a name given a value read through it. What the field reaches cannot be stored in a place that owns it; keep a `.clone()`.
+
 ## Drop
 
 `drop(value)` explicitly consumes a currently owned move-only value. Dropping a borrowed value, a copied scalar/array, or an already moved value is rejected.
@@ -165,7 +209,7 @@ Prismio 0.3 should not yet be described as having a complete formally proven bor
 
 ## Loops and conditional moves
 
-Moving an outer binding from within a loop is rejected because later iterations could observe it as moved. Prismio 0.3 has no explicit reference syntax, borrow blocks, user-written lifetimes, or general flow-sensitive alias model.
+Moving an outer binding from within a loop is rejected because later iterations could observe it as moved. Prismio 0.3 has no reference type, borrow blocks, user-written lifetimes, or general flow-sensitive alias model.
 
 <!-- prismio-check: fail -->
 ```prismio
@@ -202,6 +246,7 @@ Branch-sensitive move checking exists where supported by semantic analysis, but 
 - `drop` consumes a currently owned move-only value.
 - A moved or dropped binding cannot be read.
 - An outer move-only binding cannot be consumed inside a repeating loop when later iterations could reuse it.
-- There is no source-level `&`, general reference type, or user-written lifetime syntax.
+- A `borrow` field reads what its lender owns, and a `borrow mut` field may change it.
+- There is no general reference type or user-written lifetime syntax.
 
 See the [memory model](/specification/memory-model) for specification language and the [ownership error index](/errors) for repair-oriented examples.
