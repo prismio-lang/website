@@ -98,11 +98,11 @@ prismio build pir.psm --pir-coverage -o pir
 
 The report counts covered functions, verifier findings, ownership facts, and the refusals by
 reason with the first function that met each. A refused function is skipped by the interpreter and
-by the plan; the program still builds. Measured on 2026-12-07:
+by the plan; the program still builds. Measured on 2026-12-08 (the second row on 2026-12-07):
 
 | Input | Covered | Refused, by reason |
 |---|---|---|
-| The compiler (`src/main.psm`), with the library it uses | 5,500 of 5,500 | none |
+| The compiler (`src/main.psm`), with the library it uses | 5,578 of 5,578 | none |
 | `tests/`, the PIR probes and the hosted benchmarks, their own functions | 3,605 of 3,774 | `async fn` 53, `spawn` 37, `dyn` call 18, `region` 17, address of a place 13, untyped expression 11, `dyn` construction 6, task scope 5, aliased `inout` argument 3, computed match pattern 3, index of a non-container 3 |
 
 A call of a function value is a call of a generated `call` function, built like any other.
@@ -246,13 +246,13 @@ did not look, the code generator keeps every value of such a local, so `--pir=of
 object at each of these points and stops with `pir violation` if it is used afterwards. A planned
 move that code generation did not emit fails the build as a compiler bug.
 
-Measured on 2026-11-28 over `tests/` and the PIR probes: 942 leaked blocks with the plan and 4,942
+Measured on 2026-12-08 over `tests/` and the PIR probes: 9,243 leaked blocks with the plan and 13,349
 under `--pir=off`, 0 violations in both. The compiler's own IR and the hosted benchmarks' IR are
 the same either way.
 
-**What it costs.** Building the compiler with the plan takes 8.7% more instructions than under
-`--pir=off`, 11.7% more wall time and 16.2% more peak memory (`build src/main.psm -o x.ll`, median
-of 5, 2026-11-28). That is above the 5% budget set for it, and was accepted so that PIR runs on
+**What it costs.** Building the compiler with the plan takes 7.9% more instructions than under
+`--pir=off`, 13.0% more wall time and 15.4% more peak memory (`build src/main.psm -o x.ll`, median
+of 5, 2026-12-08). That is above the 5% budget set for it, and was accepted so that PIR runs on
 every build; bringing the cost down is the last item of `docs/PIR_PLAN.md` §20.5.
 
 To compare the two, run the tools with `--build-flag=--pir=off`
@@ -260,6 +260,10 @@ To compare the two, run the tools with `--build-flag=--pir=off`
 `aif_differential.py --pir-off`.
 
 ## What it does not do yet
+
+0.3 ships the plan above. Witnesses, `delegate`, a reader for the parameter signatures that
+`--pir-coverage` prints, AIF over PIR, the fact engine and the cost cut are planned for 0.4
+(`docs/PIR_PLAN.md` §20.5).
 
 - It generates no code, and nothing optimises over it.
 - Trait objects, tasks, `async`, `region`, `scope` and functions that take an address are refused. In a refused function, and under `--pir=off`, a local that a field or
