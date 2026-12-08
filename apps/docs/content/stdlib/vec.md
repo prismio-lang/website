@@ -364,6 +364,8 @@ fn main() -> Int {
 }
 ```
 
+Each adapter takes ownership of the iterator it wraps, so after `let m = it.map(f)` use `m`, not `it`.
+
 Adapters: `map`, `filter`. Terminals: `sum` (of `Int`), `count`, `collect` (into a `Vec`), `any`, `all`.
 `iter()` copies the vector (an iterator cannot hold a borrow), so elements are `Copy`. `filter` reads one item
 ahead, because `hasNext` cannot advance. Not yet: `take`, `zip`, `enumerate`, `fold` over an iterator.
