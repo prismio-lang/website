@@ -284,7 +284,7 @@ fn main() -> Int {
 }
 ```
 
-The literal takes its element type from where it is written, so `[]` is an empty `Vec<Int>` above and an empty `Vec<String>` somewhere else. The parameter in `sumFirstTwo` borrows the Vec, so `main` still owns it after the call.
+The literal takes its element type from where it is written, so `[]` is an empty `Vec<Int>` above and an empty `Vec<String>` somewhere else. A literal cannot build a `Vec` of optionals other than numbers yet: for `Vec<String?>`, start from `[]` and `push`. The parameter in `sumFirstTwo` borrows the Vec, so `main` still owns it after the call.
 
 A `Vec` binding with no initializer starts empty: `let items: Vec<Item>` is `let items: Vec<Item> = []`, as `Array<T, N>` on its own is zeroed slots.
 
