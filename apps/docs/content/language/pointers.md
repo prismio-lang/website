@@ -3,10 +3,12 @@ title: Pointers
 description: "Ptr<T>, the typed pointer: never null, read through by default, written only through Ptr<mut T>, made with & from a program's own variables, with volatile and atomic access and explicit stepping."
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-11-28"
+lastUpdated: "2026-12-08"
 tags: [pointers, ptr, volatile, atomics, low-level, ffi, std.sys]
 related: [language/low-level, language/ffi, language/types, language/structs, language/generics, stdlib/raw, stdlib/mem, guides/freestanding]
 ---
+
+> **⚠️ Manual memory is being reworked.** Pointers and raw memory have known safety holes and inconsistencies. We are working on them, and they will be **fixed and stable by the v0.4.0 release**. See [known gaps and inconsistencies](#known-gaps-and-inconsistencies).
 
 Most Prismio programs never hold a pointer: a `Vec`, a `String` or a struct is a value the language manages. A pointer is for the places where you are handed an address, or have to make one: a device register, a header inside a buffer, a block a C function returned, a lock word shared between threads.
 
@@ -19,7 +21,7 @@ It is **experimental**: the spellings may change before 1.0. A typed pointer rem
 | `Ptr` | An opaque handle for foreign code. No pointee, no arithmetic, no reads. |
 | `Ptr<T>` | A pointer to a `T` that is **never null**, one machine word wide, that Prismio code can read through. |
 
-An absent typed pointer is `Ptr<T>?`, which costs nothing extra. A `Ptr<T>?` has no flow narrowing: unwrap it with `expect(p)` or `p ?? fallback`.
+An absent typed pointer is `Ptr<T>?`, which costs nothing extra. It narrows like any [optional](/language/optionals): after `if p != none`, or past an `if p == none` that returns, `p` is a `Ptr<T>`. Otherwise unwrap it with `expect(p)` or `p ?? fallback`.
 
 What a pointer may do is written in front of what it points at:
 
@@ -100,7 +102,7 @@ extern fn calloc(count: Usize, size: Usize) -> Ptr<mut Header>
 
 From a [`Buffer`](/stdlib/mem) (`buffer.pointer`) or a block from `alloc`, which hand out typed pointers into memory they own.
 
-Or from an address, with the functions below. A file that has not written `import std.sys` cannot call them, and that import is the `unsafe` marker:
+Or from an address, with the functions below. A file that has not written `import std.sys` cannot call them. That import is meant to be the `unsafe` marker, though it [does not yet cover everything](#known-gaps-and-inconsistencies):
 
 | Function | Meaning |
 |---|---|
@@ -246,6 +248,56 @@ fn main() -> Int {
 ```
 
 [`std.mem`](/stdlib/mem) uses this for its typed blocks: `alloc` reads the element size off the type.
+
+## Known gaps and inconsistencies
+
+> **⚠️ We are working on these.** Everything in this section will be **fixed and stable by the v0.4.0 release**. Spellings and rules on this page may change as it is.
+
+These are the behaviours of 0.3.0. Do not rely on any of them.
+
+### Safety holes
+
+| What you can write | What happens |
+|---|---|
+| `p.addr.storeU32(v)` on a read-only `Ptr<Int>`, with only `import std.mem` | The write goes through, even to a `let` variable. The optimiser has been told the function does not write through `p`, so the result is not dependable. |
+| `a.loadU32()` or `a.storeU32(v)` at any number, with only `import std.mem` | Accepted without `import std.sys`. A bad address crashes or corrupts memory. |
+| `return id(&x)`, where `id` hands its pointer back | Compiles. The pointer dangles. |
+| `return (&x, 2)`, `return holder.pointer`, `out.insert(0, &x)` | Compile, although `return &x` and `out.push(&x)` are refused. The pointer dangles. |
+| `let p = &s.a`, then `s = ...` | Compiles, and `p` still reads the old value. Only a pointer to `s` itself blocks the replacement. |
+| `&mut v[0]`, then `v.push(...)` | A push may move the elements, and a later write through the pointer is lost or corrupts memory. |
+| `both(&mut x.a, x)`, where the second parameter is `inout` | The same data is passed twice with no diagnostic. |
+
+A [`--verify`](/guides/memory-and-aif) build catches a double `free` and a use after free through a typed pointer, though its summary line can still say `0 violation(s)` after reporting a double free. It does not check access at a raw address.
+
+### Inconsistencies
+
+**Reading.** There are three ways to read a pointer: `*p`, `p.load()` and an implicit read. The implicit read applies in some places and not in others:
+
+| Reads the value | Does not |
+|---|---|
+| `p + 1`, `-p`, `not p` | `println(p)`, `"${p}"` |
+| an argument for an `Int` parameter | `p as Float` |
+| `let n: Int = p`, `p == 1` | `let w: I64 = p`, `v[p]`, `if p` |
+
+- `&a == b` compares values, but `p == q` between two pointers is refused as ambiguous.
+- With overloads for `Int` and `Ptr<Int>`, `f(p)` passes the pointer. With only the `Int` one, the same call reads the value.
+
+**Writing and building**
+
+- `*p += 1` and `*h.p = 2` work, but `*h.p += 1` is refused, with a message about calls.
+- `*p` on a pointer to a struct is refused, so there is no `(*p).x`.
+- `[&x]` is refused (`Ptr<Int>` does not implement `Copy`), while `push` into a `Vec<Ptr<Int>>` works.
+
+**`inout` and `&mut`**
+
+- `inout` does not take a scalar such as `Int`, so changing a caller's number needs a `Ptr<mut Int>`.
+- An `inout` argument has no marker at the call, and writing `&mut` there is an error.
+
+**Parallel APIs**
+
+- An address can be a `Ptr`, a `Ptr<T>` or a `Usize`.
+- `alloc` answers a `Usize` and `allocOf` a `Block<T>`.
+- Atomics exist by `Usize` (width in the name, always sequentially consistent) and by `Ptr<T>` (ordering written at the call).
 
 ## Not available
 

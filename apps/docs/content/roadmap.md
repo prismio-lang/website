@@ -3,7 +3,7 @@ title: Roadmap and feature status
 description: Implementation status for current and planned Prismio language, tooling, platform, and library capabilities.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-12"
+lastUpdated: "2026-12-08"
 tags: [roadmap, status, coming-soon]
 related: [start/overview, releases/0.3.0, faq]
 ---
@@ -85,6 +85,7 @@ This page distinguishes shipped compiler behavior from intent. It assigns no dat
 | Plain-data messages copied rather than boxed | Implemented |
 | `select` over channels, non-blocking send and receive | Coming Soon |
 | Typed pointers (`Ptr<T>`), volatile access, and pointer atomics with an explicit memory ordering (`std.sys`) | Experimental |
+| Manual memory: closing the known [pointer holes and inconsistencies](/language/pointers#known-gaps-and-inconsistencies) | Coming in 0.4.0 |
 | An `await` that gives its thread back, mutexes and other synchronization types | Coming Soon |
 | Macros and compiler plug-ins | Coming Soon |
 | Package manifest (`build.ums`) with profiles, project commands, native C sources, a lockfile and path dependencies | Implemented |
@@ -96,6 +97,8 @@ This page distinguishes shipped compiler behavior from intent. It assigns no dat
 | Platform blocks (`linux { }`, `macos { }`, `windows { }`) | Implemented |
 | A linter | Coming Soon |
 | Android and iOS toolchains | Coming Soon |
+
+**Manual memory is being reworked.** Typed pointers and raw memory work in 0.3 but have known safety holes and inconsistencies. We are working on them, and they will be fixed and stable by the v0.4.0 release.
 
 Standard-library capabilities are importable modules, one per domain; see [the library status page](/stdlib). `std.io` is an import, so a program that names no I/O carries none.
 

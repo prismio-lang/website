@@ -3,10 +3,12 @@ title: Raw memory and hardware access
 description: The std.sys module — volatile loads and stores, atomics on 8- to 64-bit words, a memory barrier, unaligned access, byte order, the conversions between a pointer and its address, and a Float's bits, with no C runtime under it.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-10-14"
+lastUpdated: "2026-12-08"
 tags: [standard-library, low-level, volatile, atomics, freestanding, hardware]
 related: [stdlib, stdlib/mem, stdlib/port, stdlib/asm, language/low-level, language/pointers, guides/freestanding]
 ---
+
+> **⚠️ Manual memory is being reworked.** Pointers and raw memory have known safety holes and inconsistencies. We are working on them, and they will be **fixed and stable by the v0.4.0 release**. See [known gaps and inconsistencies](/language/pointers#known-gaps-and-inconsistencies).
 
 `import std.sys`. What code that talks to hardware needs and the language has no syntax for: a device register read or written exactly as written, a lock taken with an atomic, a barrier, an address turned back into a pointer. Each function is one instruction or a few and calls nothing in the C runtime, so a [freestanding](/guides/freestanding) kernel may import it and link nothing but the failure core.
 
@@ -35,6 +37,8 @@ fn unlock(word: Usize) {
 | --- | --- |
 | `addressOf(p: Ptr) -> Usize` | the address a `Ptr` holds |
 | `pointerAt(a: Usize) -> Ptr` | a `Ptr` at an address |
+| `sizeOf<T>() -> Usize` | the bytes one `T` takes in an array or a field |
+| `offsetOf<T>(field) -> Usize` | where a field begins in a `repr(C)` or `packed` struct; the name is a string literal |
 
 ## Volatile access
 

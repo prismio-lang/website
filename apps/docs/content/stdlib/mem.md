@@ -3,12 +3,14 @@ title: Memory and buffers
 description: The std.mem module — Buffer, a bounds-checked byte buffer with typed little- and big-endian reads and writes; owning blocks of typed values; alloc, realloc and free for memory a program manages itself; and Arena, a bump allocator you reset in one step.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-10-09"
+lastUpdated: "2026-12-08"
 tags: [standard-library, memory, buffer, bytes, allocation, arena, manual-memory, binary-formats]
 related: [stdlib, stdlib/raw, guides/freestanding, language/low-level, language/ownership-and-borrowing, guides/memory-and-aif, stdlib/vec]
 ---
 
 `import std.mem`. Read and write binary data, allocate memory you free yourself, and carve short-lived scratch memory out of one block.
+
+> **⚠️ Manual memory is being reworked.** Pointers and raw memory have known safety holes and inconsistencies. We are working on them, and they will be **fixed and stable by the v0.4.0 release**. See [known gaps and inconsistencies](/language/pointers#known-gaps-and-inconsistencies).
 
 Most programs never need this module: a `Vec`, a `String` or a struct is freed for you when it goes out of use. Reach for `std.mem` when you parse or produce a binary format, hand a block of bytes to C, or want to control exactly when memory comes and goes.
 
@@ -195,7 +197,7 @@ fn main() -> Int {
 |---|---|
 | `allocOf<T>(count)`, `allocZeroedOf<T>(count)` | a new block, zero-filled |
 | `block.at(i)` | a `Ptr<mut T>` to element `i`; an index outside the block stops the program |
-| `block.pointer` | a pointer to the first element; stepping it needs [`import std.raw`](/stdlib/raw) |
+| `block.pointer` | a pointer to the first element; stepping it needs [`import std.sys`](/stdlib/raw) |
 | `block.length` | how many values there is room for |
 | `reallocOf(block, count)` | takes the block and answers one with room for `count`, keeping the values |
 | `free(block)` | releases it now |
@@ -334,6 +336,7 @@ They are `export fn`s in Prismio, or C functions linked with the program. A prog
 
 ```prismio
 import std.mem
+import std.sys
 
 // A bump allocator over RAM nothing else uses. Blocks are never reused; each
 // carries its size in the eight bytes before it, for realloc.
@@ -380,5 +383,4 @@ What changes without an operating system:
 
 ## Not available yet
 
-- **`sizeOf<T>()` and `alignOf<T>()`.** Asking a type for its size needs layout information the language does not expose yet, so a struct cannot be placed in an `Arena` by type. Allocate a size you know.
-- **Typed pointers.** An address is a `Usize`, and there is no `Ptr<T>` that knows what it points at.
+- **`alignOf<T>()`.** [`std.sys`](/stdlib/raw) has `sizeOf<T>()`, but a type's alignment cannot be asked for, so give `arena.alloc` one you know.

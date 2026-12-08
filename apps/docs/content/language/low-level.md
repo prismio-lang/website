@@ -3,22 +3,24 @@ title: Low-level programming
 description: Memory through an integer address, volatile and atomic access, inline assembly, x86 port I/O, export, naked and section on functions, and repr(C) and packed on structs, for code that talks to hardware.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-10-14"
+lastUpdated: "2026-12-08"
 tags: [low-level, volatile, atomics, assembly, repr-c, packed, export, naked, freestanding]
 related: [guides/freestanding, language/pointers, stdlib/raw, stdlib/port, stdlib/asm, stdlib/mem, language/ffi, language/types, language/structs, language/functions, language/annotations]
 ---
+
+> **⚠️ Manual memory is being reworked.** Pointers and raw memory have known safety holes and inconsistencies. We are working on them, and they will be **fixed and stable by the v0.4.0 release**. See [known gaps and inconsistencies](/language/pointers#known-gaps-and-inconsistencies).
 
 Most programs never need anything on this page. It is for code that reads and writes a device register, takes a lock, runs an instruction the language has no syntax for, or lays a structure out the way hardware expects. The usual place to need all of it at once is a kernel: see [freestanding programs](/guides/freestanding).
 
 It is **experimental**: the spellings may change before 1.0. There is no `unsafe` block yet, and a mistake in any of this is the same mistake it is in C.
 
-None of it is a language keyword. It lives in three standard-library modules that call nothing in the C runtime, so a [freestanding](/guides/freestanding) kernel can import all of them: [`std.sys`](/stdlib/raw) for memory, volatile and atomic access and addresses, [`std.sys`](/stdlib/port) for x86 port I/O, and [`std.sys`](/stdlib/asm) for inline assembly. (The `__builtin_*` names these wrap are the standard library's own and are refused in a program.)
+None of it is a language keyword. It lives in the standard-library module `std.sys`, which calls nothing in the C runtime, so a [freestanding](/guides/freestanding) kernel can import it. It covers [memory, volatile and atomic access and addresses](/stdlib/raw), [x86 port I/O](/stdlib/port) and [inline assembly](/stdlib/asm). (The `__builtin_*` names these wrap are the standard library's own and are refused in a program.)
 
 To **allocate** memory to point at, rather than reach memory that is already there, use [`std.mem`](/stdlib/mem): `alloc` and `free` for blocks you manage yourself, a bounds-checked `Buffer` for binary data, and an `Arena`. Its `a.loadU32()` and `a.storeU32(v)` methods are the plain loads and stores below under a shorter name.
 
 ## Memory through an address
 
-An address is a `Usize`: a number as wide as a pointer on the target. `Ptr` stays an opaque handle for foreign code, with no arithmetic. The two convert in exactly two places:
+An address is a `Usize`: a number as wide as a pointer on the target. `Ptr` stays an opaque handle for foreign code, with no arithmetic. These two functions convert between them (a typed [`Ptr<T>`](/language/pointers) has `p.addr` and `Ptr<T>.at(address)` as well):
 
 | Function | Meaning |
 |---|---|
@@ -165,7 +167,7 @@ packed struct Wire {
 
 A field of a packed struct is a number, `Bool`, `Char`, an enum, a pointer, another packed struct or a byte array (`Array<U8, N>`). A `repr(C)` struct, an `Array<U32, N>` or a `U32?` inside one would be read at its own alignment through an address that does not have it, so each is refused; declare an inner struct `packed` as well. On a strict-alignment processor that would be a fault, and everywhere it is undefined. `Bool` is not a byte in memory the way C's `bool` is (see [foreign globals](/language/ffi)), so declare a flag that hardware reads as `U8`.
 
-You cannot yet take the address of a field or ask for a type's size, so a `repr(C)` struct is for layout you can reason about and for passing to C, not for pointing a register at.
+`&s.field` is a [pointer to a field](/language/pointers#the-address-of-a-variable). `std.sys` also has `sizeOf<T>()`, the bytes one `T` takes, and `offsetOf<T>("field")`, where a field of a `repr(C)` or `packed` struct begins. A register block is read through a `Ptr<mut volatile T>` over such a struct.
 
 ## Diagnostics
 
