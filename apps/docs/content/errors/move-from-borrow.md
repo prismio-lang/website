@@ -3,7 +3,7 @@ title: Cannot move from a borrowed value
 description: Fix Prismio code that drops or transfers ownership from an ordinary borrowed parameter.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-08"
 tags: [error, borrow, sink, ownership]
 related: [language/ownership-and-borrowing, language/functions, errors/container-ownership]
 ---
@@ -69,6 +69,36 @@ When the caller goes on owning it and the struct only needs it for a while, decl
 An element of a borrowed `Vec` is the caller's too where it goes into a struct literal, a field or a module-level value. Adding it to another `Vec`, as in `out.push(values[0])`, is allowed: both then count it.
 
 The check follows names, not results. A value that comes back from a call, or through `??`, is not seen.
+
+## A field of a Vec element (`P4140`)
+
+`cannot move a field out of a Vec element`. The element goes on owning its `Vec` and struct fields, and an enum element its payload as `match` binds it, so one cannot be put in a struct literal, field, element or module-level value, pushed, passed to a `sink` parameter or used as a `..` base. It cannot be returned either where the `Vec` dies with the function.
+
+<!-- prismio-check: fail -->
+```prismio
+struct Row { cells: Vec<Int> }
+fn first() -> Vec<Int> {
+    let mut rows: Vec<Row> = []
+    rows.push(Row { cells: [1] })
+    return rows[0].cells
+}
+fn main() -> Int { return first()[0] - 1 }
+```
+
+A copy is the function's own:
+
+<!-- prismio-check: pass -->
+```prismio
+struct Row { cells: Vec<Int> }
+fn first() -> Vec<Int> {
+    let mut rows: Vec<Row> = []
+    rows.push(Row { cells: [1] })
+    return rows[0].cells.clone()
+}
+fn main() -> Int { return first()[0] - 1 }
+```
+
+Reading the field, passing it to an ordinary or `inout` parameter, and returning it from a `Vec` the caller owns are all allowed. A `String` field is copied, and so is a struct of plain data or a `Copy` type. A field that a function hands back is not followed.
 
 ## A plain struct held inside something else (`P4116`)
 

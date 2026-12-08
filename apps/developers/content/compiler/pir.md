@@ -246,7 +246,7 @@ did not look, the code generator keeps every value of such a local, so `--pir=of
 object at each of these points and stops with `pir violation` if it is used afterwards. A planned
 move that code generation did not emit fails the build as a compiler bug.
 
-Measured on 2026-12-08 over `tests/` and the PIR probes: 9,243 leaked blocks with the plan and 13,349
+Measured on 2026-12-08 over `tests/` and the PIR probes: 9,249 leaked blocks with the plan and 13,355
 under `--pir=off`, 0 violations in both. The compiler's own IR and the hosted benchmarks' IR are
 the same either way.
 

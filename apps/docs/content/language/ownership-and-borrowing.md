@@ -132,7 +132,7 @@ let envelope = Envelope { body: text }
 
 After construction, `envelope` owns the string and `text` is moved. Similarly, `items.push(value)` moves a move-only element into the Vec. `items[i]` is a view that follows borrowing behavior for owned elements in the current compiler; there is no general move-out iterator.
 
-A borrowed value cannot be put into a place that owns it. Storing an ordinary or `inout` parameter, or a field reached through one, in a struct literal, field, element or module-level value is an error ([`P4134`](/errors/move-from-borrow#storing-a-borrowed-value-p4134)).
+A borrowed value cannot be put into a place that owns it. Storing an ordinary or `inout` parameter, or a field reached through one, in a struct literal, field, element or module-level value is an error ([`P4134`](/errors/move-from-borrow#storing-a-borrowed-value-p4134)). A `Vec` or struct field of a `Vec` element belongs to the element, so moving one out is an error too ([`P4140`](/errors/move-from-borrow#a-field-of-a-vec-element-p4140)).
 
 Be explicit about ownership at API boundaries. A read-only helper should accept an ordinary parameter. A state-changing helper should use `inout`. An operation that takes responsibility for storage or destruction should use `sink`.
 

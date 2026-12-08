@@ -179,6 +179,11 @@ Source sugar is rewritten before final overload resolution in a few specific pla
 
 **A borrowed value is not stored** (`P4134`, `src/sema/stored_borrows.psm`). The module keeps the slots of the function's parameters that are not `sink`, and of names bound from one: a field chain, an element or slice of one, `expect(x)` (which a narrowed optional reads as), and a `match` binder of one. `semaStoredRefuse` is asked at the struct literal, the non-local assignment and `list_push`, `list_set` and `list_insert`. The last three pass `elements: false`, because a Vec takes a count of an element it is given. It is silent where the value is reached through a `borrow` field, which is `P4135` already. It reads only the checked program, never an analysis fact, so every build refuses the same programs. Not followed: a call's result and `??`.
 
+**A field is not moved out of an element** (`P4140`, same module). `semaElementRead` says whether a value is a `Vec`
+element or a field of one, by the expression or by a name bound from either (a `for` binder is such a name). A `match` binder of either is a part. The check
+runs wherever `semaStoredRefuse` finds nothing borrowed, at `sink` arguments (static, `dyn` and `spawn`), at a `..`
+base and at `return`. A return is allowed out of a `Vec` that is borrowed or global. Not followed: a call's result.
+
 ## Arrays: lengths, copies and views
 
 An array's length lives on its `TypeInfo`, in `length` — `0` means the type does not know it. It is
