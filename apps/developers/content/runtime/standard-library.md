@@ -14,7 +14,7 @@ describe:
 
 | Question | Where the answer is |
 | --- | --- |
-| Where is `std.collections.map`? | Its path: `std/collections/map.psm`, or `stdlib/collections/map.plib` beside the running compiler |
+| Where is `std.map.hash`? | Its path: `std/map/hash.psm`, or `stdlib/map/hash.plib` beside the running compiler |
 | May a freestanding program import it? | The module's own header line |
 | Which function does `??` call? | The `lang("...")` marker on the declaration |
 
@@ -33,7 +33,7 @@ compiler.
 - **Emitting the compiler's own IR** needs `std` as source, so the seed, a bootstrap generation and
   a fixpoint check run a copy of the compiler whose `stdlib/` is the tree's
   (`tools/source_toolchain.py`). A packaged compiler would emit declarations only.
-- **A module compiled on its own** (`check --module std.collections.map`, `--emit plib`) reads its
+- **A module compiled on its own** (`check --module std.map.hash`, `--emit plib`) reads its
   siblings from its own tree, not from the installed copy.
 
 A change that needs new `std/` and new `src/` together cannot be built by an older compiler. Take it
@@ -83,15 +83,15 @@ it.
 | --- | --- | --- |
 | `eq`, `eq.eq` | `std.core.eq` | `==` on a type with an `impl Eq` |
 | `ord`, `ord.cmp` | `std.core.ord` | `<` and the other comparisons |
-| `iterator`, `iterator.has_next`, `iterator.next` | `std.core.iter` | `for x in it` |
+| `iterator`, `iterator.has_next`, `iterator.next` | `std.core.iterator` | `for x in it` |
 | `copy`, `copy.copy_of` | `std.core.copy` | a container that retains a value |
 | `key`, `key.hash`, `key.eq` | `std.core.key` | `HashMap` and `HashSet` keys |
 | `option_coalesce` | `std.core.option` | `a ?? b` |
 | `result` | `std.core.option` | `?` and `Result` |
 | `tuple2` to `tuple4`, `tuple2_new` to `tuple4_new` | `std.core.tuple` | `(a, b)` and its type |
-| `vec_of`, `vec_filled` | `std.collections.vec` | a vector literal; `Vec<T>.filled` for a non-scalar |
-| `hash_map`, `map_new`, `map_from_entries`, `map_merge`, `map_key_at`, `map_value_at`, `map_count` | `std.collections.map` | map literals, `for (k, v) in m`, indexing |
-| `hash_set`, `hash_set_new`, `hash_set_key_at` | `std.collections.map` | `HashSet` literals and iteration |
+| `vec_of`, `vec_filled` | `std.core.vec` | a vector literal; `Vec<T>.filled` for a non-scalar |
+| `hash_map`, `map_new`, `map_from_entries`, `map_merge`, `map_key_at`, `map_value_at`, `map_count` | `std.map.hash` | map literals, `for (k, v) in m`, indexing |
+| `hash_set`, `hash_set_new`, `hash_set_key_at` | `std.set.hash` | `HashSet` literals and iteration |
 | `string_concat` | `std.string` | `+` on Strings and interpolation |
 | `display`, `show`, `int_text`, `to_string` | `std.core.display`, `std.core.number` | formatting a user type or a wide number |
 | `print_display`, `print_narrow` | `std.io.display`, `std.io.number` | the parts of `std.io` merged for a type the program writes, not a name it calls |
@@ -115,12 +115,13 @@ checks treat it as the library, is decided by where it was read from, not by its
 
 A program reads a library module only when it needs it, in two ways:
 
-- a module whose header says `prelude` (`std/core`, `std/collections`, `std.string`, `std.unicode`) is
+- a module whose header says `prelude` (`std/core`, `std/map`, `std/string`, `std.unicode`) is
   read when a name it declares is looked up and nothing else answers it, with no import line;
 - a directory of modules (`std.io`, `std.sys`, `std.task`) is a package, and a program's import of it
   reads only the parts declaring a name the importing file looks up. `module part` in a header means
   the file cannot be imported by its own name (`P1138`). Every part is recorded as imported, so
-  visibility does not depend on which were read. A library module imports a part by name.
+  visibility does not depend on which were read. A library module imports a part by name. A package
+  of `prelude` parts (`std.string`) is read whole when imported, since syntax reaches it by no name.
 
 The parser notes what each program file looks up (`src/common/prelude_needs.psm`): a call, a member, a
 capitalised name, a name the file binds nowhere, and the syntax with no name of its own (`??`, `${}`, a

@@ -46,7 +46,7 @@ offset  size          field
 12      4             metadata length         (u32 LE)
 16      8             interface length        (u64 LE)
 24      4             section count           (u32 LE)
-28      ...           module name             ("std.collections.map")
+28      ...           module name             ("std.map.hash")
         ...           metadata                (text, one fact per line)
         ...           interface               (the module's .psm source)
 
@@ -80,7 +80,7 @@ The reader validates magic, bounds every length, rejects two sections for one tr
 The compiler writes a whole PLIB in one process:
 
 ```bash
-prismio build std/collections/map.psm --emit plib --module std.collections.map \
+prismio build std/map/hash.psm --emit plib --module std.map.hash \
       [--target <triple>]... [--freestanding-target <triple>]... -o map.plib
 ```
 

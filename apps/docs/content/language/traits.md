@@ -549,7 +549,7 @@ module. They are part of the language and [need no import](/language/prelude).
 | `std.core.eq` | `Eq` | `eq`, `==` / `!=` on your type, and `a.matches(b)` on two optionals |
 | `std.core.ord` | `Ord` | `cmp`, and the relational operators |
 | `std.core.display` | `Display` | `show`, a value's text |
-| `std.core.iter` | `Iterator` | `for ... in` over your own type |
+| `std.core.iterator` | `Iterator` | `for ... in` over your own type |
 | `std.core.copy` | `Copy` | a value that may be duplicated |
 | `std.core.key` | `Key`, `Hash` | what `HashMap` requires of a key, and the way a composite key feeds its fields to a `Hasher` (see [hashing a composite key](/stdlib/map#hashing-a-composite-key)) |
 | `std.core.default` | `Default` | `T.default()`, a type's own starting value |

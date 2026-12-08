@@ -10,7 +10,7 @@ related: [language/operators, errors/type-mismatch]
 
 ## Meaning
 
-`P4113`: an integer `/` or `%` has a literal `0` on its right. `P4114`: a shift has a literal amount that is negative, or at least the width of the shifted value.
+A literal in your arithmetic can never give a meaningful result. With `P4113`, an integer `/` or `%` has a literal `0` on its right. With `P4114`, a shift has a literal amount that is negative, or at least the width of the shifted value.
 
 ## Why it happens
 

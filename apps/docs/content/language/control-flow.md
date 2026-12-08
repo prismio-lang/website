@@ -386,7 +386,7 @@ fn main() -> Int {
 - **The collection can be any expression.** `for line in text.lines()` evaluates `text.lines()` once, keeps the result for the loop, and releases it when the enclosing block ends. A name or a field (`for b in shelf.books`) is read in place.
 - **Changing a Vec while iterating it** is not an error, but the loop visits the length it had when the loop began.
 
-Your own types join in by implementing `Iterator` from `std.core.iter` — `hasNext(self)` and `next(inout self)`. The iterator is advanced in place, so iterating a name requires a `let mut` binding; a call that returns an iterator (`for x in countdown(5)`) needs nothing.
+Your own types join in by implementing `Iterator` from `std.core.iterator` — `hasNext(self)` and `next(inout self)`. The iterator is advanced in place, so iterating a name requires a `let mut` binding; a call that returns an iterator (`for x in countdown(5)`) needs nothing.
 
 ## `break`, `continue` and labels
 

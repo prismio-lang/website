@@ -85,7 +85,7 @@ There is no `bootstrap` command. The Prismio compiler is built from its reposito
 
 ## Inspection commands
 
-`check` runs everything `build` does up to code generation — imports, parsing, type checking, ownership — and reports the diagnostics without producing a program. `--diagnostic-format=json` writes them one JSON object per line for an editor. A file that is one module of a larger program is checked through that program, since its imports resolve against the program's entry and it may use names the program shares: `prismio check src/main.psm --overlay src/parse/stmt.psm buffer.psm` checks the program with `buffer.psm`'s text standing in for `stmt.psm`, which is how an editor checks unsaved changes. `--module std.collections.map` checks a standard-library module on its own.
+`check` runs everything `build` does up to code generation — imports, parsing, type checking, ownership — and reports the diagnostics without producing a program. `--diagnostic-format=json` writes them one JSON object per line for an editor. A file that is one module of a larger program is checked through that program, since its imports resolve against the program's entry and it may use names the program shares: `prismio check src/main.psm --overlay src/parse/stmt.psm buffer.psm` checks the program with `buffer.psm`'s text standing in for `stmt.psm`, which is how an editor checks unsaved changes. `--module std.map.hash` checks a standard-library module on its own.
 
 `dump-ast` parses a source entry and prints the compiler's current AST representation for development. The textual representation is diagnostic/internal and is not a stable machine protocol.
 
@@ -144,7 +144,7 @@ For a program with no operating system under it. See [freestanding programs](/gu
 | `--code-model <model>` | `small`, `kernel`, `medium` or `large` |
 | `--no-red-zone` | Mark every function `noredzone` |
 
-`--freestanding` is for a bare-metal `--target` such as `aarch64-unknown-none-elf` or `i686-unknown-none-elf`, and needs `ld.lld` on `PATH`. It admits `import std.core.option`, `std.platform` and `std.core.iter` and no other `std` module (`P1094`).
+`--freestanding` is for a bare-metal `--target` such as `aarch64-unknown-none-elf` or `i686-unknown-none-elf`, and needs `ld.lld` on `PATH`. It admits `import std.core.option`, `std.platform` and `std.core.iterator` and no other `std` module (`P1094`).
 
 ## AIF options
 

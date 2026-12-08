@@ -85,7 +85,7 @@ aif-manifest 1
 level       AIF-1
 ...
 # symbol                                      tier  thread       placement         type            layout      origin            site
-concat__String_String#0                     T2    Isolated     owned             String          AoS         inferred          ./std/string.psm:2126:35
+concat__String_String#0                     T2    Isolated     owned             String          AoS         inferred          ./std/string/methods.psm:76:35
 ```
 
 ```bash
@@ -96,7 +96,7 @@ prismio aif owned.psm --why=concat__String_String#0
 concat__String_String#0           T2
 
 Allocation 1
-  Location   std.string:2126:35
+  Location   std.string:76:35
   Type       String
   Storage    unique heap
   Reason     returned to the caller
@@ -108,7 +108,7 @@ Compiler evidence
 
   minimal cause
     E rose to Caller
-      <- E-RETURN  ./std/string.psm                     2126:73
+      <- E-RETURN  ./std/string/methods.psm                     76:73
 
   placement
     heap  -- no arena serves this site

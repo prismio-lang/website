@@ -50,7 +50,7 @@ program cannot call it, and std uses it only where an invariant is written on th
 every function in the file. `HashMap` is the case. Its probe table has a power-of-two length, so
 `at & mask` is below `slots.length`, and an index read out of `slots` is below `entryKeys.length`.
 A bounds check on each `Vec` read there grew `mapProbe` past what LLVM inlines and cost `key_value_update`
-1.13x, so `std/collections/map.psm` states the check's own unsigned compare before the access
+1.13x, so `std/map/hash.psm` states the check's own unsigned compare before the access
 (`__builtin_assume((at as U32) < (list_len(m.slots) as U32))`) and LLVM folds the check away. This
 needs `HashMap`'s columns to be `private` -- a program that pushed to one would break the promise without
 the compiler seeing it. It is the shape C++ gives `[[assume]]` and Rust gives
@@ -125,7 +125,7 @@ Substring search has three optional C accelerators:
   turn dense.
 
 That split is measured, not stylistic. With selection and verification in
-`std/string.psm`, `string_search` paid six out-of-line rank calls per search and
+`std/string/`, `string_search` paid six out-of-line rank calls per search and
 one runtime crossing per candidate: 160 µs against C++'s 51 µs.
 Crochemore–Perrin Two-Way and the long-needle prefilter policy stay in Prismio.
 
@@ -171,19 +171,20 @@ leaks or violations.
 | `std.fs` | Files, paths, `readLines`, `listDirectory`, `appendFile`, `rename`, `removeDirectory`, `metadata` |
 | `std.process` | Arguments, environment variables (`process.env`, `setEnv`, `removeEnv`), `process.pid`, subprocesses |
 | `std.platform` | The target's operating system, architecture, and ABI environment, answered at compile time |
-| `std.collections.map` | `HashMap<K, V>`: `get`, `set`, `has`, `remove`, `clear`, `m[k]`, `length`, `keys()`, `values()`, `keyAt` / `valueAt` |
+| `std.set.hash` | `HashSet<K>`: `insert`, `contains`, `remove`, `count`, and the set algebra |
+| `std.map.hash` | `HashMap<K, V>`: `get`, `set`, `has`, `remove`, `clear`, `m[k]`, `length`, `keys()`, `values()`, `keyAt` / `valueAt` |
 | `std.core.option` | Generic functions over `T?` (`unwrapOr`, `expect` with a message, `okOr`, `map`, `andThen`, and `optionCoalesce`, which `a ?? b` is), and `Result<T, E>` with its `map`, `andThen`, `mapErr`, `unwrapOr`, `expect`, `ok`, `err` family |
-| `std.collections.vec` | `Vec<T>`'s library methods (`get`, `contains`, `indexOf`, `lastIndexOf`, `countOf`, `min`, `max`, `find`, `indexWhere`, `fold`, `forEach`, `pop`, `removeAt`, `removeFirst`, `swapRemove`, `extend`, `retain`, `dedup`, `fill`, `reverse`, `clone`, `sort`, `sortBy`, `sorted`, `reversed`, `take`, `skip`, `concat`, `startsWith`, `endsWith`, `filter`, `binarySearch`), the same reads and in-place changes over an `Array<T, N>` (the length passed beside it, which the compiler supplies for a call) and over a `Slice<T>`, `toVec`, **the Vec literal** `[a, b, c]`, `Vec<T>.withCapacity(n)`, and `Vec<T>.filled(n, x)` (a scalar `T` needs no import; any other goes through `vecFilled`) |
+| `std.core.vec` | `Vec<T>`'s library methods (`get`, `contains`, `indexOf`, `lastIndexOf`, `countOf`, `min`, `max`, `find`, `indexWhere`, `fold`, `forEach`, `pop`, `removeAt`, `removeFirst`, `swapRemove`, `extend`, `retain`, `dedup`, `fill`, `reverse`, `clone`, `sort`, `sortBy`, `sorted`, `reversed`, `take`, `skip`, `concat`, `startsWith`, `endsWith`, `filter`, `binarySearch`), the same reads and in-place changes over an `Array<T, N>` (the length passed beside it, which the compiler supplies for a call) and over a `Slice<T>`, `toVec`, **the Vec literal** `[a, b, c]`, `Vec<T>.withCapacity(n)`, and `Vec<T>.filled(n, x)` (a scalar `T` needs no import; any other goes through `vecFilled`) |
 | `std.mem` | `Buffer` (a byte `Vec<U8>` with bounds-checked typed reads and writes, `b[i]`, `fill`, `copyFrom`, `slice`, `resize`, `append`, `indexOf`, `toString`, `==`), manual memory on `Usize` addresses (`alloc`, `allocZeroed`, `realloc`, `free`, `copy`, `fill`, `compare`, `loadU8..U64`, `storeU8..U64`), and `Arena` |
 | `std.math` | Float `sqrt`, rounding, `pow`, logarithms, trigonometry, IEEE constants; integer `pow`, `gcd`, `floorMod`, `isqrt`; each numeric type's `MAX` / `MIN`, lowered through the `__builtin_f64_*` family |
 | `std.term` | Terminal colour and text styles as `String` methods, and `colorEnabled()` |
 | `std.core.tuple` | `Tuple2`..`Tuple4`, `tuple2`..`tuple4`, `Copy` and `Eq` for them: what the tuple syntax stands for |
-| `std.core.key`, `std.core.ord`, `std.core.copy`, `std.core.eq`, `std.core.display`, `std.core.iter`, `std.core.default` | The `Key`, `Ord`, `Copy`, `Eq`, `Display`, `Iterator`, and `Default` bounds, including `==` on a struct and `for … in` over a user type |
+| `std.core.key`, `std.core.ord`, `std.core.copy`, `std.core.eq`, `std.core.display`, `std.core.iterator`, `std.core.default` | The `Key`, `Ord`, `Copy`, `Eq`, `Display`, `Iterator`, and `Default` bounds, including `==` on a struct and `for … in` over a user type |
 
 ### What needs no import
 
 `std.io` is an ordinary import: a program that prints nothing carries no I/O, which is what lets a target
-with no stdout link at all. What the language's syntax uses (`std/core`, `std/collections`,
+with no stdout link at all. What the language's syntax uses (`std/core`, `std/map`, `std/set`,
 `std.string`, `std.unicode`) needs no import and is read only when a program names it
 ([lazy loading](/runtime/standard-library#lazy-loading-the-prelude-and-packages)).
 
@@ -491,7 +492,7 @@ until a seed that does not reference them is published.
 | `list_str_data` `list_str_word` `list_push_str` `list_set_str` | Code generation only: `Vec<String>` element access, where the element is the 16-byte pair | — |
 | `list_capacity` `list_reserve` `list_shrink_to_fit` | Code generation only: `v.capacity`, `v.reserve(n)`, `v.shrinkToFit()` | — |
 | `list_insert` `list_insert_inline` `list_insert_inline_scalar` `list_insert_str` | Code generation only: `v.insert(i, x)`, one per push entry point; a bad index exits before the value is taken | — |
-| `list_truncate` `list_remove_at` | Code generation only: `v.truncate(n)`, `v.clear()`; `pop` and `removeAt` in `std.collections.vec`. The trailing `now` argument is `0` (park) everywhere today | — |
+| `list_truncate` `list_remove_at` | Code generation only: `v.truncate(n)`, `v.clear()`; `pop` and `removeAt` in `std.core.vec`. The trailing `now` argument is `0` (park) everywhere today | — |
 | `str_find_byte` `str_find_byte_pair` | Internal bounded-search accelerators | `borrow` |
 | `str_find_needle` | Internal short-needle search behind `strIndexOfFrom` | `bytes` |
 | `str_hash` | Code generation only: the half of `__builtin_string_hash` a pair cannot answer (a key past twelve bytes, a view, or a short string on the heap) | — |

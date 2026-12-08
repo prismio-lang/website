@@ -1,6 +1,6 @@
 ---
 title: Vec
-description: Vec<T>, Prismio's growable vector — building one, its methods, what removing an element does to views of it, and the sorting and higher-order algorithms in std.collections.vec.
+description: Vec<T>, Prismio's growable vector — building one, its methods, what removing an element does to views of it, and the sorting and higher-order algorithms in std.core.vec.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-09-24"
@@ -60,7 +60,7 @@ fn main() -> Int {
 }
 ```
 
-This prints `0 -1 false 255 5`. For a scalar element — every integer width, `Float`, `Bool`, `Char` — the whole Vec is one allocation filled in one pass, and needs no import. Any other element (a `String`, a struct) must implement `Copy` and needs `import std.collections.vec`, because each element is its own copy of `value`: changing one changes no other. A count of zero gives an empty Vec; a negative count stops the program with a runtime error, since no Vec has that length.
+This prints `0 -1 false 255 5`. For a scalar element — every integer width, `Float`, `Bool`, `Char` — the whole Vec is one allocation filled in one pass, and needs no import. Any other element (a `String`, a struct) must implement `Copy` and needs `import std.core.vec`, because each element is its own copy of `value`: changing one changes no other. A count of zero gives an empty Vec; a negative count stops the program with a runtime error, since no Vec has that length.
 
 A literal needs its elements to implement `Copy` (every scalar, `String`, and any struct that writes the impl), because each element is duplicated into the new Vec. Past twelve elements, push them.
 
@@ -350,12 +350,12 @@ fn main() -> Int {
 
 ## Lazy iterators
 
-`import std.collections.iter` adds `v.iter()` and adapters that run only when a terminal pulls items through
+`import std.iter` adds `v.iter()` and adapters that run only when a terminal pulls items through
 the chain, with no intermediate Vec:
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.collections.iter
+import std.iter
 
 fn main() -> Int {
     let v: Vec<Int> = [1, 2, 3, 4, 5, 6]

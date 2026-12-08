@@ -254,7 +254,7 @@ length. Equality can reject many mismatches before dereferencing the pointer.
 Prismio's long-string construction model does not have a single point at which
 that prefix can reliably be stamped. `str_with_capacity` returns an
 uninitialized buffer, and callers fill it incrementally through operations such
-as `strCopyRangeInto` and the builders in `std/string.psm`. Database engines
+as `strCopyRangeInto` and the builders in `std/string/`. Database engines
 often materialize a value in one operation and can compute a prefix as the bytes
 pass through; Prismio's current builders do not provide that hook.
 
@@ -485,7 +485,7 @@ do:
 - every fixed-arity `String.concat` of two through six operands first sums the
   lengths and builds the result inline when the total is at most twelve.
 
-The concat size test stays in `std/string.psm`; its
+The concat size test stays in `std/string/`; its
 `__builtin_string_concat_inline2` through `__builtin_string_concat_inline6`
 builtins emit only the copies. Longer results keep the ordinary exact-size
 allocation.

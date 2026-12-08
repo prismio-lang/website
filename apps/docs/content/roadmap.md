@@ -8,7 +8,7 @@ tags: [roadmap, status, coming-soon]
 related: [start/overview, releases/0.3.0, faq]
 ---
 
-This page distinguishes shipped compiler behavior from intent. It assigns no dates to features. The one date is the next release's target: **0.3.0 is planned for 10 December 2026**, a target and not a promise.
+This page distinguishes shipped compiler behavior from intent. It assigns no dates to features. **0.3.0 was released on 10 December 2026**; the next release, 0.4.0, has no date yet.
 
 | Area | 0.3 status |
 | --- | --- |
@@ -23,7 +23,7 @@ This page distinguishes shipped compiler behavior from intent. It assigns no dat
 | Integers of any width (`Int<N>`, `UInt<N>`) and the float types `F16`, `F32`, `F64`, `F128`, `BF16` | Implemented |
 | Float loop reductions summed across SIMD lanes (`sum += x` in a loop); `--strict-float` keeps source order | Implemented |
 | The standard traits (`Eq`, `Ord`, `Copy`, `Default`, `Display`, `Key`) for an unnamed-width `Int<N>` and for `F16`, `F32`, `BF16`, `F128`; `std.math` on `F32`; a `Vec` of integers wider than 64 bits | Coming Soon |
-| Random numbers, checked integer arithmetic | Coming Soon |
+| Random numbers (`std.random`), checked, wrapping and saturating integer arithmetic | Implemented |
 | Standard input (`std.io`): lines, tokens, bytes, and `Result` parsing | Implemented |
 | JSON (`std.json`): a strict RFC 8259 reader and a writer | Implemented |
 | Waiting on several descriptors (`std.task.poll`), `Child.tryWait()` | Implemented |
@@ -74,7 +74,7 @@ This page distinguishes shipped compiler behavior from intent. It assigns no dat
 | An enum as its own type, exhaustive `match` over its variants | Implemented |
 | Closures | Implemented |
 | Closure bounds (`F: Fn(A) -> R`), solving a result type from the closure | Implemented |
-| Inferred closure parameter types, storing or returning a closure | Coming Soon |
+| Inferred closure parameter types; storing or returning a function as `fn(A) -> R` | Implemented |
 | User-written lifetimes | Coming Soon |
 | Result and optional propagation: `let v = parse(s)?` | Implemented |
 | Exceptions (`throw`, `catch`) | Coming Soon |
@@ -130,12 +130,12 @@ of applicability and coherence rather than being folded into a textual name.
 
 Closures are implemented the same way, and it is the same mechanism: a closure is a struct plus a
 `call` function, resolved by overloading after monomorphisation, so there is no function pointer and
-no indirect call. Parameter types are written, the body is an expression, and captures are by value.
+no indirect call. Parameter types may be inferred from the call, the body is an expression, and captures are by value.
 See [closures](/language/closures).
 
-Traits are implemented as a **static check**, not a dispatch mechanism: a bound is verified at the
+A trait bound is a **static check**, not a dispatch mechanism: a bound is verified at the
 instantiation, where the concrete type is known, and the trait method call is resolved by ordinary
-overload resolution. There are no trait objects and no vtables. Multiple bounds on one type
+overload resolution. A trait object is the one opt-in form that dispatches at run time, through a vtable. Multiple bounds on one type
 parameter are joined with `+`, or written after the signature in a `where` clause. A trait may
 declare type parameters, default method bodies, supertraits, and associated constants, and an
 `impl` may be generic. See

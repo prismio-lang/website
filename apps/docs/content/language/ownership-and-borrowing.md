@@ -142,7 +142,6 @@ A struct field can borrow instead of own. `borrow name: T` holds a value someone
 
 <!-- prismio-check: pass -->
 ```prismio
-import std.collections.vec
 
 struct Report {
     borrow limits: Vec<Int>      // read
@@ -167,7 +166,6 @@ fn main() -> Int {
 
 <!-- prismio-check: fail -->
 ```prismio
-import std.collections.vec
 
 struct Report { borrow limits: Vec<Int> }
 

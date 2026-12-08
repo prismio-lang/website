@@ -26,7 +26,10 @@ project {
     prismio = "0.1"
     description = "Uses every declaration"
     licenseFile = "LICENSE"
-    authors = ["Ada Lovelace", "Grace Hopper",]
+    authors = [
+        "Ada Lovelace",
+        "Grace Hopper"
+    ]
 }
 
 profiles {
@@ -217,7 +220,7 @@ either changes what it sets, and a block of any other name declares a profile of
 
 ```ums
 build {
-    defaultProfile = "debug"
+    defaultProfile = debug
 }
 
 profiles {
@@ -226,7 +229,7 @@ profiles {
     }
 
     releaseSize {
-        inherits = "release"
+        inherits = release
         optimization = size
     }
 }
@@ -234,7 +237,7 @@ profiles {
 
 | Key | Accepts | `debug` default | `release` default | Meaning |
 |---|---|---|---|---|
-| `inherits` | a profile's name, as a string | none | none | copy every setting of that profile, then apply this block's. Required (`UMS2713`) in a profile that is not `debug` or `release` |
+| `inherits` | a profile's name | none | none | copy every setting of that profile, then apply this block's. Required (`UMS2713`) in a profile that is not `debug` or `release` |
 | `optimization` | `none`, `size`, `minSize`, `balanced` or `performance` | `none` | `performance` | the level the program's object step runs at: -O1, -Os, -Oz, -O2, -O3. `none` is -O1, and a manifest cannot ask for -O0 |
 | `debugInfo` | `true` or `false` | `true` | `false` | build with `-g`. It no longer changes the optimization level: `debugInfo = true` with `optimization = none` builds `-O1 -g` |
 | `overflowChecks` | `true` or `false` | `true` | `false` | trap on integer overflow in the project's own code. Standard-library code is never checked, because some of it wraps on purpose |
@@ -247,6 +250,8 @@ value of the wrong type is `UMS2715`, which names the type and its variants. `in
 cycle is `UMS2711`. The output is `.prismio/build/<profile>/`, so profiles never share objects.
 
 The `build` block holds `defaultProfile` only, and at most once (`UMS2015`); a name that is not a profile is `UMS2710`.
+A profile is named by the bare word, `defaultProfile = release`, here and in `inherits`. A string, `"release"`, is `UMS2715`,
+as is a `const` that holds one, and `prismio fmt --fix` rewrites a written string.
 `--profile <name>` on `build`, `run`, `test` and `clean` selects a profile and `--release` is `--profile release`; naming two
 different ones is `P1148`, and `--profile` with no name is `P1149`. A profile that does not exist is `UMS2712`.
 
@@ -273,7 +278,8 @@ printed once. It becomes an error in 0.4, and `prismio fmt --fix` rewrites it.
 formatting request for a `.ums` document. It reprints from the lexer's tokens and the text between them, not from the AST, so
 a construct lowering does not know survives and a value is printed as written. Layout: four spaces per level, one blank line
 between top-level blocks, none after `{` or before `}`; a list stays on one line when its statement fits in 100 columns and
-has no comment inside, otherwise one item per line with a trailing comma. A comment stays on its line or above its
+has no comment inside, otherwise one item per line with a trailing comma. `authors` differs: two or more are always one
+per line, a single one keeps the shape it was written in, and the last has no trailing comma. A comment stays on its line or above its
 statement, and a `;` is dropped. A manifest with a lex or parse error is refused (nothing is written). The tests format this
 repository's `build.ums`, `sandbox/build.ums` and the fixtures twice (idempotent) and compare their tokens and comments
 before and after.
@@ -537,9 +543,9 @@ A name or value that fails here keeps its raw text, so lowering may report the s
 | `UMS2710` | defaultProfile 'x' is not a profile | Declare it, or name `debug` or `release` |
 | `UMS2711` | profile 'x' inherits itself | Break the cycle |
 | `UMS2712` | profile 'x' inherits 'y', which is not a profile; or there is no profile 'x' | Declare it, or fix the name |
-| `UMS2713` | profile 'x' must say where it starts | Write `inherits = "debug"` or `"release"` |
+| `UMS2713` | profile 'x' must say where it starts | Write `inherits = debug` or `inherits = release` |
 | `UMS2714` | unknown profile setting 'x'; expected inherits, optimization, debugInfo, overflowChecks or strictFloat | Use one of those. In `build`, only `defaultProfile` |
-| `UMS2715` | x takes a T: its variants | Write one of the variants, bare or as `T.variant`; a flag takes `true` or `false`, `inherits` a string |
+| `UMS2715` | x takes a T: its variants | Write one of the variants, bare or as `T.variant`; a flag takes `true` or `false`; `defaultProfile` and `inherits` take a profile's name without quotes |
 | `UMS2730` | write `key = word`: the string form is removed in 0.4.0 | A warning. Run `prismio fmt --fix build.ums` |
 | `UMS3001` | invalid build profile 'x' | A profile name holds letters, digits, `-` and `_` |
 

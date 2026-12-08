@@ -40,7 +40,7 @@ blocking channels. Their exact stability and limitations remain documented per a
 
 ## What standard modules exist?
 
-`std/` is a tree: `std/core`, `std/collections` and the string modules are what the language uses and need no import; `std.io`, `std.fs`, `std.process`, `std.time`, `std.math`, `std.sys` and the rest are imported by domain, listed on the
+`std/` is a tree: `std/core`, `std/map`, `std/set` and the string modules are what the language uses and need no import; `std.io`, `std.fs`, `std.process`, `std.time`, `std.math`, `std.sys` and the rest are imported by domain, listed on the
 [user documentation's library page](https://docs.prismio.org/stdlib). `std.*` always comes from the library beside the running compiler;
 inspect `prismio --version` when debugging resolution. See
 [how the standard library is built](/runtime/standard-library).

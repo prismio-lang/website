@@ -41,7 +41,7 @@ The one import is for printing. The rest is the language:
 
 - `String`, its operators and methods, `${}` interpolation, and grapheme clusters, display width and
   normalization ([Unicode](/stdlib/unicode));
-- [`Vec`](/stdlib/vec), [`HashMap` and `HashSet`](/stdlib/map), with their literals and methods;
+- [`Vec`](/stdlib/vec), [`HashMap`](/stdlib/map), with its literals and methods;
 - [`T?`, `??` and `Result`](/stdlib/option), and tuples;
 - `Eq`, `Ord`, `Copy`, `Key`, `Default`, `Iterator` and [`Display`](/stdlib/fmt#display).
 

@@ -1,6 +1,6 @@
 ---
 title: HashMap and HashSet
-description: The std.collections.map hash table and the set built on it — creating one, map literals, its methods, O(1) removal, the Key bound its keys satisfy, and how a map owns its values.
+description: The hash map in std.map and the hash set in std.set — creating one, map literals, its methods, O(1) removal, the Key bound its keys satisfy, and how a map owns its values.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-11-10"
@@ -8,7 +8,7 @@ tags: [standard-library, map, set, hashmap, hashset, collections, generics, trai
 related: [stdlib/vec, language/generics, language/traits]
 ---
 
-`HashMap<K, V>` is an associative container written in Prismio and shipped as `std/collections/map.psm`. It is the first container in the language that is not built into the compiler, and it exists because [generics](/language/generics) do.
+`HashMap<K, V>` is an associative container written in Prismio and shipped as `std/map/hash.psm`. It is the first container in the language that is not built into the compiler, and it exists because [generics](/language/generics) do.
 
 It is part of the language and [needs no import](/language/prelude).
 
@@ -401,11 +401,12 @@ A map's keys, values and slots are each a [`Vec`](/stdlib/vec) — the growable 
 
 ## HashSet
 
-`HashSet<K>` is a collection of distinct keys, in the same module, and needs no import either. It has the table `HashMap` has with the value column taken out, and the same bound on `K`: `Key + Copy`, so a `String` or a struct key is copied in and released with the set.
+`HashSet<K>` is a collection of distinct keys, in `std.set`: write `import std.set`. It has the table `HashMap` has with the value column taken out, and the same bound on `K`: `Key + Copy`, so a `String` or a struct key is copied in and released with the set.
 
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
+import std.set
 
 fn main() -> Int {
     let seen = HashSet<String>()
@@ -446,6 +447,7 @@ fn main() -> Int {
 <!-- prismio-check: pass -->
 ```prismio
 import std.io
+import std.set
 
 fn main() -> Int {
     let a: HashSet<Int> = HashSet()

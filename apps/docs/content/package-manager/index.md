@@ -40,7 +40,7 @@ prismio run -- --port 8080 "a file.txt"
 
 A profile is a named set of build settings, and each builds into its own directory under `.prismio/build/`. A build uses
 the `debug` profile unless you ask for another: `--release` is `--profile release`, `--profile <name>` picks any profile
-the manifest declares, and `build { defaultProfile = "..." }` changes what no flag means. Giving two different profiles is an
+the manifest declares, and `build { defaultProfile = release }` changes what no flag means. Giving two different profiles is an
 error.
 
 | Profile | Optimization | Debug info (`-g`) | Overflow checks |
@@ -63,7 +63,7 @@ starts with `inherits`, then lists what differs:
 
 ```ums
 build {
-    defaultProfile = "debug"
+    defaultProfile = debug
 }
 
 profiles {
@@ -72,7 +72,7 @@ profiles {
     }
 
     releaseSize {
-        inherits = "release"
+        inherits = release
         optimization = size
     }
 }
@@ -98,12 +98,16 @@ A setting that takes one of a few fixed values is written as a bare word: `optim
 string form is removed in 0.4. These words belong to the language, so a `const` or `enum` of your own cannot be named
 `none`, `size`, `performance` or any other variant.
 
+A profile is named the same way, `defaultProfile = release` and `inherits = release`, and editors complete the names the
+manifest declares. A quoted name is an error, and `prismio fmt --fix build.ums` rewrites it.
+
 ### Formatting a manifest
 
 `prismio fmt build.ums` lays a manifest out the way `prismio fmt` does a program: four spaces, one blank line between
 top-level blocks, a list on one line when it fits in 100 columns and one item per line, with a trailing comma, when it
 does not. Comments stay where you wrote them. `--check` and `--write` work as for source, a folder also stands for the
-`build.ums` in it, and a manifest that does not parse is refused and left alone.
+`build.ums` in it, and a manifest that does not parse is refused and left alone. The `authors` list is the exception:
+two or more names are always one per line, a single name stays as you wrote it, and there is no trailing comma.
 
 ```bash
 prismio init hello

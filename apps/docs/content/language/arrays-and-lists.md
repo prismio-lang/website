@@ -83,7 +83,7 @@ fn main() -> Int {
 
 ### Length, ends and methods
 
-An array's length is part of its type, so `a.length` is that number — read at compile time, with no call — for any array the compiler can see the length of: a local, a field, a returned value bound with `let`. `a.first` and `a.last` are `a[0]` and `a[N - 1]`. An array also has the reading and in-place methods of a [Vec](/stdlib/vec), which need `import std.collections.vec`:
+An array's length is part of its type, so `a.length` is that number — read at compile time, with no call — for any array the compiler can see the length of: a local, a field, a returned value bound with `let`. `a.first` and `a.last` are `a[0]` and `a[N - 1]`. An array also has the reading and in-place methods of a [Vec](/stdlib/vec), which need `import std.core.vec`:
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -415,7 +415,7 @@ fn main() -> Int {
 }
 ```
 
-A Slice has the same reading methods as a Vec (`contains`, `indexOf`, `min`, `max`, `find`, `fold`, `forEach`, `any`, `countWhere` and the rest of the table in [std.collections.vec](/stdlib/vec)), and `sort`, `sortBy`, `reverse`, `swap` and `fill` write through to the Vec it views; `toVec()` copies it out. `view.length` returns the view's length, `view[index]` reads through it, and `view[index] = value` writes to the underlying Vec. Overlapping slices are permitted in one task; a write through either is visible through the other.
+A Slice has the same reading methods as a Vec (`contains`, `indexOf`, `min`, `max`, `find`, `fold`, `forEach`, `any`, `countWhere` and the rest of the table in [std.core.vec](/stdlib/vec)), and `sort`, `sortBy`, `reverse`, `swap` and `fill` write through to the Vec it views; `toVec()` copies it out. `view.length` returns the view's length, `view[index]` reads through it, and `view[index] = value` writes to the underlying Vec. Overlapping slices are permitted in one task; a write through either is visible through the other.
 
 A write through a Slice changes the Vec it views, so it needs what a write into that Vec needs. The view's own binding is `let mut`, or an `inout` parameter, as for a [Vec](/language/variables#immutability-and-reassignment). And the view has to be of something changeable. Two kinds of Slice are read-only:
 

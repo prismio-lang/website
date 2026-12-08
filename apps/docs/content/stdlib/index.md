@@ -15,7 +15,7 @@ the library of the compiler you are running. A module's path says what it is for
 
 What the language's syntax uses is [always there](/language/prelude):
 [`String`](/stdlib/strings) and its [Unicode](/stdlib/unicode) methods, [`Vec`](/stdlib/vec),
-[`HashMap` and `HashSet`](/stdlib/map), [`T?` and `Result`](/stdlib/option),
+[`HashMap`](/stdlib/map), [`T?` and `Result`](/stdlib/option),
 [tuples](/stdlib/tuple), and the core traits, [`Display`](/stdlib/fmt#display) included.
 
 ## One import each
@@ -38,6 +38,8 @@ What the language's syntax uses is [always there](/language/prelude):
 
 - **An import names a domain.** `import std.io` is all of `std.io`; `std.io.input` is not a module a
   program imports, and writing it is `P1138`.
+- **Maps and sets have a package each.** `std.map` holds the maps and `std.set` the sets; today each has
+  its hash table. `HashSet` needs `import std.set`; `HashMap` needs no import.
 - **Only what a file uses is read**, so an import costs nothing for the parts it does not name.
 - **`std.sys`** reaches into the machine. Importing it is a decision, so the compiler never suggests
   it for an unknown name.
@@ -53,7 +55,7 @@ What the language's syntax uses is [always there](/language/prelude):
 | `std.input` | `std.io` |
 | `std.poll` | `std.task.poll` |
 | `std.raw`, `std.asm`, `std.port`, `std.syscall` | `std.sys` |
-| `std.option`, `std.tuple`, `std.vec`, `std.map`, `std.eq`, `std.ord`, `std.copy`, `std.key`, `std.iter`, `std.default`, `std.display`, `std.number_text` | no import: remove the line |
+| `std.option`, `std.tuple`, `std.vec`, `std.eq`, `std.ord`, `std.copy`, `std.key`, `std.default`, `std.display`, `std.number_text` | no import: remove the line |
 
 The old paths still resolve for one release, with a warning.
 

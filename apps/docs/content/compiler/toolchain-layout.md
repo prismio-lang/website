@@ -40,11 +40,11 @@ Two consequences are worth knowing:
 
 ## Why the standard library is `.plib`
 
-Each standard-library module installs as one compiled artifact — `stdlib/collections/map.plib` for `std.collections.map`. A PLIB holds two things: the module's **interface**, which the frontend still parses, and its compiled **bitcode**, which joins the same merge as the runtime.
+Each standard-library module installs as one compiled artifact — `stdlib/map/hash.plib` for `std.map.hash`. A PLIB holds two things: the module's **interface**, which the frontend still parses, and its compiled **bitcode**, which joins the same merge as the runtime.
 
 The interface is still source text because generics have to be instantiated against your concrete types — `HashMap<String, Int>` in your program cannot be pre-compiled in the library. Non-generic definitions come from the bitcode.
 
-The folders are `std`'s own: `std.collections.map` lives at `stdlib/collections/map.plib`.
+The folders are `std`'s own: `std.map.hash` lives at `stdlib/map/hash.plib`.
 
 ## One library per compiler
 

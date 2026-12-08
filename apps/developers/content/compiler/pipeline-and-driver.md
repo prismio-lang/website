@@ -136,15 +136,15 @@ prismio build pin_refuted.psm -o pin_refuted.ll
 
 ```text
 error[P5002]: pin(T1) cannot hold: this value is T2
-    --> ~/prismio/.prismio/build/release/stdlib/string.plib:2126:35
+    --> ~/prismio/.prismio/build/release/stdlib/string/methods.plib:76:35
      |
-2126 |         if (total <= 12) { return __builtin_string_concat_inline2(self, other) }
+  76 |         if (total <= 12) { return __builtin_string_concat_inline2(self, other) }
      |                                   ^
   note: inference converged, so this is a proven-false assertion rather than a limit of the analysis
 error[P5002]: pin(T1) cannot hold: this value is T2
-    --> ~/prismio/.prismio/build/release/stdlib/string.plib:2127:19
+    --> ~/prismio/.prismio/build/release/stdlib/string/methods.plib:77:19
      |
-2127 |         let out = str_with_capacity(total)
+  77 |         let out = str_with_capacity(total)
      |                   ^
   note: inference converged, so this is a proven-false assertion rather than a limit of the analysis
 error: aborting due to 2 previous errors

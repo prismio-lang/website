@@ -144,16 +144,16 @@ fn main() -> Int {
         description: 'Dynamic collection representations, capacity growth, and drop lowering.',
         recommendedCommand: 'run',
         code: `import std.io
-import std.collections
 
 fn main() -> Int {
-    let mut items = Vec::with_capacity(4)
+    let mut items = Vec<Int>.withCapacity(4)
     items.push(10)
     items.push(20)
     items.push(30)
 
     println("Vector created with 3 items.")
-    println("First item: 10, Length: 3")
+    println(items[0])
+    println(items.length)
     return 0
 }
 `,
