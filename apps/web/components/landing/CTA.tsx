@@ -18,7 +18,7 @@ const NOT_YET = [
     'Networking and an executor that suspends tasks',
     'Regex',
     'Mutexes, safe atomic types, and work-stealing pools',
-    'Reflection, derive generation, and explicit SIMD types',
+    'Reflection and explicit SIMD types',
     'Memory-mapped files and custom container allocators',
 ];
 
@@ -34,7 +34,7 @@ export default function CTA() {
                         A working compiler with a deliberately unfinished ecosystem.
                     </h2>
                     <p className="mt-6 text-base leading-7 text-zinc-300">
-                        Prismio v0.2 is in active development. It self-hosts, emits native binaries, runs its project workflow,
+                        Prismio v0.3 is in active development. It self-hosts, emits native binaries, runs its project workflow,
                         and ships the core language, memory analysis, standard containers,
                         file and process APIs, async functions, typed channels, and a language server.
                     </p>

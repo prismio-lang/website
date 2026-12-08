@@ -4,7 +4,7 @@ import {Binary, Braces, Bug, FileCode2, FileJson2, Link2, PencilRuler, Workflow}
 const UMS_SOURCE = `project {
     name = "xefy"
     version = "0.1.0"
-    prismio = "0.2.0"
+    prismio = "0.3.0"
     license = "Apache-2.0"
 }
 

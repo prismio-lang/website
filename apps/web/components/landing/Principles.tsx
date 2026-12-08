@@ -18,7 +18,7 @@ const LANGUAGE_FEATURES = [
     },
     {
         title: 'Down to the metal',
-        copy: 'A freestanding build links no C library and no startup files, so a kernel or a boot image can be written in Prismio. std.syscall reaches the kernel directly, linux { }, macos { } and windows { } blocks choose code per target, and sizeOf and offsetOf match C’s layouts.',
+        copy: 'A freestanding build links no C library and no startup files, so a kernel or a boot image can be written in Prismio. std.sys reaches the kernel directly, linux { }, macos { } and windows { } blocks choose code per target, and sizeOf and offsetOf match C’s layouts.',
         detail: 'A freestanding program supplies its own allocator. Modules that need an operating system, such as std.fs and std.process, are not available.',
     },
     {

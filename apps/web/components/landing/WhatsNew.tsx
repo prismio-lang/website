@@ -4,28 +4,28 @@ import {ArrowRight} from 'lucide-react';
 
 const CHANGES = [
     {
-        title: 'Async and scoped tasks',
-        copy: 'async fn, Future<T> and await, with scope { } and spawn { } so a scope cannot end while a task it started is still running.',
+        title: 'Data that reads the way you think of it',
+        copy: 'Nested structs, tuples and destructuring let: let Point { x, y } = p, and let (a, b) = t.',
     },
     {
-        title: 'A language server and a formatter',
-        copy: 'prismio lsp and prismio fmt are part of the compiler, so an editor, a CI check and the command line agree on one answer.',
+        title: 'Less boilerplate around failure',
+        copy: 'if and match give values, ? returns early on an error, and if let, while let and let ... else take a value where you test for it.',
     },
     {
-        title: 'Down to the metal',
-        copy: 'Freestanding builds, std.syscall, and linux { }, macos { } and windows { } blocks reach kernels and bare-metal targets.',
+        title: 'A larger match',
+        copy: 'Guards, range and string patterns, patterns inside a variant, and no parentheses around the value.',
     },
     {
-        title: 'Integers of any width',
-        copy: 'Int<N> and UInt<N> from 1 to 8,388,608 bits, five float types, and an index out of range now stops the program.',
+        title: 'Maps and sets around owned values',
+        copy: 'm[key] = value, upsert, modify and getOrInsert, and set algebra on HashSet.',
     },
     {
-        title: 'A larger standard library',
-        copy: 'std.json, HashSet, token and byte input, std.poll for serving a client while supervising a child, and sizeOf and offsetOf for C layouts.',
+        title: 'Profiles of your own',
+        copy: 'build.ums names its own profiles, defaultProfile = release picks one, and prismio fmt lays the manifest out.',
     },
     {
-        title: 'A smaller language to learn',
-        copy: 'T? replaces Option<T>, HashMap replaces Map, and conditions need no parentheses. Breaking changes are listed in the release notes.',
+        title: 'A reorganised standard library',
+        copy: 'Imports follow the domain, with lazy iterators, std.random and checked arithmetic. Breaking changes are listed in the release notes.',
     },
 ];
 
@@ -34,15 +34,15 @@ export default function WhatsNew() {
         <section aria-labelledby="new-heading" className="mx-auto max-w-7xl px-6 pb-24 max-md:pb-16">
             <div className="grid gap-12 border-t border-white/[0.1] pt-20 lg:grid-cols-12 lg:gap-16 max-md:gap-6 max-md:pt-14">
                 <div className="lg:col-span-4">
-                    <p className="font-mono text-sm text-indigo-300">0.2.0 · 10 November 2026</p>
+                    <p className="font-mono text-sm text-indigo-300">0.3.0 · 10 December 2026</p>
                     <h2 id="new-heading" className="mt-4 text-4xl font-semibold tracking-[-0.035em] text-white md:text-5xl">
-                        What’s new in 0.2.
+                        What’s new in 0.3.
                     </h2>
                     <p className="mt-6 text-base leading-7 text-zinc-300">
-                        The language reaches async code and bare metal, and the compiler now serves editors itself.
+                        Everyday code gets shorter, and the maps, sets and project files you use daily grow up.
                     </p>
                     <Link
-                        href="/releases/0.2.0"
+                        href="/releases/0.3.0"
                         className="mt-8 max-md:mt-3 max-md:min-h-11 max-md:text-base inline-flex items-center gap-2 text-sm font-semibold text-indigo-300 transition-colors hover:text-indigo-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                     >
                         Read the release notes

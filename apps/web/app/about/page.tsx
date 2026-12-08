@@ -9,7 +9,7 @@ import {pageMetadata} from "@/lib/seo";
 
 export const metadata = pageMetadata({
     title: "About Prismio — LLVM, AIF, Ownership, and C Interoperability",
-    description: "What Prismio is, how its compiler places allocations, what works in 0.2, what doesn't yet, and how the project is run.",
+    description: "What Prismio is, how its compiler places allocations, what works in 0.3, what doesn't yet, and how the project is run.",
     path: "/about",
 });
 
@@ -77,7 +77,7 @@ const SUPPORT_TONES = [
 
 const MISSING = [
     "An `await` that gives its thread back, and a work-stealing scheduler",
-    "Mutexes, condition variables, and safe atomic types (raw pointer atomics exist in `std.raw`)",
+    "Mutexes, condition variables, and safe atomic types (raw pointer atomics exist in `std.sys`)",
     "Task cancellation and timeouts",
     "A stable AIF tier contract. The meaning and cost of each tier can still change",
     "Stable diagnostic codes",

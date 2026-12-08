@@ -10,14 +10,14 @@ import {pageMetadata} from "@/lib/seo";
 
 export const metadata = pageMetadata({
     title: "Prismio Roadmap — Compiler, Runtime, and Language Development",
-    description: "What Prismio can do today, what is experimental, and what is not there yet, plus the target date of the next release.",
+    description: "What Prismio can do today, what is experimental, and what is not there yet, plus what the next release is for.",
     path: "/roadmap",
 });
 
 const CARD = "rounded-3xl border border-white/[0.08] bg-[#0c0c0e]/70 backdrop-blur-xl";
 
 /** When this page was last checked against the feature table in the docs. */
-const CHECKED = "10 Nov 2026";
+const CHECKED = "8 Dec 2026";
 
 const WORKS_TODAY = [
     {
@@ -30,15 +30,15 @@ const WORKS_TODAY = [
     },
     {
         title: "A practical language core",
-        detail: "Structs, enums, optionals (`T?`) and `Result`, pattern matching, traits, generics, closures, `impl` blocks, and integers of any width.",
+        detail: "Structs (nested too), tuples, enums, optionals (`T?`) and `Result` with `?`, `if` and `match` as values, traits, generics, closures, `impl` blocks, and integers of any width.",
     },
     {
         title: "Collections and text",
-        detail: "`Vec`, `HashMap`, `HashSet`, slices, fixed-size arrays, strings, and a `StringBuilder`.",
+        detail: "`Vec`, `HashMap`, `HashSet`, lazy iterators, slices, fixed-size arrays, strings, and a `StringBuilder`.",
     },
     {
         title: "A standard library",
-        detail: "Importable modules for files, input, time, math, JSON, terminal colours, process access, and polling several descriptors at once.",
+        detail: "Importable modules for files, input, time, math, random numbers, JSON, terminal colours, process access, and polling several descriptors at once.",
     },
     {
         title: "Channels between threads",
@@ -50,7 +50,7 @@ const WORKS_TODAY = [
     },
     {
         title: "Freestanding programs and system calls",
-        detail: "`--freestanding` links no C library and no startup files, `std.syscall` calls the kernel directly, and `linux { }`, `macos { }` and `windows { }` blocks choose code per target. Small kernels boot under QEMU on AArch64 and 32-bit x86 in the project's tests.",
+        detail: "`--freestanding` links no C library and no startup files, `std.sys` calls the kernel directly, and `linux { }`, `macos { }` and `windows { }` blocks choose code per target. Small kernels boot under QEMU on AArch64 and 32-bit x86 in the project's tests.",
     },
 ];
 
@@ -76,7 +76,6 @@ const NOT_YET = [
             "Networking (sockets)",
             "Regular expressions",
             "More collections: deque, linked list, sorted map, priority queue",
-            "Random numbers",
             "Calendar dates, time zones, and timers",
             "Memory-mapped files",
         ],
@@ -87,10 +86,10 @@ const NOT_YET = [
             "An `await` that gives its thread back to a scheduler",
             "Mutexes and other safe synchronization types (raw pointer atomics exist)",
             "`select` over channels, and non-blocking send and receive",
-            "Exceptions and the `?` operator",
-            "Macros and compile-time code generation",
+            "Exceptions",
+            "Macros",
             "User-written lifetimes",
-            "Aliased imports, and `if` and `match` as expressions",
+            "Aliased imports",
         ],
     },
     {
@@ -143,8 +142,7 @@ export default function RoadmapPage() {
                         </h1>
                         <p className="mt-8 max-w-2xl text-base leading-8 text-zinc-300 sm:text-lg">
                             Prismio is in active development. This isn&apos;t a release calendar. It lists what the
-                            compiler does today, what is experimental, and what is not there yet. The one date on the page is the
-                            next release's target.
+                            compiler does today, what is experimental, and what is not there yet. The next release has no date yet.
                         </p>
                     </div>
 
@@ -160,7 +158,7 @@ export default function RoadmapPage() {
                             </div>
                             <div className="flex items-center justify-between gap-4 py-3">
                                 <dt className="text-zinc-400">Next release</dt>
-                                <dd className="font-mono text-zinc-200">0.3.0 · 10 Dec 2026</dd>
+                                <dd className="font-mono text-zinc-200">0.4.0 · no date yet</dd>
                             </div>
                         </dl>
                         <a

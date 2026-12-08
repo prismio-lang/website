@@ -25,7 +25,7 @@ const siteConfig = {
     fossUnitedGrant: "https://fossunited.org/grants/prismio",
 };
 
-const PRISMIO_VERSION = "0.2.0";
+const PRISMIO_VERSION = "0.3.0";
 const LLVM_VERSION = "23";
 
 /** The day a page's source last changed in Git (YYYY-MM-DD), or null where there is no history to read. */
@@ -71,7 +71,7 @@ try {
 
 > ${siteConfig.description}
 
-Prismio ${PRISMIO_VERSION} was released on 2026-11-10 and is pre-1.0 (0.3.0 is planned for 2026-12-10, a target rather than a promise): the language and library can still change incompatibly, and it is not production-ready. Install it with: curl -fsSL https://prismio.org/install.sh | sh (macOS and Linux) or from a release archive on GitHub. Pages marked Coming Soon in the documentation describe unimplemented features and must not be presented as accepted syntax.
+Prismio ${PRISMIO_VERSION} was released on 2026-12-10 and is pre-1.0 (0.4.0 comes next and has no date yet): the language and library can still change incompatibly, and it is not production-ready. Install it with: curl -fsSL https://prismio.org/install.sh | sh (macOS and Linux) or from a release archive on GitHub. Pages marked Coming Soon in the documentation describe unimplemented features and must not be presented as accepted syntax.
 
 ## Start here
 
@@ -208,7 +208,7 @@ Contact: ${siteConfig.email}
             faq: `${siteConfig.url}/ai/faq.json`,
         },
         limitations: [
-            "Version 0.2 is pre-1.0 and language, library, AIF, and ABI contracts may change incompatibly.",
+            "Version 0.3 is pre-1.0 and language, library, AIF, and ABI contracts may change incompatibly.",
             "The compiler is not production-ready.",
             "Documentation pages marked Coming Soon describe unimplemented features.",
         ],

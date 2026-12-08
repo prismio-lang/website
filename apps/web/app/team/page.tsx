@@ -11,7 +11,7 @@ import {pageMetadata} from "@/lib/seo";
 
 export const metadata = pageMetadata({
     title: "Prismio Team — Language and Compiler Developers",
-    description: "Prismio is built by its creator, Saksham Jaiswal. See what exists in 0.2, what doesn't yet, and how to contribute.",
+    description: "Prismio is built by its creator, Saksham Jaiswal. See what exists in 0.3, what doesn't yet, and how to contribute.",
     path: "/team",
 });
 
@@ -77,7 +77,7 @@ export default function TeamPage() {
 
                             <p className="mt-8 max-w-2xl text-base leading-8 text-zinc-300 sm:text-lg">
                                 Prismio is developed by its creator, and contributions come in through GitHub
-                                and Discord. This page says who that is, what exists in 0.2, and where
+                                and Discord. This page says who that is, what exists in 0.3, and where
                                 help is most useful.
                             </p>
                         </div>
@@ -193,7 +193,7 @@ export default function TeamPage() {
                         </h2>
                         <p className="mt-4 text-base leading-7 text-zinc-400">
                             Every part of the toolchain is written and maintained by one person today. This is
-                            what exists in 0.2 and what doesn&apos;t, which is also where outside contributions
+                            what exists in 0.3 and what doesn&apos;t, which is also where outside contributions
                             help most.
                         </p>
                     </div>

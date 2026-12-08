@@ -11,7 +11,7 @@ export const POSSIBLE_NOW: Record<string, string> = {
     json_serialize:
         '`std.json` (new in 0.2) has a `JsonWriter` and `jsonQuote` for the commas and escapes. The workload is not yet written in all three languages.',
     lock_free_queue:
-        '`std.raw` has pointer atomics with an explicit memory ordering and compare-exchange. There is still no safe atomic type, so the workload would sit on raw pointers, and it is not yet written.',
+        '`std.sys` has pointer atomics with an explicit memory ordering and compare-exchange. There is still no safe atomic type, so the workload would sit on raw pointers, and it is not yet written.',
 };
 
 export const isPossibleNow = (name: string) => Object.prototype.hasOwnProperty.call(POSSIBLE_NOW, name);
@@ -26,5 +26,5 @@ export const PARTLY_THERE: Record<string, string> = {
     async_event_loop:
         '`async fn`, `await` and `scope { }` exist. What is missing is a non-blocking reactor and a scheduler: an `await` still blocks its thread.',
     mmap_file_io:
-        '`std.syscall` can call `mmap` on Linux and macOS. `std.fs` has no mapping API, so the workload would be a raw system-call shim.',
+        '`std.sys` can call `mmap` on Linux and macOS. `std.fs` has no mapping API, so the workload would be a raw system-call shim.',
 };
