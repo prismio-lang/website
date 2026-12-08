@@ -42,6 +42,34 @@ fn main() -> Int {
 }
 ```
 
+## Storing a borrowed value (`P4134`)
+
+`cannot store a value borrowed through ...`. A struct literal, a field, an element or a module-level value keeps what it is given and releases it, so it cannot be given what the caller still owns: an ordinary or `inout` parameter, a field reached through one, or a name or `match` binder bound to either.
+
+<!-- prismio-check: fail -->
+```prismio
+struct Item { tags: Vec<Int> }
+struct Crate { item: Item }
+fn pack(item: Item) -> Crate { return Crate { item: item } }
+fn main() -> Int { return pack(Item { tags: [1] }).item.tags[0] - 1 }
+```
+
+Take the parameter as `sink` when the function keeps the value:
+
+<!-- prismio-check: pass -->
+```prismio
+struct Item { tags: Vec<Int> }
+struct Crate { item: Item }
+fn pack(sink item: Item) -> Crate { return Crate { item: item } }
+fn main() -> Int { return pack(Item { tags: [1] }).item.tags[0] - 1 }
+```
+
+When the caller goes on owning it and the struct only needs it for a while, declare the field [`borrow` or `borrow mut`](/language/ownership-and-borrowing#borrowing-fields). Otherwise store a value of the struct's own, built or copied on the spot. A struct of plain numbers, and a type with `impl Copy`, is copied and needs nothing. A `String` is copied too.
+
+An element of a borrowed `Vec` is the caller's too where it goes into a struct literal, a field or a module-level value. Adding it to another `Vec`, as in `out.push(values[0])`, is allowed: both then count it.
+
+The check follows names, not results. A value that comes back from a call, or through `??`, is not seen.
+
 ## A plain struct held inside something else (`P4116`)
 
 `cannot move a flat struct out of a borrowed value`. A struct of plain data is stored inside the field, element or enum payload that holds it, so it cannot be given to a second owner by address. Out of a borrow (a field of a parameter or of an element, or a `match` binder) the compiler refuses to push or insert it into a `Vec`, to keep it in a global or in a binding assigned from a binder, or to return it.

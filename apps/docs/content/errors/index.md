@@ -28,7 +28,7 @@ Each page answers five questions: what the diagnostic means, why the compiler re
 | Documentation ID | Typical message |
 | --- | --- |
 | [use-after-move](/errors/use-after-move) | `use of moved value` |
-| [move-from-borrow](/errors/move-from-borrow) | `cannot move out of borrowed value`, `cannot move a flat struct out of a borrowed value` |
+| [move-from-borrow](/errors/move-from-borrow) | `cannot move out of borrowed value`, `cannot move a flat struct out of a borrowed value`, `cannot store a value borrowed through` |
 | [move-in-loop](/errors/move-in-loop) | value is moved inside a loop |
 | [return-local-array](/errors/return-local-array) | cannot return a local array |
 | [invalid-drop](/errors/invalid-drop) | drop requires an owned move-only value |
