@@ -107,6 +107,21 @@ by the plan; the program still builds. Measured on 2026-12-07:
 
 A call of a function value is a call of a generated `call` function, built like any other.
 
+The report ends with each of the program's functions that does something with a parameter
+(`src/pir/signatures.psm`): `keeps` lists the parameters (from 0) still reachable after the call
+other than through the result, `answers` those the result may be or view, and `exact` marks a
+function whose every `return` answers a whole parameter.
+
+```text
+  signatures:
+    pick__Struct_N_Struct_N_Bool answers 0,1 exact
+    wrap__Struct_N keeps 0
+    view__Struct_H answers 0
+```
+
+A builtin, an extern or a refused function is taken to keep and answer every argument. Nothing in a
+build reads these records yet.
+
 "Address of a place" is a function that takes `&x` or `&mut x`.
 
 ## The interpreter
