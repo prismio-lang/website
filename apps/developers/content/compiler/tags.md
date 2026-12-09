@@ -84,6 +84,24 @@ silent on a terminal and `"severity":"expected"` in JSON. `diag_check_expectatio
 as `P4125`; `prismio test` defers that and fails the test instead. `check --expect-headers` registers a file's
 `// expect-error:` lines the same way, which is what the language server passes.
 
+## `@unchecked` and `unsafe { }`
+
+Both mean one thing to code generation: no bounds compare on an `Array<T, N>` or `[T]` index. `irUncheckedDepth`
+(`src/ir/context.psm`) counts the scopes the code being generated is inside. `generateFunction` sets it to 1 for an
+`@unchecked` function and `generateStatement` (`src/ir/stmt.psm`) raises it around an `@unchecked` loop, found by
+`tagsLoopUnchecked(body)` on the loop's body block, and around an `unsafe` block. `generateArrayIndexCheck`
+(`src/ir/expr.psm`) returns before emitting the compare while it is above zero. Nothing else reads it: `Vec`
+indexing, arithmetic and ownership checks are unchanged, and the callee of a call has its own count.
+
+`unsafe` is a contextual word (`atUnsafeBlock` in `src/parse/stmt.psm`, listed in `src/lexer/vocabulary.psm`). The
+parser lowers it to `if (true) { ... }`, like the platform blocks, and records the block's position with
+`tagsMarkUncheckedBlock`; a variable called `unsafe` keeps compiling. The tag is registered in `tagLines` and allowed on
+a function with a body or a loop (`targetAllowed`), so `neg_567` shows P4121 anywhere else.
+
+The no-wrap facts of `src/ir/nowrap.psm` are unchanged: an index that ran is in range whether a compare stood in front
+of it or the programmer vouched for it. Tests: `test_566_unchecked_scopes` (the results) and the `unchecked_scopes`
+harness test in `tests/harness/codegen.py` (no `array_index_fail` call in the three unchecked forms, one in the checked).
+
 ## Loop metadata
 
 `ir_loop_hints_begin` marks the branches that already reach a loop header, which are the way in.
