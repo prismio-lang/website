@@ -9,7 +9,7 @@ import GithubIcon from '@/components/icons/GithubIcon';
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400';
 
 // Fixed on purpose: no request at build or run time, so the page stays fully static. Update these when a new version is published.
-const VSCODE_VERSION = '0.1.0';
+const VSCODE_VERSION = '0.2.0';
 const JETBRAINS_VERSION = '0.3.0';
 
 // Official product logos, from JetBrains and Microsoft.
