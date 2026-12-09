@@ -12,7 +12,7 @@ related: [guides/freestanding, language/pointers, stdlib/raw, stdlib/port, stdli
 
 Most programs never need anything on this page. It is for code that reads and writes a device register, takes a lock, runs an instruction the language has no syntax for, or lays a structure out the way hardware expects. The usual place to need all of it at once is a kernel: see [freestanding programs](/guides/freestanding).
 
-It is **experimental**: the spellings may change before 1.0. There is no `unsafe` block yet, and a mistake in any of this is the same mistake it is in C.
+It is **experimental**: the spellings may change before 1.0. A mistake in any of this is the same mistake it is in C. The `unsafe { }` block exists, but it only leaves the bounds check off an array or `[T]` index (see [unchecked indexing](/language/unchecked-indexing)); it does not unlock anything on this page.
 
 None of it is a language keyword. It lives in the standard-library module `std.sys`, which calls nothing in the C runtime, so a [freestanding](/guides/freestanding) kernel can import it. It covers [memory, volatile and atomic access and addresses](/stdlib/raw), [x86 port I/O](/stdlib/port) and [inline assembly](/stdlib/asm). (The `__builtin_*` names these wrap are the standard library's own and are refused in a program.)
 

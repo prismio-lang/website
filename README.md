@@ -64,21 +64,12 @@ or the docs. Prefer saying what is experimental or missing over leaving it out.
 
 ### Benchmark data
 
-`apps/web/data/results.json` is the output of the compiler repository's benchmark harness
-(`benchmarks/run.py`, run with `prismio bench`). Do not edit it by hand. To refresh it:
-
-```bash
-# in the compiler repository
-prismio bench
-
-# in this repository, with the compiler checked out next to it (../prismio)
-pnpm --filter web sync:benchmarks
-# or point at another checkout
-PRISMIO_REPO=/path/to/prismio pnpm --filter web sync:benchmarks
-```
-
-The script copies the file, makes any absolute path in it repo-relative, and refuses to
-write the copy if a home-directory path is left in it.
+`apps/web/data/summary.json` is the summary the compiler repository's benchmark harness
+(`benchmarks/run.py`, run with `prismio bench`) writes beside its full `results.json`. It has the
+medians, quartiles and verdicts, and none of the per-run samples. The benchmarks page links to the
+full file in the compiler repository. Do not edit the summary by hand. To refresh it, run
+`prismio bench` in the compiler repository and copy `benchmarks/results/summary.json` over
+`apps/web/data/summary.json`.
 
 ## Writing documentation
 

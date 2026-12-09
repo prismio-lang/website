@@ -62,7 +62,7 @@ Open a new terminal afterwards. Keep `bin`, `lib` and `stdlib` together: the com
 | Linux, ARM64 | `prismio-0.3.0-linux-arm64.tar.gz` |
 | Windows, ARM64 | `prismio-0.3.0-windows-arm64.zip` |
 
-The first three are built and tested by the project's CI. **The two ARM64 archives are built and tested on virtual machines instead**, and have had less use, so expect rougher edges there. There is no archive for Intel Macs. Each archive has a `.sha256` beside it, and the install script reads the same files.
+The project's CI builds and tests all five, each on its own platform. The Linux and Windows ARM64 archives are the newest in that matrix and have had less use than the others, so expect rougher edges there. There is no archive for Intel Macs. Each archive has a `.sha256` beside it, and the install script reads the same files.
 
 ## Verify your download
 

@@ -115,28 +115,9 @@ for one release and warn with the replacement. See [inlining](/language/function
 
 ## Unchecked indexing
 
-An index into an `Array<T, N>` or a `[T]` is compared with the length and stops the program when it is out of range.
-`@unchecked` leaves that compare out where you can say why the index is in range, and says so in the code:
-
-| Written | Scope |
-|---|---|
-| `@unchecked` above a function | every array and `[T]` index in its body |
-| `@unchecked` in front of a loop | the loop, its condition included |
-| `unsafe { ... }` | the statements in the block |
-
-```prismio
-@unchecked
-fn firstAtLeast(sorted: [Int], target: Int) -> Int {
-    let mut i = 0
-    while (sorted[i] < target) { i = i + 1 }   // the caller put a value >= target at the end
-    return i
-}
-```
-
-An index out of range inside is **undefined**, as it is in C: it can read or write memory next to the array.
-Nothing else is relaxed: `Vec` indexing, arithmetic and ownership are checked as before, and a call out of the
-scope checks its own indexes. Use it where a measurement says the compare costs something and the reason the index
-is in range is not one the compiler can see (a sentinel in the data, for example).
+An index into an `Array<T, N>` or a `[T]` is compared with the length. `@unchecked` above a function or in front of a
+loop, and `unsafe { ... }` as a statement, leave that compare out. An index out of range there is undefined, as in C.
+See [unchecked indexing](/language/unchecked-indexing) for what stays checked, an example, and when it is worth it.
 
 ## Loop and branch hints
 

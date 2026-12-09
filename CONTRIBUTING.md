@@ -56,7 +56,7 @@ from Markdown with Velite, so `pnpm --filter docs dev` starts both.
 - **Check a claim against the compiler** before you write it, and say plainly when something
   is experimental or missing.
 - **Paste real output.** Every command output on a documentation page comes from a real run.
-- **Do not edit `apps/web/data/results.json` by hand.** It is produced by the benchmark
+- **Do not edit `apps/web/data/summary.json` by hand.** It is produced by the benchmark
   harness; see "Benchmark data" in the README.
 - **Do not hard-code numbers** that the data already provides, such as workload counts.
 

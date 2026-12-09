@@ -137,6 +137,7 @@ export const docsConfig: DocsAppConfig = {
                         { label: "Structs", href: "/language/structs" },
                         { label: "Enums", href: "/language/enums" },
                         { label: "Arrays, vectors and slices", href: "/language/arrays-and-lists" },
+                        { label: "Unchecked indexing · Experimental", href: "/language/unchecked-indexing" },
                         { label: "Optionals", href: "/language/optionals" },
                     ],
                 },
