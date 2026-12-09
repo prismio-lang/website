@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import {ArrowRight, ArrowUpRight, FileText, Gauge} from 'lucide-react';
+import {ArrowRight, ArrowUpRight, Download, FileText, Gauge} from 'lucide-react';
 import HeaderMain from '@/components/HeaderMain';
 import FooterMain from '@prismio/ui/FooterMain';
 import BenchmarkMatrix from '@/components/benchmarks/BenchmarkMatrix';
@@ -288,7 +288,8 @@ export default function BenchmarksPage() {
                             </div>
                             <p className="max-w-2xl text-sm leading-6 text-zinc-400 max-md:text-base max-md:leading-7">
                                 The harness, benchmark sources, unsupported-workload records, and raw checked-in results
-                                are fully open-source. Inspect the source arms, audit the methodology contract, or contribute workloads.
+                                are fully open-source. This page shows the summary; the full results file has every
+                                individual run. Inspect the source arms, audit the methodology contract, or contribute workloads.
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-3">
@@ -300,6 +301,16 @@ export default function BenchmarksPage() {
                             >
                                 Open the suite
                                 <ArrowUpRight size={16} />
+                            </a>
+                            <a
+                                href="https://raw.githubusercontent.com/prismio-lang/prismio/refs/heads/main/benchmarks/results/results.json"
+                                download="prismio-benchmark-results.json"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-white/[0.1] px-5 max-sm:flex-1 text-sm font-medium text-zinc-300 transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                            >
+                                Download full results
+                                <Download size={16} />
                             </a>
                             <Link
                                 href="/roadmap"

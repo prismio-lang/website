@@ -56,7 +56,7 @@ function stepsFor(os: OS): Step[] {
         },
         {
             title: 'Build the first compiler',
-            note: 'Built from the seed, LLVM IR for the compiler committed as bootstrap/seed.ll (and attached to each release), so a machine with no Prismio can start.',
+            note: 'Built from the seed, LLVM IR for an earlier compiler. Git holds only its pin (bootstrap/zstage.json); the script downloads the seed, checks its SHA-256 and caches it, so a machine with no Prismio can start.',
             commands: [win ? 'python tools\\bootstrap.py --seed --out build\\gen0' : 'python3 tools/bootstrap.py --seed --out build/gen0'],
         },
         {
@@ -466,8 +466,8 @@ export default function InstallPage() {
                             <p className="max-w-xl text-sm leading-7 text-zinc-400 max-md:text-base">
                                 Every archive has a <code className="font-mono text-zinc-200">.sha256</code> beside it. The archives are{' '}
                                 <span className="font-semibold text-zinc-200">not signed</span>: the checksum shows the download is intact, not who
-                                made it, so take both from the release page. The ARM64 builds for Linux and Windows are built and tested on virtual
-                                machines rather than in CI, so treat them as less exercised than the x64 and macOS archives.
+                                made it, so take both from the release page. CI builds and tests all five archives on their own platforms; Windows is
+                                the least exercised of them.
                             </p>
                             <a
                                 href={`${REPO}/releases`}

@@ -1,11 +1,26 @@
 import React from 'react';
-import {Binary, Braces, Bug, FileCode2, FileJson2, Link2, PencilRuler, Workflow} from 'lucide-react';
+import {Binary, Braces, Bug, FileCode2, FileJson2, FlaskConical, Link2, PencilRuler, Workflow} from 'lucide-react';
 
 const UMS_SOURCE = `project {
     name = "xefy"
     version = "0.1.0"
     prismio = "0.3.0"
     license = "Apache-2.0"
+}
+
+build {
+    defaultProfile = release
+}
+
+profiles {
+    debug {
+        optimization = none
+        debugInfo = true
+    }
+
+    release {
+        optimization = performance
+    }
 }
 
 targets {
@@ -17,7 +32,8 @@ targets {
 commands {
     command("verify") {
         description = "Acceptance gate"
-        test("xefy")
+        build("xefy")
+        run("xefy")
     }
 }`;
 
@@ -26,10 +42,14 @@ const WORD_CLASS: Record<string, string> = {
     project: 'text-indigo-400 font-medium',
     targets: 'text-indigo-400 font-medium',
     commands: 'text-indigo-400 font-medium',
+    profiles: 'text-indigo-400 font-medium',
     executable: 'text-sky-300 font-medium',
     command: 'text-sky-300 font-medium',
     description: 'text-sky-300',
     build: 'text-sky-300',
+    defaultProfile: 'text-sky-300',
+    optimization: 'text-sky-300',
+    debugInfo: 'text-sky-300',
     run: 'text-sky-300',
     args: 'text-amber-300',
 };
@@ -61,7 +81,12 @@ const TOOLING = [
     {
         icon: PencilRuler,
         title: 'Language server and formatter',
-        copy: 'prismio lsp speaks LSP 3.17 and reports the compiler’s own P#### diagnostics, with hover, go to definition, completion, and semantic tokens. prismio fmt --check gives CI the formatting an editor applies.',
+        copy: 'prismio lsp speaks LSP 3.17 and reports the compiler’s own P#### diagnostics, with hover, go to definition, completion, and semantic tokens. prismio fmt --check gives CI the formatting an editor applies, for source files and for build.ums.',
+    },
+    {
+        icon: FlaskConical,
+        title: 'Tests in the language',
+        copy: 'prismio test runs every @test function in a process of its own. @test(traps: "words") expects a trap, and @expect("P4xxx") states the diagnostic a program must be refused with.',
     },
     {
         icon: Bug,
@@ -100,7 +125,7 @@ export default function AIReady() {
                     <p className="mt-4 text-sm leading-6 text-zinc-400 max-md:text-base max-md:leading-7">
                         <code className="text-zinc-200">build.ums</code> declares project metadata,
                         executable and test targets, dependencies, native link inputs, and
-                        project-defined commands. Prismio finds the nearest manifest and writes
+                        named profiles, and project-defined commands. Prismio finds the nearest manifest and writes
                         profile-specific artifacts under <code className="text-zinc-200">.prismio/build/</code>.
                     </p>
 

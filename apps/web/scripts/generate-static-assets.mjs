@@ -26,6 +26,7 @@ const siteConfig = {
 };
 
 const PRISMIO_VERSION = "0.3.0";
+const PRISMIO_RELEASE_DATE = "2026-12-10"; // keep equal to PRISMIO_RELEASE_DATE in packages/utils/config.ts
 const LLVM_VERSION = "23";
 
 /** The day a page's source last changed in Git (YYYY-MM-DD), or null where there is no history to read. */
@@ -46,7 +47,7 @@ const releaseDates = releaseFiles.map(releaseDate).filter(Boolean).sort();
 const sitePages = [
     { path: "/", priority: 1, changeFrequency: "weekly", lastmod: lastChanged("app/page.tsx", "components/landing", "config/faq.ts") },
     { path: "/install", priority: 0.9, changeFrequency: "monthly", lastmod: lastChanged("app/install") },
-    { path: "/benchmarks", priority: 0.8, changeFrequency: "weekly", lastmod: lastChanged("app/benchmarks", "components/benchmarks", "data/results.json") },
+    { path: "/benchmarks", priority: 0.8, changeFrequency: "weekly", lastmod: lastChanged("app/benchmarks", "components/benchmarks", "data/summary.json") },
     { path: "/roadmap", priority: 0.8, changeFrequency: "weekly", lastmod: lastChanged("app/roadmap") },
     { path: "/releases", priority: 0.7, changeFrequency: "monthly", lastmod: releaseDates.at(-1) ?? null },
     // One page per release file in content/releases.
@@ -71,7 +72,7 @@ try {
 
 > ${siteConfig.description}
 
-Prismio ${PRISMIO_VERSION} was released on 2026-12-10 and is pre-1.0 (0.4.0 comes next and has no date yet): the language and library can still change incompatibly, and it is not production-ready. Install it with: curl -fsSL https://prismio.org/install.sh | sh (macOS and Linux) or from a release archive on GitHub. Pages marked Coming Soon in the documentation describe unimplemented features and must not be presented as accepted syntax.
+Prismio ${PRISMIO_VERSION} was released on ${PRISMIO_RELEASE_DATE} and is pre-1.0 (0.4.0 comes next and has no date yet): the language and library can still change incompatibly, and it is not production-ready. Install it with: curl -fsSL https://prismio.org/install.sh | sh (macOS and Linux) or from a release archive on GitHub. Pages marked Coming Soon in the documentation describe unimplemented features and must not be presented as accepted syntax.
 
 ## Start here
 

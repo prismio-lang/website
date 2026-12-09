@@ -5,6 +5,26 @@ import {Accordion} from "@heroui/react";
 import {ChevronDown} from "lucide-react";
 import {faqItems} from "@/config/faq";
 
+// Commands, flags, modules and file names read as code. Answers stay plain text in faq.json, so the
+// FAQPage JSON-LD and llms.txt carry no markup; this finds the code-like runs when the page renders.
+const CODE = /(curl -fsSL \S+ \| sh|prismio (?:lsp|fmt)|build\.ums|bootstrap\/zstage\.json|--[a-z]+(?:-[a-z]+)*|std\.[a-z]+)/g;
+
+function Answer({text}: {text: string}) {
+    return (
+        <>
+            {text.split(CODE).map((part, i) =>
+                i % 2 === 1 ? (
+                    <code key={i} className="rounded bg-white/[0.07] px-1.5 py-0.5 font-mono text-[0.85em] text-zinc-100">
+                        {part}
+                    </code>
+                ) : (
+                    part
+                ),
+            )}
+        </>
+    );
+}
+
 export default function FAQ() {
     return (
         <section aria-labelledby="faq-heading" className="mx-auto max-w-7xl px-6">
@@ -34,7 +54,7 @@ export default function FAQ() {
                             </Accordion.Heading>
                             <Accordion.Panel>
                                 <Accordion.Body className="max-w-3xl px-5 pb-7 pt-0 max-md:px-0 max-md:pb-6 text-base leading-7 text-zinc-300">
-                                    {answer}
+                                    <Answer text={answer}/>
                                 </Accordion.Body>
                             </Accordion.Panel>
                         </Accordion.Item>

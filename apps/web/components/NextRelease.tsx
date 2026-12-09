@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import {ArrowRight, ArrowUpRight} from 'lucide-react';
+import {RELEASE_DATE_LONG, RELEASE_DATE_SHORT} from '@/lib/release';
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400';
 
@@ -15,8 +16,7 @@ export default function NextRelease() {
     return (
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16 max-md:grid-cols-1 max-md:gap-10">
             <div className="lg:col-span-5">
-                <p className="font-mono text-sm text-indigo-300">Next release</p>
-                <h2 id="next-heading" className="mt-4 text-4xl font-semibold tracking-[-0.035em] text-white md:text-5xl">
+                <h2 id="next-heading" className="text-4xl font-semibold tracking-[-0.035em] text-white md:text-5xl">
                     0.4.0 comes next,{' '}
                     <span className="text-sky-300 whitespace-nowrap max-md:whitespace-normal">no date yet.</span>
                 </h2>
@@ -48,7 +48,7 @@ export default function NextRelease() {
                 {/* Timeline: shipped version, then the planned one */}
                 <div
                     role="img"
-                    aria-label="Prismio 0.3.0 was released on 10 December 2026. Prismio 0.4.0 is planned and has no date yet."
+                    aria-label={`Prismio 0.3.0 was released on ${RELEASE_DATE_LONG}. Prismio 0.4.0 is planned and has no date yet.`}
                     className="flex items-start"
                 >
                     <div className="w-28 shrink-0 sm:w-36 max-sm:w-24">
@@ -56,7 +56,7 @@ export default function NextRelease() {
                             <span className="size-1.5 rounded-full bg-emerald-400"/>
                         </span>
                         <p className="mt-4 font-mono text-2xl font-semibold tracking-tight text-white">0.3.0</p>
-                        <p className="mt-1 text-sm text-zinc-300">10 Dec 2026</p>
+                        <p className="mt-1 text-sm text-zinc-300">{RELEASE_DATE_SHORT}</p>
                         <p className="mt-0.5 text-xs text-emerald-300">Released</p>
                     </div>
 

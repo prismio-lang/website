@@ -1,9 +1,12 @@
-import rawResults from '@/data/results.json';
+import rawResults from '@/data/summary.json';
 
 export interface LanguageRunData {
     elapsed_ns_median: number;
     wall_ns_median: number;
-    elapsed_ns_samples: number[];
+    /** Every run, in `results.json`; the summary drops them for the figures below. */
+    elapsed_ns_samples?: number[];
+    /** Interquartile range over the median, as a fraction. */
+    elapsed_ns_spread?: number;
     peak_rss_bytes_median?: number;
     peak_rss_bytes_samples?: number[];
 }
@@ -73,10 +76,6 @@ export interface BenchmarkItem {
     rustRss: number;
     prismioRssFormatted: string;
 
-    // Raw samples for inspection
-    prismioSamples: number[];
-    cppSamples: number[];
-    rustSamples: number[];
 }
 
 export interface CategorySummary {
@@ -109,6 +108,19 @@ export interface ToolchainData {
         vsRustReductionPct: number;
         vsCppReductionPct: number;
     };
+    peakMemory: {
+        /** Workloads with a peak RSS recorded for Prismio and the other arm. */
+        workloads: number;
+        vsCpp: MemoryComparison;
+        vsRust: MemoryComparison;
+    };
+}
+
+/** Prismio's peak RSS as a multiple of another arm's: above 1 is more memory. */
+export interface MemoryComparison {
+    geomean: number;
+    lowest: {name: string; ratio: number} | null;
+    highest: {name: string; ratio: number} | null;
 }
 
 export interface ParsedBuildCommand {
@@ -490,7 +502,9 @@ export function getBenchmarkDataset(): BenchmarkDataset {
             else lossesVsRust++;
         }
 
-        const jitter = calculateRobustJitter(pSamples, pMed);
+        const jitter = pSamples.length > 1
+            ? calculateRobustJitter(pSamples, pMed)
+            : (prismioLang?.elapsed_ns_spread !== undefined ? prismioLang.elapsed_ns_spread * 100 : null);
 
         const item: BenchmarkItem = {
             name: b.name,
@@ -521,9 +535,6 @@ export function getBenchmarkDataset(): BenchmarkDataset {
             cppRss: cppLang?.peak_rss_bytes_median ?? 0,
             rustRss: rustLang?.peak_rss_bytes_median ?? 0,
             prismioRssFormatted: formatBytes(prismioLang?.peak_rss_bytes_median ?? 0),
-            prismioSamples: pSamples,
-            cppSamples: cSamples,
-            rustSamples: rSamples,
         };
 
         if (isElimination) {
@@ -655,6 +666,20 @@ export function getBenchmarkDataset(): BenchmarkDataset {
         ? ((cppBinaryBytes - prismioBinaryBytes) / cppBinaryBytes) * 100
         : 0;
 
+    const memoryAgainst = (other: 'cppRss' | 'rustRss'): MemoryComparison => {
+        const ratios = processedBenchmarks
+            .filter((b) => b.prismioRss > 0 && b[other] > 0)
+            .map((b) => ({name: b.name, ratio: b.prismioRss / b[other]}));
+        if (ratios.length === 0) return {geomean: 0, lowest: null, highest: null};
+        const sorted = [...ratios].sort((x, y) => x.ratio - y.ratio);
+        return {
+            geomean: calculateGeomean(ratios.map((r) => r.ratio)),
+            lowest: sorted[0]!,
+            highest: sorted[sorted.length - 1]!,
+        };
+    };
+    const memoryWorkloads = processedBenchmarks.filter((b) => b.prismioRss > 0 && b.cppRss > 0 && b.rustRss > 0).length;
+
     const toolchain: ToolchainData = {
         compileTime: {
             prismio: { raw: prismioCompileNs, formatted: (prismioCompileNs / 1e9).toFixed(2) + ' s' },
@@ -669,6 +694,11 @@ export function getBenchmarkDataset(): BenchmarkDataset {
             rust: { raw: rustBinaryBytes, formatted: (rustBinaryBytes / 1024).toFixed(0) + ' KB' },
             vsRustReductionPct: vsRustBinaryReductionPct,
             vsCppReductionPct: vsCppBinaryReductionPct,
+        },
+        peakMemory: {
+            workloads: memoryWorkloads,
+            vsCpp: memoryAgainst('cppRss'),
+            vsRust: memoryAgainst('rustRss'),
         },
     };
 

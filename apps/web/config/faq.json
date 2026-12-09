@@ -9,7 +9,7 @@
   },
   {
     "question": "Is the Prismio compiler written in Prismio?",
-    "answer": "Yes. A target-neutral LLVM IR seed breaks the initial bootstrapping cycle: it is committed in the compiler repository as bootstrap/seed.ll and also attached to each release as prismio-seed-<version>.ll. Later generations compile the Prismio compiler source. The repository checks multiple generations and fixed points."
+    "answer": "Yes. A target-neutral LLVM IR seed breaks the initial bootstrapping cycle. Git holds only bootstrap/zstage.json, which pins the seed by SHA-256 and size; the seed itself is downloaded from a mirror and checked against that hash. Later generations compile the Prismio compiler source. The repository checks multiple generations and fixed points."
   },
   {
     "question": "Does Prismio use garbage collection?",
@@ -20,12 +20,16 @@
     "answer": "Run curl -fsSL https://prismio.org/install.sh | sh, or build from source at github.com/prismio-lang/prismio. The install page lists supported platforms."
   },
   {
+    "question": "Which editors does Prismio support?",
+    "answer": "VS Code and the JetBrains IDEs have official extensions. The compiler also ships its own language server, prismio lsp, so any editor that speaks LSP gets diagnostics as you type, completion, hover and go to definition. prismio fmt formats source and build.ums files."
+  },
+  {
     "question": "Does Prismio interoperate with C?",
     "answer": "Yes. Prismio code can call C functions and pass C structs directly, and a build.ums manifest can compile your own C sources and link libraries into a program."
   },
   {
     "question": "Which platforms does Prismio run on?",
-    "answer": "macOS on Apple silicon, Linux on x64 and ARM64, and Windows on x64 and ARM64. CI builds and tests macOS arm64, Linux x64 and Windows x64; the two ARM64 archives are built and tested on virtual machines. Windows is the least exercised platform."
+    "answer": "macOS on Apple silicon, Linux on x64 and ARM64, and Windows on x64 and ARM64. CI builds and tests each of the five release archives on its own platform. Windows is the least exercised of them."
   },
   {
     "question": "Can I write a kernel or bare-metal code in Prismio?",

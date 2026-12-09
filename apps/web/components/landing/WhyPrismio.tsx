@@ -1,7 +1,7 @@
 import React from 'react';
 import Terminal, {type TerminalLine} from './Terminal';
 
-// Output below is real: it was captured from the compiler for the hero's sample program, then shortened.
+// Output below is real: it was captured from the compiler for the hero's sample program (with a main that prints), then shortened.
 const STEPS: {
     title: string;
     copy: string;
@@ -34,12 +34,18 @@ const STEPS: {
     {
         title: 'Check the emitted program',
         copy: 'Run the real binary against verifier shims that report allocations, releases, leaks, and invalid releases without changing the program’s code generation decisions.',
-        lines: [{text: 'prismio build main.psm --verify', kind: 'cmd'}],
+        lines: [
+            {text: 'prismio build main.psm --verify', kind: 'cmd'},
+            {text: './main', kind: 'cmd'},
+            {text: '7'},
+            {text: 'aif-verify: 1 allocated, 1 released, 0 leaked, 0 violation(s)'},
+        ],
     },
 ];
 
 const FACTS = [
     {term: 'T0–T4b', detail: 'Graded storage tiers, not one allocation strategy. What each tier means can still change.'},
+    {term: 'PIR', detail: 'New in 0.3: a middle IR that runs on every build and closes leaks that code generation alone missed. It generates no code.'},
     {term: '1.2 Draft', detail: 'The current AIF policy. It is not a stable contract between compilers.'},
 ];
 

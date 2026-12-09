@@ -315,8 +315,8 @@ export default function BenchmarkMatrix({ benchmarks, categories }: BenchmarkMat
                             <SortTh col="name" label="Workload" align="left" className="py-4 pl-6 pr-4 text-left" {...sortProps} />
                             <SortTh col="category" label="Category" align="left" className="px-4 py-4 text-left" {...sortProps} />
                             <SortTh col="prismio" label="Prismio" tone="text-purple-300" dot="bg-purple-400" className="px-4 py-4 text-right" {...sortProps} />
-                            <SortTh col="cpp" label="C++20 (-O3)" tone="text-sky-300" dot="bg-sky-400" className="px-4 py-4 text-right" {...sortProps} />
-                            <SortTh col="rust" label="Rust (opt-3)" tone="text-orange-300" dot="bg-orange-400" className="px-4 py-4 text-right" {...sortProps} />
+                            <SortTh col="cpp" label="C++" tone="text-sky-300" dot="bg-sky-400" className="px-4 py-4 text-right" {...sortProps} />
+                            <SortTh col="rust" label="Rust" tone="text-orange-300" dot="bg-orange-400" className="px-4 py-4 text-right" {...sortProps} />
                             <SortTh col="vs-cpp" label="vs C++" tone="text-sky-300" dot="bg-sky-400" className="px-4 py-4 text-right" {...sortProps} />
                             <SortTh col="vs-rust" label="vs Rust" tone="text-orange-300" dot="bg-orange-400" className="px-4 py-4 text-right" {...sortProps} />
                             <th scope="col" className="py-4 pr-6 text-right max-md:hidden">Details</th>
@@ -475,21 +475,6 @@ export default function BenchmarkMatrix({ benchmarks, categories }: BenchmarkMat
                                                                         </div>
                                                                     </div>
                                                                 </div>
-
-                                                                <div className="border-t border-white/[0.06] pt-2 text-xs text-zinc-400 flex items-center justify-between">
-                                                                    <span className="text-zinc-400">Jitter (MAD):</span>
-                                                                    <span className="font-mono text-zinc-300">{item.stabilityText}</span>
-                                                                </div>
-
-                                                                <div className="space-y-1">
-                                                                    <div className="text-zinc-400 text-xs uppercase tracking-wider">Samples ({item.prismioSamples.length} runs)</div>
-                                                                    <div className="font-mono text-xs text-zinc-400 break-words leading-relaxed">
-                                                                        {item.prismioSamples.map((s) => {
-                                                                            const isMedian = s === item.prismioNs;
-                                                                            return isMedian ? `${formatDuration(s)}*` : formatDuration(s);
-                                                                        }).join(', ')}
-                                                                    </div>
-                                                                </div>
                                                             </div>
 
                                                             {/* Clang++ */}
@@ -513,21 +498,6 @@ export default function BenchmarkMatrix({ benchmarks, categories }: BenchmarkMat
                                                                         </div>
                                                                     </div>
                                                                 </div>
-
-                                                                <div className="border-t border-white/[0.06] pt-2 text-xs text-zinc-400 flex items-center justify-between">
-                                                                    <span className="text-zinc-400">Dialect:</span>
-                                                                    <span className="font-mono text-zinc-300">C++20</span>
-                                                                </div>
-
-                                                                <div className="space-y-1">
-                                                                    <div className="text-zinc-400 text-xs uppercase tracking-wider">Samples ({item.cppSamples.length} runs)</div>
-                                                                    <div className="font-mono text-xs text-zinc-400 break-words leading-relaxed">
-                                                                        {item.cppSamples.map((s) => {
-                                                                            const isMedian = s === item.cppNs;
-                                                                            return isMedian ? `${formatDuration(s)}*` : formatDuration(s);
-                                                                        }).join(', ')}
-                                                                    </div>
-                                                                </div>
                                                             </div>
 
                                                             {/* Rust */}
@@ -549,21 +519,6 @@ export default function BenchmarkMatrix({ benchmarks, categories }: BenchmarkMat
                                                                         <div className="font-mono text-sm font-semibold text-zinc-200 mt-0.5">
                                                                             {formatBytes(item.rustRss)}
                                                                         </div>
-                                                                    </div>
-                                                                </div>
-
-                                                                <div className="border-t border-white/[0.06] pt-2 text-xs text-zinc-400 flex items-center justify-between">
-                                                                    <span className="text-zinc-400">Edition:</span>
-                                                                    <span className="font-mono text-zinc-300">Rust 2021</span>
-                                                                </div>
-
-                                                                <div className="space-y-1">
-                                                                    <div className="text-zinc-400 text-xs uppercase tracking-wider">Samples ({item.rustSamples.length} runs)</div>
-                                                                    <div className="font-mono text-xs text-zinc-400 break-words leading-relaxed">
-                                                                        {item.rustSamples.map((s) => {
-                                                                            const isMedian = s === item.rustNs;
-                                                                            return isMedian ? `${formatDuration(s)}*` : formatDuration(s);
-                                                                        }).join(', ')}
                                                                     </div>
                                                                 </div>
                                                             </div>

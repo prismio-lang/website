@@ -26,7 +26,7 @@ const LINKS = [
 const FACTS = [
     {label: 'License', value: 'Apache-2.0'},
     {label: 'Development', value: 'In the open on GitHub'},
-    {label: 'CI', value: 'Linux, macOS, Windows'},
+    {label: 'CI', value: '5 platforms, x64 and ARM64'},
 ];
 
 export default function CommunityNote() {

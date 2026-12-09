@@ -103,7 +103,7 @@ export default function BenchmarkTeaser() {
 
             {/* The key supporting facts stay compact on the homepage. */}
             <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3 text-sm">
-                {facts.slice(0, 2).map((fact) => (
+                {facts.map((fact) => (
                     <div key={fact.label} className="flex items-baseline gap-2">
                         <dt className="text-zinc-400">{fact.label}</dt>
                         <dd className="font-mono font-semibold text-white">{fact.value}</dd>

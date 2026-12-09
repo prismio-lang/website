@@ -9,7 +9,6 @@ import AIReady from "@/components/landing/AIReady";
 import EditorSupport from "@/components/landing/EditorSupport";
 import CommunityNote from "@/components/landing/CommunityNote";
 import FAQ from "@/components/landing/FAQ";
-import NextRelease from "@/components/NextRelease";
 import CTA from "@/components/landing/CTA";
 import {JsonLd} from "@/components/json-ld";
 import {faqStructuredData, prismioEntityData} from "@/config/structured-data";
@@ -47,9 +46,6 @@ export default function LandingPage() {
                 <AIReady />
                 <EditorSupport />
                 <CommunityNote />
-                <section aria-labelledby="next-heading" className="mx-auto max-w-7xl px-6 py-24 max-md:py-16">
-                    <NextRelease />
-                </section>
                 <CTA />
                 <FAQ />
             </main>

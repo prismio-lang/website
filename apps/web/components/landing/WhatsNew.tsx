@@ -1,31 +1,32 @@
 import React from 'react';
 import Link from 'next/link';
 import {ArrowRight} from 'lucide-react';
+import {RELEASE_DATE_LONG} from '@/lib/release';
 
 const CHANGES = [
     {
         title: 'Data that reads the way you think of it',
-        copy: 'Nested structs, tuples and destructuring let: let Point { x, y } = p, and let (a, b) = t.',
+        copy: 'Nested structs, tuples and destructuring let: let Point { x, y } = p, and let (a, b) = t. Type aliases, field defaults and P { x: 5, ..p } cut the rest of the ceremony.',
     },
     {
-        title: 'Less boilerplate around failure',
-        copy: 'if and match give values, ? returns early on an error, and if let, while let and let ... else take a value where you test for it.',
+        title: 'Memory safety you can rely on',
+        copy: 'Every index into a [T] is checked, a Slice cannot outlive what it views, drop takes only a name that owns its value, free consumes its block, and borrow fields hold what the caller owns. A --verify build stops a use after free. Several of these are breaking, and the release notes list each one.',
     },
     {
-        title: 'A larger match',
-        copy: 'Guards, range and string patterns, patterns inside a variant, and no parentheses around the value.',
+        title: 'Functions as values, and the operators to match',
+        copy: 'fn(A) -> R in fields and returns, named and default arguments, operators through impl Add, and @derive(Eq, Display, Copy, Ord).',
     },
     {
-        title: 'Maps and sets around owned values',
-        copy: 'm[key] = value, upsert, modify and getOrInsert, and set algebra on HashSet.',
+        title: 'Tests and escape hatches in the language',
+        copy: '@test runs each function in its own process and @expect states the diagnostic a program must be refused with. @unchecked and unsafe { } drop the bounds check for one function or loop, and nowhere else.',
+    },
+    {
+        title: 'Maps, sets and a reorganised library',
+        copy: 'm[key] = value, upsert, modify and getOrInsert, set algebra on HashSet, lazy iterators, std.random and checked arithmetic. Imports follow the domain; breaking changes are in the release notes.',
     },
     {
         title: 'Profiles of your own',
-        copy: 'build.ums names its own profiles, defaultProfile = release picks one, and prismio fmt lays the manifest out.',
-    },
-    {
-        title: 'A reorganised standard library',
-        copy: 'Imports follow the domain, with lazy iterators, std.random and checked arithmetic. Breaking changes are listed in the release notes.',
+        copy: 'build.ums names its own profiles, defaultProfile = release picks one, prismio fmt lays the manifest out, and a build skips a target whose inputs are unchanged.',
     },
 ];
 
@@ -34,7 +35,7 @@ export default function WhatsNew() {
         <section aria-labelledby="new-heading" className="mx-auto max-w-7xl px-6 pb-24 max-md:pb-16">
             <div className="grid gap-12 border-t border-white/[0.1] pt-20 lg:grid-cols-12 lg:gap-16 max-md:gap-6 max-md:pt-14">
                 <div className="lg:col-span-4">
-                    <p className="font-mono text-sm text-indigo-300">0.3.0 · 10 December 2026</p>
+                    <p className="font-mono text-sm text-indigo-300">0.3.0 · {RELEASE_DATE_LONG}</p>
                     <h2 id="new-heading" className="mt-4 text-4xl font-semibold tracking-[-0.035em] text-white md:text-5xl">
                         What’s new in 0.3.
                     </h2>
