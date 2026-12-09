@@ -29,7 +29,7 @@ export default function ReleasesPage() {
                     <li key={release.version}>
                         <Link
                             href={`/releases/${release.version}`}
-                            className={`group block rounded-3xl border border-white/[0.08] bg-[#0c0c0e]/70 p-7 backdrop-blur-xl transition-colors hover:border-white/20 hover:bg-white/[0.04] ${FOCUS}`}
+                            className={`group block rounded-3xl border border-white/[0.08] bg-[#0c0c0e]/70 ${i === 0 ? "p-7" : "px-7 py-5"} backdrop-blur-xl transition-colors hover:border-white/20 hover:bg-white/[0.04] ${FOCUS}`}
                         >
                             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                                 <h2 className="text-2xl font-semibold tracking-[-0.03em] text-white">{release.title}</h2>
@@ -41,12 +41,19 @@ export default function ReleasesPage() {
                                 <time dateTime={release.date} className="font-mono text-sm text-zinc-400 sm:ml-auto">
                                     {formatDate(release.date)}
                                 </time>
+                                {i > 0 && (
+                                    <ArrowUpRight size={16} aria-hidden className="text-zinc-500 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-sky-300" />
+                                )}
                             </div>
-                            <p className="mt-3 max-w-2xl text-sm leading-7 text-zinc-400">{release.summary}</p>
-                            <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-sky-300">
-                                Read the notes
-                                <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                            </span>
+                            {i === 0 && (
+                                <>
+                                    <p className="mt-3 max-w-2xl text-sm leading-7 text-zinc-400">{release.summary}</p>
+                                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-sky-300">
+                                        Read the notes
+                                        <ArrowUpRight size={14} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                    </span>
+                                </>
+                            )}
                         </Link>
                     </li>
                 ))}

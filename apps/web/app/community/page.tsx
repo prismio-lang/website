@@ -1,6 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
-import {ArrowRight, ArrowUpRight, BookOpen, Bug, FileText, Rocket, ShieldCheck} from 'lucide-react';
+import {ArrowUpRight, BookOpen, Bug, FileText, ListChecks, Rocket, ShieldCheck} from 'lucide-react';
 import HeaderMain from '@/components/HeaderMain';
 import DiscordIcon from '@/components/icons/DiscordIcon';
 import GithubIcon from '@/components/icons/GithubIcon';
@@ -60,8 +59,14 @@ const START_HERE = [
     {
         icon: Bug,
         title: 'Pick a good first issue',
-        copy: 'Small, well-scoped tasks for people new to the codebase.',
+        copy: 'Small, well-scoped tasks for people new to the codebase. Issues labelled help wanted are work the maintainers would like a hand with.',
         href: `${REPO}/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22`,
+    },
+    {
+        icon: ListChecks,
+        title: 'Read the known issues',
+        copy: 'What is open in the compiler, with a reproducer for most entries. A good place to find something to fix.',
+        href: `${REPO}/blob/main/docs/KNOWN_ISSUES.md`,
     },
     {
         icon: ShieldCheck,
@@ -95,10 +100,10 @@ const AREAS = [
     },
     {
         title: 'Editor support',
-        path: 'jetbrains-plugin · prismio-tmlanguage',
-        copy: 'The JetBrains plugin and the TextMate grammar used for syntax highlighting.',
-        href: 'https://github.com/prismio-lang/jetbrains-plugin',
-        label: 'Open the plugin',
+        path: 'vscode-plugin · jetbrains-plugin · prismio-tmlanguage',
+        copy: 'The VS Code extension and the JetBrains plugin, both clients of the compiler\'s language server, and the TextMate grammar used for syntax highlighting.',
+        href: 'https://github.com/prismio-lang/vscode-plugin',
+        label: 'Open the VS Code plugin',
     },
 ];
 
@@ -124,7 +129,7 @@ export default function CommunityPage() {
 
             <HeaderMain />
 
-            <main className="relative z-10 mx-auto max-w-7xl px-6 pt-20 pb-0 md:pt-28 md:pb-0 max-md:px-5 max-md:pt-12">
+            <main className="relative z-10 mx-auto max-w-7xl px-6 pb-28 pt-20 md:pt-28 max-md:px-5 max-md:pb-16 max-md:pt-12">
                 {/* Hero */}
                 <section className="border-b border-white/[0.08] pb-20 max-md:pb-16">
                     <h1 className="max-w-4xl text-4xl font-semibold leading-[1.05] tracking-[-0.04em] text-white sm:text-5xl md:text-6xl">
@@ -135,27 +140,6 @@ export default function CommunityPage() {
                         Prismio is developed on GitHub, with a Discord server for questions and conversation.
                         Both are open to everyone: report a bug, ask a question, or send a patch.
                     </p>
-                    <div className="mt-8 flex flex-wrap gap-3">
-                        <a
-                            href={DISCORD_INVITE_LINK}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#5865F2] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#4752c4] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 max-sm:min-h-12 max-sm:w-full"
-                        >
-                            <DiscordIcon size={16} />
-                            Join Discord
-                        </a>
-                        <a
-                            href={REPO}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 max-sm:min-h-12 max-sm:w-full"
-                        >
-                            <GithubIcon size={16} />
-                            GitHub
-                            <ArrowUpRight size={13} className="opacity-60" />
-                        </a>
-                    </div>
                 </section>
 
                 {/* Where to talk */}
@@ -261,7 +245,7 @@ export default function CommunityPage() {
                 </section>
 
                 {/* How a change lands */}
-                <section aria-labelledby="flow-heading" className="border-b border-white/[0.08] py-24 max-md:py-16">
+                <section aria-labelledby="flow-heading" className="pt-24 max-md:pt-16">
                     <h2 id="flow-heading" className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
                         How a change lands.
                     </h2>
@@ -291,36 +275,6 @@ export default function CommunityPage() {
                             .
                         </span>
                     </p>
-                </section>
-
-                {/* Closing CTA */}
-                <section className="pt-28 text-center max-md:pt-20">
-                    <div className="mx-auto max-w-3xl space-y-6">
-                        <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                            Rather just try it first?
-                        </h2>
-                        <p className="mx-auto max-w-xl text-base text-zinc-400">
-                            Install Prismio, write something small, and report where it broke.
-                        </p>
-                        <div className="flex flex-wrap items-center justify-center gap-4 pt-4 max-sm:gap-3">
-                            <Link
-                                href="/install"
-                                className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-black transition-colors hover:bg-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 max-sm:w-full max-sm:justify-center"
-                            >
-                                Install Prismio
-                                <ArrowRight size={15} />
-                            </Link>
-                            <a
-                                href="https://docs.prismio.org"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 rounded-full border border-white/15 px-7 py-3.5 text-sm font-medium text-white transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 max-sm:w-full max-sm:justify-center"
-                            >
-                                Read the docs
-                                <ArrowUpRight size={14} className="opacity-60" />
-                            </a>
-                        </div>
-                    </div>
                 </section>
             </main>
 

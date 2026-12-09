@@ -41,6 +41,12 @@
         "type": "bank",
         "address": "Bank details will be provided directly to FOSS United upon grant approval.",
         "description": "Bank account for receiving grant disbursements. Account and branch details will be provided directly to FOSS United upon grant approval."
+      },
+      {
+        "guid": "github-sponsors",
+        "type": "payment-provider",
+        "address": "https://github.com/sponsors/prismio-lang",
+        "description": "Monthly and one-time sponsorship through GitHub Sponsors."
       }
     ],
     "plans": [

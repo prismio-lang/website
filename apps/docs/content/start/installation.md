@@ -133,49 +133,59 @@ cd prismio
 
 If you are using a source archive or an existing checkout, verify that it corresponds to the documentation version shown at the top of this page. The `main` branch can move ahead of the 0.3.0 reference.
 
-### macOS and Linux (from source)
+### Build with an installed Prismio
+
+With a release installed (the sections above), two commands build the compiler from your checkout:
 
 ```bash
 python3 tools/setup.py
-python3 tools/bootstrap.py --seed --out build/prismio
-./build/prismio --version
+prismio build
 ```
 
-`tools/setup.py` first checks the machine: your Python, the free disk space, and the system C toolchain, which it tests by compiling and linking a small program rather than looking for a file name. It then runs `tools/setup_llvm.py`, which downloads the pinned LLVM into `third_party/llvm` and prepares it. The archive is over a gigabyte, and it is downloaded once: running the script again finds the prepared copy and does nothing. Python is the one prerequisite you install yourself. If the C toolchain is missing, the script says what to install, and `python3 tools/setup.py --install-system-deps` installs it for you after asking (`--yes` skips the question; `--check` only reports). `tools/bootstrap.py --seed` begins with the seed, target-neutral LLVM IR for the compiler. The seed is not committed to git: `bootstrap/zstage.json` pins it, and the script downloads it from a mirror or uses the copy cached on your machine. It writes a self-hosted compiler to the requested output path.
+On Windows, run them from PowerShell with `python` if that is how Python is registered. They are the same commands on every platform.
 
-The output path may be absolute or repository-relative. Keep generation binaries under `build/` while developing so they remain separate from source.
+`tools/setup.py` first checks the machine: your Python, the free disk space, and the system C toolchain, which it tests by compiling and linking a small program rather than looking for a file name. It then runs `tools/setup_llvm.py`, which downloads the pinned LLVM into `third_party/llvm` and prepares it. The archive is over a gigabyte and is downloaded once: running the script again finds the prepared copy and does nothing. Python is the one prerequisite you install yourself. If the C toolchain is missing, the script says what to install, and `python3 tools/setup.py --install-system-deps` installs it after asking (`--yes` skips the question; `--check` only reports).
 
-**That binary is not yet an installation.** It can compile the compiler — bootstrap builds the runtime from repository sources — but it cannot compile an ordinary program, because a program links the runtime as installed bitcode that has to sit beside the executable. Building one with a bare generation reports:
+`prismio build` has the installed compiler build this checkout into its own compiler, `.prismio/build/release/prismio`, called the project host. It is a complete toolchain: the runtime and the standard library are built beside it. From then on, `prismio` run inside the checkout forwards to the host. The installed compiler reads only the first `toolchain` block of `build.ums`, so syntax added since your release is handled by the host.
+
+```bash
+prismio --version
+```
+
+### Check that it reproduces itself
+
+A compiler that links may only have linked because the old one built it. One command builds three generations and compares them:
+
+```bash
+prismio bootstrap
+```
+
+It builds `build/gen0` to `build/gen2`, and fails with `no fixed point` if gen1 and gen2 emit different IR. Add `--promote` to make gen2 this checkout's compiler. A generation under `build/` is a bare compiler: it can build the compiler, but it cannot compile an ordinary program until it is promoted or packaged, because a program links the runtime as bitcode installed beside the executable. Building one with a bare generation reports:
 
 ```text
 ERROR: Prismio installation is incomplete or corrupted.
-       Missing runtime module: lib/runtime/lang_runtime.bc
+       Missing runtime module: lib/runtime/*.bc
        Reinstall Prismio and try again.
 ```
 
-Assemble the toolchain to fix that.
+### With no Prismio on the machine
 
-### Windows (from source)
-
-```powershell
-python tools/setup.py
-python tools/bootstrap.py --seed --out build/prismio.exe
-./build/prismio.exe --version
-```
-
-Run the commands from PowerShell. `tools/bootstrap.py` is the same script on every platform.
-
-An installed binary should report Prismio `0.3.0` and LLVM `23.1.5`.
-
-### Assemble the toolchain
-
-Packaging turns the bootstrapped binary into a complete toolchain: the compiler, the runtime compiled to LLVM bitcode, and the standard library compiled to PLIB artifacts.
+On a platform with no release, or a machine with no Prismio at all, build the first compiler from the seed:
 
 ```bash
-python3 tools/package.py --compiler build/prismio --out dist/Prismio
+python3 tools/setup.py
+python3 tools/bootstrap_chain.py --promote
 ```
 
-That writes a self-contained prefix:
+The seed is target-neutral LLVM IR for an earlier compiler. It is not committed to git: `bootstrap/zstage.json` pins it by SHA-256, and the script downloads it from a mirror, checks it, and caches it per user in `~/.cache/prismio/stage0/`. The script builds gen0 to gen2 from it, then `--promote` installs gen2 as this checkout's compiler, after which `prismio build` works inside the checkout as above.
+
+### Package a toolchain
+
+`tools/package.py` turns a compiler into a self-contained prefix: the compiler, the runtime compiled to LLVM bitcode, and the standard library compiled to PLIB artifacts. This is what a release archive holds.
+
+```bash
+python3 tools/package.py --compiler build/gen2 --out dist/Prismio
+```
 
 ```text
 dist/Prismio/
@@ -189,13 +199,7 @@ On Windows, `bin/` also holds `LLVM-C.dll`, the one LLVM library the compiler lo
 
 **The prefix needs no LLVM on the machine it runs on.** On macOS and Linux, LLVM is linked into the compiler itself. It optimizes your program and generates machine code without starting another process. The only thing it runs is the system's linker, which links the finished object against the C library: `cc` on macOS and Linux, and on Windows the `link.exe` from Visual Studio, which the compiler finds by itself. You do not need to open a developer prompt. Set `PRISMIO_CC` to use a different linker driver. On macOS the driver is consulted once and `ld` is run directly after that; `PRISMIO_LINK_CACHE=0` always goes through the driver.
 
-The prefix moves as a unit — the compiler locates everything relative to its own executable, with no hardcoded installation path — so you can copy or rename `dist/Prismio` freely. What you cannot do is copy `bin/prismio` on its own; see [Toolchain layout](/compiler/toolchain-layout).
-
-### Put the compiler on your path
-
-Link `dist/Prismio/bin/prismio` into a user-owned tools directory already present on `PATH`, or add that `bin` directory to `PATH`. A symlink is fine — the compiler resolves its own real location before looking for `lib/` and `stdlib/`.
-
-Do **not** copy `bin/prismio` out of the prefix on its own. It resolves its runtime and standard library relative to itself, so a lone copy is a compiler that cannot build anything.
+The prefix moves as a unit — the compiler locates everything relative to its own executable, with no hardcoded installation path — so you can copy or rename `dist/Prismio` freely, and link `dist/Prismio/bin/prismio` into a tools directory on your `PATH`. What you cannot do is copy `bin/prismio` on its own; see [Toolchain layout](/compiler/toolchain-layout). `prismio release` builds the archive and its `.sha256` for your host.
 
 Confirm which executable your shell finds:
 
@@ -203,19 +207,9 @@ Confirm which executable your shell finds:
 prismio --version
 ```
 
-`--version` reports the compiler and standard-library locations it resolved, which is the quickest way to see that a prefix is intact.
+`--version` reports the compiler and standard-library locations it resolved, which is the quickest way to see that a prefix is intact. During compiler development, prefer an explicit path such as `./build/gen2` or the project host, so an older installed `prismio` cannot build a new generation by accident. An installed binary should report Prismio `0.3.0` and LLVM `23.1.5`.
 
-During compiler development, prefer an explicit path such as `./build/prismio`. That prevents an older globally discoverable binary from accidentally building a new generation.
-
-### Verify the toolchain
-
-Build a second generation with the compiler you just created. A successful self-host confirms that the executable can compile the current source tree.
-
-```bash
-python3 tools/bootstrap.py --compiler build/prismio --out build/prismio-next
-```
-
-Then compile a minimal program with the **packaged** compiler. Write the program from [Hello, Prismio](/start/hello-world) to a local `.psm` file first:
+To check the toolchain end to end, write the program from [Hello, Prismio](/start/hello-world) to a local `.psm` file and run it with the packaged compiler:
 
 ```bash
 dist/Prismio/bin/prismio run hello.psm
@@ -225,7 +219,7 @@ dist/Prismio/bin/prismio run hello.psm
 
 ### Upgrade or switch versions of a source build
 
-A source build has no in-place update command. Check out the desired compiler revision, rerun `tools/setup.py` (it only downloads when the pinned version has changed), and bootstrap a new output binary. Keep the old binary until the new generation passes `--version`, a self-host, and the regression tests relevant to your project.
+A source build has no in-place update command. Check out the desired compiler revision, rerun `tools/setup.py` (it only downloads when the pinned version has changed), and run `prismio build` and `prismio bootstrap` again. Keep the old binary until the new generation passes `--version`, a self-host, and the regression tests relevant to your project.
 
 Documentation versions are designed to remain separately addressable. Always compare the page version with the compiler output before relying on experimental AIF behavior or ABI details.
 

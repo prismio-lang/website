@@ -185,51 +185,6 @@ export default function TeamPage() {
                     </div>
                 </section>
 
-                {/* Where the work is */}
-                <section className="border-b border-white/[0.08] py-24 max-md:py-16">
-                    <div className="max-w-3xl">
-                        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
-                            Where the work is.
-                        </h2>
-                        <p className="mt-4 text-base leading-7 text-zinc-400">
-                            Every part of the toolchain is written and maintained by one person today. This is
-                            what exists in 0.3 and what doesn&apos;t, which is also where outside contributions
-                            help most.
-                        </p>
-                    </div>
-
-                    <div className={`${CARD} mt-12 overflow-hidden max-md:mt-8`}>
-                        <div className="hidden grid-cols-12 gap-8 border-b border-white/[0.08] px-8 py-4 text-xs font-medium uppercase tracking-wider text-zinc-400 md:grid">
-                            <span className="col-span-3">Area</span>
-                            <span className="col-span-5">What exists</span>
-                            <span className="col-span-4">What&apos;s missing</span>
-                        </div>
-
-                        <dl className="divide-y divide-white/[0.08]">
-                            {AREAS.map(({area, today, missing, tone}) => (
-                                <div key={area} className="grid gap-3 px-8 py-6 md:grid-cols-12 md:gap-8 max-md:px-5">
-                                    <dt className="flex items-start gap-2.5 text-sm font-semibold text-white md:col-span-3 max-md:text-base">
-                                        <span aria-hidden className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full max-md:mt-2 ${tone}`} />
-                                        {area}
-                                    </dt>
-                                    <dd className="text-sm leading-6 text-zinc-300 md:col-span-5 max-md:text-base max-md:leading-7">
-                                        <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-zinc-400 md:hidden">
-                                            What exists
-                                        </span>
-                                        {renderCode(today)}
-                                    </dd>
-                                    <dd className="text-sm leading-6 text-zinc-400 md:col-span-4 max-md:text-base max-md:leading-7">
-                                        <span className="mb-1 block text-xs font-medium uppercase tracking-wider text-zinc-400 md:hidden">
-                                            What&apos;s missing
-                                        </span>
-                                        {renderCode(missing)}
-                                    </dd>
-                                </div>
-                            ))}
-                        </dl>
-                    </div>
-                </section>
-
                 {/* CTA */}
                 <section className="pt-20 md:pt-28 text-center max-md:pt-16">
                     <div className="mx-auto max-w-3xl space-y-6">

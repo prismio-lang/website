@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import {ArrowRight} from 'lucide-react';
 import {getBenchmarkDataset} from '@/lib/benchmarks';
+import ArchitectureNote from '@/components/ArchitectureNote';
 
 export default function BenchmarkTeaser() {
     const data = getBenchmarkDataset();
@@ -133,6 +134,8 @@ export default function BenchmarkTeaser() {
                 Featured medians are from the latest checked-in {runs}-run result set ({data.formattedDate}). Results vary by
                 machine and toolchain.
             </p>
+
+            <ArchitectureNote className="mt-8"/>
         </section>
     );
 }

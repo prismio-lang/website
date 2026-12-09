@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {ArrowRight, ArrowUpRight, Download, FileText, Gauge} from 'lucide-react';
 import HeaderMain from '@/components/HeaderMain';
 import FooterMain from '@prismio/ui/FooterMain';
+import ArchitectureNote from '@/components/ArchitectureNote';
 import BenchmarkMatrix from '@/components/benchmarks/BenchmarkMatrix';
 import UnsupportedCatalog from '@/components/benchmarks/UnsupportedCatalog';
 import BenchmarkMethodology from '@/components/benchmarks/BenchmarkMethodology';
@@ -278,6 +279,8 @@ export default function BenchmarksPage() {
                     environment={data.environment}
                 />
 
+                <ArchitectureNote/>
+
                 {/* Reproduction Call to Action */}
                 <section className="border-t border-white/[0.09] pt-16 max-md:pt-12">
                     <div className="grid gap-8 rounded-2xl bg-[#0b0c10] p-7 ring-1 ring-white/[0.08] lg:grid-cols-[1fr_auto] lg:items-center md:p-10 max-md:p-6">
@@ -325,6 +328,7 @@ export default function BenchmarksPage() {
                         </>
                     }
                 />
+
             </main>
 
             <FooterMain />

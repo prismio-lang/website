@@ -18,6 +18,7 @@ export const siteConfig = {
   homebrewTap: "https://github.com/prismio-lang/homebrew-tap",
   jetbrainsPlugin: "https://plugins.jetbrains.com/plugin/34672-prismio/",
   vscodeExtension: "https://marketplace.visualstudio.com/items?itemName=Prismio.prismio",
+  githubSponsors: "https://github.com/sponsors/prismio-lang",
   fossUnitedGrant: "https://fossunited.org/grants/prismio",
   releasesFeed: "https://github.com/prismio-lang/prismio/releases.atom",
   discord: DISCORD_INVITE_LINK,

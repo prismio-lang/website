@@ -15,6 +15,7 @@ interface ReleaseAsset {
     filename: string;
     size: string;
     url: string;
+    checksumUrl: string;
     platform: OS;
 }
 
@@ -35,14 +36,37 @@ const DOCS = 'https://docs.prismio.org';
 const CARD = 'rounded-3xl border border-white/[0.08] bg-[#0c0c0e]/70 backdrop-blur-xl';
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400';
 
-const MODES: {id: InstallMode; label: string; status: string; ready: boolean}[] = [
-    {id: 'script', label: 'Install script', status: 'macOS and Linux', ready: true},
-    {id: 'binaries', label: 'Prebuilt binaries', status: 'All platforms', ready: true},
-    {id: 'source', label: 'Build from source', status: 'Any machine', ready: true},
+const MODES: {id: InstallMode; label: string; status: string}[] = [
+    {id: 'script', label: 'Install script', status: 'macOS and Linux'},
+    {id: 'binaries', label: 'Prebuilt binaries', status: 'All platforms'},
+    {id: 'source', label: 'Build from source', status: 'Any machine'},
 ];
 
+/** What each platform needs, as the install script and the docs state it. */
+const REQUIRES: Record<OS, string> = {
+    macOS: 'macOS 14+, Apple silicon',
+    Linux: 'glibc 2.38+, x64 or ARM64',
+    Windows: 'x64 or ARM64, VS Build Tools',
+};
+
+/** The five release archives, in the order the release lists them. Used until the live release list loads. */
+const ARCHIVES: {platform: OS; arch: string; ext: string; needs: string}[] = [
+    {platform: 'macOS', arch: 'macos-arm64', ext: 'tar.gz', needs: 'macOS 14 or later, Apple silicon'},
+    {platform: 'Linux', arch: 'linux-x64', ext: 'tar.gz', needs: 'glibc 2.38 or later'},
+    {platform: 'Linux', arch: 'linux-arm64', ext: 'tar.gz', needs: 'glibc 2.38 or later'},
+    {platform: 'Windows', arch: 'windows-x64', ext: 'zip', needs: 'Visual Studio Build Tools and the Windows SDK'},
+    {platform: 'Windows', arch: 'windows-arm64', ext: 'zip', needs: 'the same build tools as x64'},
+];
+
+const archiveOrder = (filename: string) => {
+    const i = ARCHIVES.findIndex((a) => filename.includes(a.arch));
+    return i < 0 ? ARCHIVES.length : i;
+};
+
+const archiveNeeds = (filename: string) => ARCHIVES.find((a) => filename.includes(a.arch))?.needs ?? '';
+
 function stepsFor(os: OS): Step[] {
-    const win = os === 'Windows';
+    const python = os === 'Windows' ? 'python' : 'python3';
     return [
         {
             title: 'Get the source',
@@ -52,30 +76,26 @@ function stepsFor(os: OS): Step[] {
         {
             title: 'Check your toolchain and fetch LLVM',
             note: `Reports exactly what is missing, then downloads the pinned LLVM ${LLVM_VERSION} into third_party/llvm. About 2.5 minutes the first time, instant after that.`,
-            commands: [win ? 'python tools/setup.py' : 'python3 tools/setup.py'],
+            commands: [`${python} tools/setup.py`],
         },
         {
-            title: 'Build the first compiler',
-            note: 'Built from the seed, LLVM IR for an earlier compiler. Git holds only its pin (bootstrap/zstage.json); the script downloads the seed, checks its SHA-256 and caches it, so a machine with no Prismio can start.',
-            commands: [win ? 'python tools\\bootstrap.py --seed --out build\\gen0' : 'python3 tools/bootstrap.py --seed --out build/gen0'],
+            title: 'Build the compiler',
+            note: 'The Prismio you installed compiles this checkout into its own compiler, .prismio/build/release/prismio. Inside the checkout, prismio then runs that build.',
+            commands: ['prismio build'],
         },
         {
-            title: 'Rebuild it with itself',
-            note: 'The compiler compiles its own source. This is the one you will use.',
-            commands: [win ? 'python tools\\bootstrap.py --compiler build\\gen0 --out build\\gen1' : 'python3 tools/bootstrap.py --compiler build/gen0 --out build/gen1'],
+            title: 'Check that it reproduces itself',
+            note: 'Builds generations gen0 to gen2 and fails with “no fixed point” if gen1 and gen2 disagree. Add --promote to make gen2 this checkout’s compiler.',
+            commands: ['prismio bootstrap'],
         },
-        win
-            ? {
-                  title: 'Package it and add it to your PATH',
-                  note: 'Run tools\\package.py as on macOS and Linux, then add build\\dist\\bin to your PATH.',
-              }
-            : {
-                  title: 'Package it and add it to your PATH',
-                  note: 'Assembles the compiler, runtime, and standard library into build/dist.',
-                  commands: ['python3 tools/package.py --compiler build/gen1 --out build/dist', 'export PATH="$PWD/build/dist/bin:$PATH"'],
-              },
     ];
 }
+
+/** For a machine with no Prismio: the seed is LLVM IR for an earlier compiler, pinned by bootstrap/zstage.json. */
+const seedCommands = (os: OS) => {
+    const python = os === 'Windows' ? 'python' : 'python3';
+    return [`${python} tools/setup.py`, `${python} tools/bootstrap_chain.py`];
+};
 
 /** Real output captured from the compiler (a new hello-world project). Paths are shortened. */
 const VERIFY: Record<VerifyTab, {label: string; lines: {text: string; kind?: 'cmd' | 'ok'}[]}> = {
@@ -102,7 +122,7 @@ const VERIFY: Record<VerifyTab, {label: string; lines: {text: string; kind?: 'cm
             {text: ''},
             {text: 'prismio run', kind: 'cmd'},
             {text: 'Built …/hello/.prismio/build/debug/hello'},
-            {text: 'Hello, Prismio!', kind: 'ok'},
+            {text: 'Hope you have a wonderful day!', kind: 'ok'},
         ],
     },
     aif: {
@@ -128,6 +148,7 @@ const NEXT = [
     {title: 'Write your first program', href: `${DOCS}/tutorials/first-program`},
     {title: 'Hello, Prismio, line by line', href: `${DOCS}/start/hello-world`},
     {title: 'Build and run programs', href: `${DOCS}/start/build-and-run`},
+    {title: 'Upgrade, switch version, or uninstall', href: `${DOCS}/start/installation#upgrade-switch-version-or-uninstall`},
 ];
 
 const formatSize = (bytes: number) => {
@@ -191,6 +212,8 @@ export default function InstallPage() {
         const found: OS = hint === 'windows' || ua.includes('windows') ? 'Windows' : hint === 'linux' || ua.includes('linux') ? 'Linux' : 'macOS';
         setOs(found);
         setDetected(found);
+        // The install script is for macOS and Linux; Windows starts on the archives.
+        if (found === 'Windows') setMode('binaries');
     }, []);
 
     // The latest published release, for the download list. The page works without it.
@@ -209,10 +232,18 @@ export default function InstallPage() {
                 const latest = Array.isArray(data) ? data.find((r) => !r.draft) : undefined;
                 if (!latest || cancelled) return;
                 const assets: ReleaseAsset[] = [];
+                const checksums = new Set((latest.assets ?? []).map((a) => a.name));
                 for (const asset of latest.assets ?? []) {
                     const platform = platformOf(asset.name);
-                    if (platform) {
-                        assets.push({filename: asset.name, size: formatSize(asset.size), url: asset.browser_download_url, platform});
+                    // Archives only: the .sha256 files are linked beside them, not listed as downloads.
+                    if (platform && /\.(tar\.gz|zip)$/.test(asset.name)) {
+                        assets.push({
+                            filename: asset.name,
+                            size: formatSize(asset.size),
+                            url: asset.browser_download_url,
+                            checksumUrl: checksums.has(`${asset.name}.sha256`) ? `${asset.browser_download_url}.sha256` : '',
+                            platform,
+                        });
                     }
                 }
                 setRelease({
@@ -233,6 +264,17 @@ export default function InstallPage() {
     const allCommands = steps.flatMap((step) => step.commands ?? []).join('\n');
     const prompt = os === 'Windows' ? '>' : '$';
     const verify = VERIFY[verifyTab];
+
+    // The live release when it loaded, else the five archives of this version, linked by name.
+    const ver = PRISMIO_VERSION.replace(/^v/, '');
+    const archiveRows =
+        release && release.assets.length > 0
+            ? [...release.assets].sort((x, y) => archiveOrder(x.filename) - archiveOrder(y.filename)).map((a) => ({filename: a.filename, url: a.url, checksumUrl: a.checksumUrl, platform: a.platform, size: a.size, needs: archiveNeeds(a.filename)}))
+            : ARCHIVES.map((a) => {
+                  const filename = `prismio-${ver}-${a.arch}.${a.ext}`;
+                  const url = `${REPO}/releases/download/${PRISMIO_VERSION}/${filename}`;
+                  return {filename, url, checksumUrl: `${url}.sha256`, platform: a.platform, size: '', needs: a.needs};
+              });
 
     return (
         <div className="relative min-h-screen overflow-x-hidden bg-[#070709] text-[#e4e4e7] selection:bg-indigo-500/30 selection:text-white">
@@ -272,13 +314,13 @@ export default function InstallPage() {
                         </div>
                         <div className="px-5 py-4 max-sm:flex max-sm:items-baseline max-sm:justify-between max-sm:gap-4 max-sm:py-3">
                             <dt className="text-xs text-zinc-400">You need</dt>
-                            <dd className="mt-1 font-mono text-sm text-white max-sm:mt-0">A C toolchain</dd>
+                            <dd className="mt-1 font-mono text-sm text-white max-sm:mt-0">{REQUIRES[detected ?? os]}</dd>
                         </div>
                     </dl>
 
                     {/* Method selector */}
                     <div role="tablist" aria-label="Installation method" className="mx-auto mt-8 grid max-w-3xl gap-3 sm:grid-cols-3 max-sm:gap-2">
-                        {MODES.map(({id, label, status, ready}) => {
+                        {MODES.map(({id, label, status}) => {
                             const active = mode === id;
                             return (
                                 <button
@@ -294,8 +336,8 @@ export default function InstallPage() {
                                     }`}
                                 >
                                     <span className="block text-sm font-semibold text-white">{label}</span>
-                                    <span className={`mt-1.5 flex items-center gap-2 font-mono text-xs max-sm:mt-0 ${ready ? 'text-emerald-300' : 'text-zinc-400'}`}>
-                                        <span aria-hidden className={`size-1.5 rounded-full ${ready ? 'bg-emerald-400' : 'bg-zinc-500'}`} />
+                                    <span className="mt-1.5 flex items-center gap-2 font-mono text-xs text-emerald-300 max-sm:mt-0">
+                                        <span aria-hidden className="size-1.5 rounded-full bg-emerald-400" />
                                         {status}
                                     </span>
                                 </button>
@@ -312,7 +354,7 @@ export default function InstallPage() {
                                 <div>
                                     <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white">Build from source</h2>
                                     <p className="mt-2 max-w-lg text-sm leading-7 text-zinc-400 max-md:text-base">
-                                        Five steps, and everything lands in the folder you clone into.
+                                        Four steps, and everything lands in the folder you clone into. You need Prismio 0.3.0 or later (use the other tabs), Python 3.9+, git, and your platform's C tools.
                                     </p>
                                 </div>
                                 <div className="flex shrink-0 items-center gap-3 max-sm:flex-wrap">
@@ -387,6 +429,33 @@ export default function InstallPage() {
                                 ))}
                             </ol>
                             <span aria-live="polite" className="sr-only">{copied ? 'Copied to clipboard' : ''}</span>
+
+                            <div className="mt-12 border-t border-white/[0.08] pt-8">
+                                <h3 className="text-lg font-semibold text-white">No Prismio on this machine, or no release for it?</h3>
+                                <p className="mt-1 max-w-2xl text-sm leading-6 text-zinc-400 max-md:text-base max-md:leading-7">
+                                    Build the first compiler from the seed, LLVM IR for an earlier compiler. Git holds only its pin
+                                    (bootstrap/zstage.json); the script downloads the seed, checks its SHA-256 and caches it. It builds
+                                    gen0 to gen2 for you.
+                                </p>
+                                <div className="group relative mt-4 overflow-hidden rounded-xl bg-[#06070a] ring-1 ring-white/[0.08]">
+                                    <pre className="overflow-x-auto py-3.5 pl-4 pr-14 font-mono text-sm leading-relaxed max-md:whitespace-pre-wrap max-md:break-all">
+                                        {seedCommands(os).map((command, j) => (
+                                            <div key={j}>
+                                                <span className="mr-3 select-none text-indigo-400">{prompt}</span>
+                                                <Command text={command} />
+                                            </div>
+                                        ))}
+                                    </pre>
+                                    <button
+                                        type="button"
+                                        aria-label="Copy seed build commands"
+                                        onClick={() => copy(seedCommands(os).join('\n'), 'seed')}
+                                        className={`absolute right-2.5 top-2.5 inline-flex size-8 items-center justify-center rounded-lg text-zinc-400 transition hover:bg-white/[0.08] hover:text-white ${FOCUS}`}
+                                    >
+                                        {copied === 'seed' ? <Check size={15} className="text-emerald-400" /> : <Copy size={15} />}
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     )}
 
@@ -410,7 +479,8 @@ export default function InstallPage() {
                                     onCopy={() => copy('curl -fsSL https://prismio.org/install.sh | sh', 'script')}
                                 />
                             </div>
-                            <p className="max-w-xl text-sm leading-7 text-zinc-400 max-md:text-base">
+                            <p className="max-w-3xl text-sm leading-7 text-zinc-400 max-md:text-base">
+                                It installs for Apple silicon Macs and for Linux on x64 and ARM64, and refuses an Intel Mac or a musl Linux.{' '}
                                 <span className="font-semibold text-zinc-200">Windows:</span> download the <code className="font-mono text-zinc-200">.zip</code> from
                                 the Prebuilt binaries tab, unpack it, and put its <code className="font-mono text-zinc-200">bin</code> directory on your PATH.
                             </p>
@@ -427,47 +497,47 @@ export default function InstallPage() {
 
                     {mode === 'binaries' && (
                         <div className="space-y-6">
-                            {release && release.assets.length > 0 ? (
-                                <>
-                                    <div>
-                                        <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white">Prebuilt binaries</h2>
-                                        <p className="mt-2 text-sm text-zinc-400 max-md:text-base">
-                                            {release.version}, published {release.date}.
-                                        </p>
-                                    </div>
-                                    <ul className={`${CARD} divide-y divide-white/[0.08] overflow-hidden`}>
-                                        {release.assets.map((asset) => (
-                                            <li key={asset.url}>
-                                                <a
-                                                    href={asset.url}
-                                                    className={`flex items-center justify-between gap-4 px-6 py-4 transition-colors hover:bg-white/[0.03] focus-visible:ring-inset ${FOCUS}`}
-                                                >
-                                                    <span>
-                                                        <span className="block text-sm font-semibold text-white">{asset.filename}</span>
-                                                        <span className="mt-0.5 block font-mono text-xs text-zinc-400">
-                                                            {asset.platform} · {asset.size}
-                                                        </span>
-                                                    </span>
-                                                    <Download size={16} className="shrink-0 text-zinc-300" />
-                                                </a>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </>
-                            ) : (
-                                <div>
-                                    <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white">Prebuilt binaries</h2>
-                                    <p className="mt-2 max-w-xl text-sm leading-7 text-zinc-400 max-md:text-base">
-                                        Archives for macOS, Linux and Windows are on GitHub Releases, named{' '}
-                                        <code className="font-mono text-zinc-200">prismio-&lt;version&gt;-&lt;os&gt;-&lt;arch&gt;</code>.
-                                    </p>
-                                </div>
-                            )}
-                            <p className="max-w-xl text-sm leading-7 text-zinc-400 max-md:text-base">
-                                Every archive has a <code className="font-mono text-zinc-200">.sha256</code> beside it. The archives are{' '}
-                                <span className="font-semibold text-zinc-200">not signed</span>: the checksum shows the download is intact, not who
-                                made it, so take both from the release page. CI builds and tests all five archives on their own platforms; Windows is
-                                the least exercised of them.
+                            <div>
+                                <h2 className="text-3xl font-semibold tracking-[-0.03em] text-white">Prebuilt binaries</h2>
+                                <p className="mt-2 text-sm text-zinc-400 max-md:text-base">
+                                    {release && release.assets.length > 0 ? `${release.version}, published ${release.date}.` : `${PRISMIO_VERSION}, on GitHub Releases.`}
+                                </p>
+                            </div>
+                            <ul className={`${CARD} divide-y divide-white/[0.08] overflow-hidden`}>
+                                {archiveRows.map((row) => (
+                                    <li key={row.filename} className="flex items-center gap-2 pr-3 transition-colors hover:bg-white/[0.03]">
+                                        <a
+                                            href={row.url}
+                                            className={`flex min-w-0 flex-1 items-center justify-between gap-4 px-6 py-4 focus-visible:ring-inset max-md:px-5 ${FOCUS}`}
+                                        >
+                                            <span className="min-w-0">
+                                                <span className="block truncate text-sm font-semibold text-white">{row.filename}</span>
+                                                <span className="mt-0.5 block font-mono text-xs leading-5 text-zinc-400">
+                                                    {row.platform}{row.size ? ` · ${row.size}` : ''}{row.needs ? ` · ${row.needs}` : ''}
+                                                </span>
+                                            </span>
+                                            <Download size={16} className="shrink-0 text-zinc-300" />
+                                        </a>
+                                        {row.checksumUrl && (
+                                            <a
+                                                href={row.checksumUrl}
+                                                className={`shrink-0 rounded-md px-2.5 py-1.5 font-mono text-xs text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-white max-md:min-h-11 max-md:content-center ${FOCUS}`}
+                                            >
+                                                checksum
+                                            </a>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                            <p className="max-w-2xl text-sm leading-7 text-zinc-400 max-md:text-base">
+                                The install script verifies each archive for you. If you download one by hand, check it against its
+                                checksum; the{' '}
+                                <a href={`${DOCS}/start/installation#verify-your-download`} className={`text-sky-300 underline underline-offset-4 ${FOCUS}`}>
+                                    installation guide
+                                </a>{' '}
+                                has the commands. The archives are <span className="font-semibold text-zinc-200">not signed</span>: a checksum shows the
+                                download is intact, not who made it. CI builds and tests all five archives on their own platforms; Windows is the least
+                                exercised of them.
                             </p>
                             <a
                                 href={`${REPO}/releases`}
