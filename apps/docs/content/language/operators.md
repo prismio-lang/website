@@ -3,7 +3,7 @@ title: Operators and casts
 description: Prismio 0.3 arithmetic, comparison, logical, bitwise, shift, unary, assignment, and cast operators.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [operators, precedence, casts, bitwise]
 related: [language/types, specification/evaluation, errors/integer-width-mismatch]
 ---

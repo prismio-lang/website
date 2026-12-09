@@ -3,7 +3,7 @@ title: Methods and impl blocks
 description: Method call syntax and concrete or generic impl blocks in Prismio -- x.f(a) is f(x, a), and an impl block is where the free function is written.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [methods, impl, receiver, self, overloads]
 related: [language/functions, language/traits, language/structs]
 ---
@@ -367,8 +367,7 @@ fn main() -> Int {
 
 `impl Box<Int>` is also accepted for a concrete specialization. Trait impls may
 be generic too, as in `impl<T: Scored> Display for Box<T>`; their applicability,
-bounds, and overlap are checked structurally. The trait itself cannot take type
-arguments yet. See [traits](/language/traits).
+bounds, and overlap are checked structurally. See [traits](/language/traits).
 
 ## Indexing: `at` and `set`
 
@@ -422,7 +421,7 @@ fn main() -> Int {
 }
 ```
 
-The `str*` prefix is not going away in 0.1. Prismio has no module namespacing yet,
+The `str*` prefix stays for now. Prismio has no module namespacing yet,
 so every top-level name in an imported module is visible unqualified; the prefix is
 what keeps the standard library's names from claiming words an application wants.
 The methods are additive — but they are not free of that cost, because a method is

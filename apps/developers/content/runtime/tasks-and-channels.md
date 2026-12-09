@@ -3,7 +3,7 @@ title: Native tasks and typed channels
 description: The runtime model behind spawn, join, Task results, blocking Channel operations, ownership transfer, and current concurrency limits.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-10-14"
+lastUpdated: "2026-12-10"
 tags: [runtime, concurrency, channels]
 related: [compiler/closures-and-captures, aif/tiers-and-analysis-domains, performance/benchmark-contract]
 ---

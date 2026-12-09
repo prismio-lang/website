@@ -3,7 +3,7 @@ title: Built-in tags
 description: How @tags are parsed, stored beside the AST, checked by one sema table, and lowered to attributes, loop metadata, llvm.expect, symbol renames and the @noalloc check.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-11-29"
+lastUpdated: "2026-12-10"
 tags: [compiler, tags, parser, sema, loop-metadata, noalloc]
 related: [compiler/frontend, compiler/semantic-analysis-and-types, compiler/diagnostics]
 no-command: the page describes where the implementation lives; the language page has the runnable examples

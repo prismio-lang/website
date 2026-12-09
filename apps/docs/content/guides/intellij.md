@@ -3,7 +3,7 @@ title: Use Prismio in IntelliJ
 description: Install the Prismio plugin for JetBrains IDEs, start a project, and write, navigate, run and check code from the editor.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [guide, intellij, editor, tooling]
 related: [start/installation, start/build-and-run, compiler/cli, stdlib/term]
 ---

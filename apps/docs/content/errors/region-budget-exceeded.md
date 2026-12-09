@@ -3,7 +3,7 @@ title: Region budget exceeded
 description: Fix a Prismio region pin(bytes) whose converged AIF estimate exceeds the asserted memory budget.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [error, region, budget, aif]
 related: [language/annotations, compiler/aif, errors/refuted-pin]
 ---
@@ -20,27 +20,35 @@ Allocation sites were added, inferred sizes increased, ownership now keeps data 
 
 ## Invalid code
 
+<!-- prismio-check: fail -->
 ```prismio
+struct Point { x: Int, y: Int }
+fn make(i: Int) -> Point { return Point { x: i, y: i } }
 fn main() -> Int {
-    region work pin(1) {
-        let text = "allocation"
-        println(text)
+    let mut total = 0
+    region work pin(4) {
+        let p = make(3)
+        total = p.x
     }
-    return 0
+    return total
 }
 ```
 
-Whether a minimal illustration exceeds the budget depends on inference details; the diagnostic is issued only after a converged estimate proves the claim false.
+The estimate is 8 bytes for one `Point` the region's arena serves, and the assertion says 4. The diagnostic is issued only after a converged estimate proves the claim false; an analysis that did not converge stays silent.
 
 ## Correct code
 
+<!-- prismio-check: pass -->
 ```prismio
+struct Point { x: Int, y: Int }
+fn make(i: Int) -> Point { return Point { x: i, y: i } }
 fn main() -> Int {
-    region work {
-        let text = "allocation"
-        println(text)
+    let mut total = 0
+    region work pin(8) {
+        let p = make(3)
+        total = p.x
     }
-    return 0
+    return total
 }
 ```
 

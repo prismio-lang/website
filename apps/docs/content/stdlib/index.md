@@ -3,7 +3,7 @@ title: Standard library status
 description: Prismio's standard library, module by module, how it is laid out, and what is still planned.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-25"
+lastUpdated: "2026-12-10"
 tags: [standard-library, runtime, status, modules]
 related: [stdlib/io, stdlib/fmt, stdlib/strings, stdlib/math, stdlib/time, stdlib/filesystem, stdlib/vec, stdlib/map, stdlib/mem, stdlib/raw, stdlib/option, language/modules, language/prelude, roadmap]
 ---
@@ -27,6 +27,7 @@ What the language's syntax uses is [always there](/language/prelude):
 | [`std.fs`](/stdlib/filesystem) | files, directories, paths, `readLines`, `metadata` |
 | [`std.process`](/stdlib/process) | arguments, environment variables, the process id, starting other programs |
 | [`std.math`](/stdlib/math) | Float and integer math, and every numeric type's limits |
+| [`std.random`](/stdlib/math#random-numbers) | seeded random numbers: `Rng.seeded(42)`, `range`, `nextFloat` |
 | [`std.time`](/stdlib/time) | `Instant`, `Duration`, `unixTime()`, `sleep` |
 | [`std.mem`](/stdlib/mem) | `Buffer`, a byte buffer with typed reads and writes; `alloc`, `realloc` and `free`; `Arena` |
 | [`std.term`](/stdlib/term) | terminal colours and styles |

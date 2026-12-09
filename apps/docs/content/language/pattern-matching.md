@@ -3,12 +3,12 @@ title: Pattern matching
 description: Match integer, string, and enum values with literal, range, string, guarded and wildcard arms.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [match, patterns, enums, control-flow]
 related: [language/enums, language/control-flow, specification/evaluation]
 ---
 
-`match` is a multi-way statement over an `Int` or fieldless enum value. It compares the scrutinee against arms in source order and executes the block of the first matching arm.
+`match` is a multi-way statement over an `Int`, a `String` or an enum value. It compares the scrutinee against arms in source order and executes the block of the first matching arm.
 
 The syntax is:
 

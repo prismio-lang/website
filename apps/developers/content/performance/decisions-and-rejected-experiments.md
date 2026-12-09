@@ -3,7 +3,7 @@ title: Performance decisions and rejected experiments
 description: What was tried to make Prismio faster or smaller, what each attempt measured, and why the obvious alternative lost, so a contributor does not re-derive a negative result.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-11-12"
+lastUpdated: "2026-12-10"
 tags: [performance, decisions, benchmarks, llvm, runtime]
 related: [performance/investigation-method, performance/telling-a-difference-from-noise, runtime/collection-representations, llvm/runtime-ir-and-optimization]
 ---
@@ -317,7 +317,7 @@ per access. And C's knapsack fell by 39% once the fact was written into it (`if 
 __builtin_unreachable();`), under `-fwrapv` too, so undefined overflow had never been what supplied
 it. `edit_distance` needed a bound on what its arrays hold, which the counted loops around their
 stores supply. `heapsort` (a recurrence in a loop condition, 1.02×) is the one row still behind and is
-open in `docs/KNOWN_ISSUES.md`. The other routes measured, among them `freeze`
+not listed in `docs/KNOWN_ISSUES.md`. *Later note (2026-12-08):* unrolling, measured after this entry, put `heapsort` ahead of C (0.977×) without the recurrence proof, see [The freestanding benchmark suite](/performance/freestanding-benchmarks). The other routes measured, among them `freeze`
 semantics, `mustprogress` and `llvm.assume`, are in [Wrapping integers and tight
 loops](/performance/wrapping-integers-and-tight-loops), with the prior art.
 
@@ -528,8 +528,8 @@ core types, and the per-frame clock reads.
 
 `graph_churn_*` advance MINSTD, `seed = seed * 48271 % 2147483647`, three times a step. LLVM lowers the remainder through
 the constant's reciprocal (multiply-high, shifts, multiply-subtract): nine dependent cycles unsigned, eleven signed. For
-`C = 2^k - 1` and `0 <= x < C * 2^k`, `(x & C) + (x >> k)` and one conditional subtract is exact and four cycles. Landed as
-`MersenneRemainder` (`runtime/llvm_bridge.cpp`): `graph_churn_single` 17.6 to 14.9 ms (0.84x of C++), `graph_churn_alloc`
+`C = 2^k - 1` and `0 <= x < C * 2^k`, `(x & C) + (x >> k)` and one conditional subtract is exact and four cycles. Landed (the
+pass was `MersenneRemainder` in `runtime/llvm_bridge.cpp`; that name no longer exists, and the Mersenne form is lowered in `src/ir/residues.psm`): `graph_churn_single` 17.6 to 14.9 ms (0.84x of C++), `graph_churn_alloc`
 28.7 to 24.8 ms (0.70x), and 3 to 8% on five other benchmarks with the same modulus, checksums equal.
 
 Two things were learned on the way. The bound has to be proved or checked: writing the fold by hand with `if (r >= M)` ran at
@@ -560,7 +560,7 @@ to calls that do not keep it, writing back before a call and reading after one t
 size a list is born with, deleting every flat guard and boxed loop copy: the suite binary went 259.7 to 210.3 KB. `graph_bfs`
 ended at 0.58x of C++, 0.59x of Rust.
 
-`mersenneForm` does at the source level what `MersenneRemainder` above does in LLVM, with a return range in place of a
+`mersenneForm` does at the source level what the LLVM pass above did, with a return range in place of a
 guard, and with no sign needed: below zero the step's threshold is 1 rather than `m`. Where the frontend cannot bound a
 dividend, it leaves the remainder alone.
 

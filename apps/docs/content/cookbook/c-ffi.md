@@ -3,7 +3,7 @@ title: Wrap a C function
 description: Create a narrow Prismio 0.3 module around a C ABI function and state its ownership contract.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [cookbook, c, ffi, ownership]
 related: [guides/calling-c, guides/ffi, language/ffi, specification/behavior]
 ---

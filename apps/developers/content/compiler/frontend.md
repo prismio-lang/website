@@ -2,8 +2,8 @@
 title: Lexer, parser, and AST
 description: The Prismio frontend from UTF-8 scanning through parser recovery and the typed structures consumed by later stages.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-10-15"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [lexer, parser, ast]
 related: [compiler/pipeline-and-driver, compiler/semantic-analysis-and-types, compiler/diagnostics, cookbook/add-a-language-feature]
 ---
@@ -42,7 +42,7 @@ resolution](/compiler/overview#what-each-stage-decides), a `std.*` import
 resolves to a precompiled `.plib` in the library beside the compiler:
 
 ```text
-{"format":"aif-ast","version":1,"source":"hello.psm","compiler":"0.1.0","files":[{"id":0,"path":"hello.psm"},{"id":1,"path":"~/prismio/.prismio/build/release/stdlib/io.plib"}],"decls":[ ... 72 declarations ... ]}
+{"format":"aif-ast","version":1,"source":"hello.psm","compiler":"0.3.0","files":[{"id":0,"path":"hello.psm"},{"id":1,"path":"~/prismio/.prismio/build/release/stdlib/io/output.plib"}],"decls":[ ... 72 declarations ... ]}
 ```
 
 `dump-ast` prints one JSON line; re-indented and with repeated boilerplate keys
@@ -129,7 +129,7 @@ file — every unterminated comment reaches EOF, so that position identifies
 nothing useful. The opening delimiter is the only part a reader can act on.
 
 A parser-level failure, with **recovery**: a syntax error at the top level does
-not end the parse. `parser_synchronize` skips to the next token that can only
+not end the parse. `synchronize` skips to the next token that can only
 begin a declaration (`fn`, here), so a second piece of garbage later in the
 file is also reported, and the good function between them still parses:
 
@@ -230,17 +230,17 @@ boundaries.
 ### Lexer implementation
 
 `createLexer` initializes the source text, byte/character position, line,
-column, and file ID. `lexAllTokens` repeatedly calls the private
-`lexerNextToken` and links the returned `Token` values until EOF — there is no
-public `scan()` entry point; `lexAllTokens` is what a caller drives.
-`lexerSkipWhitespace` handles spaces, newlines, line comments, and delegates
-nested scanning to `lexerSkipBlockComment`. `lexerDecodeEscapes` is shared by
+column, and file ID. `allTokens` repeatedly calls the private
+`nextToken` and links the returned `Token` values until EOF — there is no
+public `scan()` entry point; `allTokens` is what a caller drives.
+`skipWhitespace` handles spaces, newlines, line comments, and delegates
+nested scanning to `skipBlockComment`. `decodeEscapes` is shared by
 string and character literals so escape diagnostics use the original source
 coordinates.
 
 Token-producing functions are separated by grammar:
 
-- `lexIdentifier` scans names, then `isKeyword` and `isBoolean` classify
+- `identifier` scans names, then `isKeyword` and `isBoolean` classify
   reserved words and boolean literals. ASCII takes the `isIdentStart` /
   `isIdentPart` fast path; a byte past ASCII is decoded to a scalar and tested
   against UAX #31's `XID_Start` and `XID_Continue`, from
@@ -250,29 +250,29 @@ Token-producing functions are separated by grammar:
   (`normalizeNfc`, from `std.unicode`) so canonically equivalent spellings are
   one symbol. Columns stay in UTF-8 bytes. `lexerNonAsciiMessage` names a
   rejected character by code point, and a non-UTF-8 byte by value;
-- `lexNumber` handles decimal, `0x`/`0o`/`0b` and floating spellings. Each run
-  of digits goes through `lexDigitRun`, which accepts `_` between two digits
+- `number` handles decimal, `0x`/`0o`/`0b` and floating spellings. Each run
+  of digits goes through `digitRun`, which accepts `_` between two digits
   (`1_000_000`, `0xFF_FF`, `1e1_0`) and refuses one without a digit after it
-  with P2001. The token text has its separators removed (`lexNumberText`), so
+  with P2001. The token text has its separators removed (`numberText`), so
   sema's range check, the backend and the AIF oracle read plain digits and none
   of them knows separators exist; `len` still spans the source as written, so a
   diagnostic underlines the whole literal. `src/` must not use a separator until
   the seed has been refreshed by a compiler that reads them;
-- `lexString` and `lexChar` enforce closing delimiters and decoded-width
-  rules. `lexerDecodeEscapes` decodes a string's escapes, including `\e`
-  (ESC), `\xHH` (one byte, `lexerHexByteEscape`) and `\u{...}` (a Unicode
+- `string` and `character` enforce closing delimiters and decoded-width
+  rules. `decodeEscapes` decodes a string's escapes, including `\e`
+  (ESC), `\xHH` (one byte, `hexByteEscape`) and `\u{...}` (a Unicode
   scalar written as UTF-8 by `utf8Text`); NUL is refused in every spelling,
   since a String is NUL-terminated. `src/` must not use the three new escapes
   until the seed has been refreshed by a compiler that decodes them;
-- `lexOperator` uses `isTwoCharOperator`, `twoCharOperatorType`, and
+- `operator` uses `isTwoCharOperator`, `twoCharOperatorType`, and
   `oneCharOperatorType`; and
-- `lexRange` distinguishes range punctuation from ordinary dot/separator
+- `range` distinguishes range punctuation from ordinary dot/separator
   tokens. `..` and `..<` are one `RANGE` kind told apart by the token's
   value, so every production that accepts a range accepts both and records
   which it saw. `@`, for loop labels, is a `SEPARATOR`.
 
-`lexerToken` records token type, value, file, start/end line and column, and
-source offsets. `lexerFatal` emits a location-aware diagnostic and terminates
+The token records token type, value, file, start/end line and column, and
+source offsets. `fatal` emits a location-aware diagnostic and terminates
 the frontend path. A new token is not implemented until `TokenType`,
 `typeToString`, keyword/operator recognition, parser use, highlighting
 grammar, and negative tests agree — the `throw` example above is exactly the
@@ -347,8 +347,7 @@ whose `getOperatorPrecedence` is high enough. From the bottom: `or`, `and`, `== 
 associates to the right (`parseExpression` passes its own precedence, not one more, for the
 right operand), and it sits above comparison and below the bitwise operators, as Swift's does.
 The scanner reads it as one `ARITHMETIC_OPERATOR` token in `Lexer.coalesce`, ahead of the
-separator check that makes a lone `?` the optional suffix. `parsePostfix` and
-`parseSuffixes` then attach calls, indexing, member access, generic arguments,
+separator check that makes a lone `?` the optional suffix. `parseSuffixes` then attaches calls, indexing, member access, generic arguments,
 casts, option handling, and slices to the base node. `foldNegativeLiteral`
 keeps the most-negative signed literal representable instead of requiring an
 out-of-range positive intermediate.
@@ -578,7 +577,7 @@ types agree, through `Err$0`), and rewrites the marker in place. The statements 
 that used it, are nested inside the `Ok` arm by `nestTries` when `parseBlock` closes the block (innermost first, so a second `?`
 nests inside the first), and `$vN` is the name that arm binds. That, and not a temporary assigned in the arm, is what keeps an
 owned payload owned: the compiler moves a pattern binding on into what is built from it, and leaks one stored into a variable that
-outlives the arm (`plainTemp` in the 2026-11-11 session, recorded in KNOWN_ISSUES). For an optional, sema moves the rest across to
+outlives the arm (see the call-temporary entries in KNOWN_ISSUES). For an optional, sema moves the rest across to
 the `if`'s success branch, after `let $vN = expect($qN)`.
 
 **`if let`, `while let`, `let ... else`.** `parse/let_forms.psm`. The parser knows no types, so the pattern's *shape* decides: a bare

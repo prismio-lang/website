@@ -3,7 +3,7 @@ title: Runtime IR and optimization
 description: Runtime-module curation, module linking, LLVM verification, optimization levels, alias metadata, object emission, and ORC JIT execution.
 status: experimental
 version: "0.1.0"
-lastUpdated: "2026-09-28"
+lastUpdated: "2026-12-10"
 tags: [llvm, runtime-ir, optimization]
 related: [llvm/llvm-c-bridge, compiler/loop-guards, performance/investigation-method]
 ---
@@ -18,7 +18,7 @@ the source program.
 `ir_set_opt_level` clamps the requested level to 0–3. `ir_write_file` then:
 
 1. calls `LLVMVerifyModule` on the unoptimized module;
-2. runs `run_optimization` when the level is greater than zero;
+2. runs the pass pipeline when the level is greater than zero;
 3. verifies the optimized module again; and
 4. writes textual IR using `LLVMPrintModuleToFile`.
 
@@ -27,7 +27,7 @@ pass pipeline can produce an opaque crash or a secondary error far from the buil
 created it. Verifying afterward catches any invalid metadata or transformation assumptions exposed
 by the pipeline.
 
-`run_optimization` constructs `default<O1>`, `default<O2>`, or `default<O3>`, creates
+The pass pipeline constructs `default<O1>`, `default<O2>`, or `default<O3>`, creates
 `LLVMPassBuilderOptionsRef`, and calls `LLVMRunPasses`. It passes no target machine, so this is
 LLVM's target-independent module pipeline; the later native tool still performs target-specific
 instruction selection and machine optimization.
@@ -91,8 +91,9 @@ inliner.
 The older curated-extraction path — which compiled one runtime translation unit, cut a named subset
 out of it with `ir_curate_module`, and merged only that — has been superseded by merging the shipped
 bitcode whole. `PRISMIO_CURATED_OPS` in `build_driver.c` survives as a maintained list that the
-`curated_emits` and `curated_closure` fixtures check against codegen, and its merge path is no
-longer reached by an ordinary build.
+`curated_emits` and `curated_closure` fixtures check against codegen. Its merge path
+(`merge_curated_into_program`) runs only for a target that declares `lang_runtime.c` as a native
+source, not for an ordinary program build.
 
 `ir_link_modules(dest_ir, src_ir, out_path)`:
 

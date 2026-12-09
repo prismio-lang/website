@@ -3,7 +3,7 @@ title: Freestanding programs
 description: Build a Prismio kernel that runs with no operating system and no C library, write its boot code, serial output and panic hook in Prismio, declare it in build.ums, and boot it under QEMU.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [guide, freestanding, kernel, bare-metal, qemu, native, assembly, atomics]
 related: [guides/freestanding-benchmarks, language/low-level, guides/calling-c, language/ffi, compiler/cli, compiler/targets, package-manager]
 ---
@@ -20,7 +20,7 @@ On top of that, [low-level programming](/language/low-level) gives it what hardw
 
 `Vec`, `String`, `HashMap` and [`std.mem`](/stdlib/mem) work too, once the program says where memory comes from: it defines `prismio_alloc`, `prismio_realloc` and `prismio_free`, and the build compiles Prismio's runtime for the program's target with no C library under it. [Memory and buffers](/stdlib/mem#in-a-freestanding-program) has the three functions and a bump allocator to start from. A program that imports none of these links no runtime at all.
 
-What talks to the system is out. A freestanding program may import every `std` module whose [header](/language/modules#module-headers) says `module freestanding`, which is every one but `std.io`, `std.task.poll`, `std.json`, `std.fs`, `std.process`, `std.time`, `std.term` and `std.math`.
+What talks to the system is out. A freestanding program may import every `std` module whose [header](/language/modules#module-headers) says `module freestanding`, which is every one but `std.io`, `std.task.poll`, `std.json`, `std.fs`, `std.process`, `std.time`, `std.term`, `std.random` and `std.math`.
 
 ```text
 error[P1094]: `std.io` cannot be imported by a `--freestanding` program
@@ -29,11 +29,14 @@ error[P1094]: `std.io` cannot be imported by a `--freestanding` program
 
 ## A kernel written entirely in Prismio
 
-The hardware access in it comes from three modules that call nothing in the C runtime, so a kernel may import them and stay free of C: `import std.sys` for volatile access and addresses, `import std.sys` for assembly and `import std.sys` for x86 port I/O. `import std.mem` is for plain loads and stores and for memory a program allocates, and it brings the runtime in, so a kernel that wants none leaves it out.
+The hardware access in it comes from `import std.sys`, which provides volatile and atomic memory access, addresses, assembly (`asm`), x86 port I/O and raw system calls. `import std.mem` is for plain loads and stores and for memory a program allocates, and it brings the runtime in, so a kernel that wants none leaves it out.
 
 This one runs on QEMU's 64-bit Arm `virt` board. There is no C file in it. The entry point is a `naked` function in the section the linker script starts the image with, the serial port is a volatile store to the UART's data register, the exit is a semihosting call, and the failure hook is an `export`ed function:
 
 ```prismio
+import std.sys
+import std.mem
+
 // QEMU `virt`'s PL011 UART.
 fn put(c: U8) {
     volatileStoreU32(0x09000000, c as U32)
@@ -148,6 +151,8 @@ targets {
 x86 differs in two ways that matter. The serial port and the exit device are port I/O, and QEMU 11's `-kernel` loader wants a Xen PVH entry note rather than a Multiboot header. The note is data, and a function is the only place assembly can appear, so it is the body of a function that is never called:
 
 ```prismio
+import std.sys
+
 export naked section(".note.Xen") align(4) fn pvh_note() {
     asm(".align 4\n.long 4\n.long 4\n.long 18\n.asciz \"Xen\"\n.long _start")
 }
@@ -210,7 +215,7 @@ void prismio_panic_hook(const char* kind, const char* detail, const char* file,
 
 `kind` and `detail` are string literals, `file` is the source path, and `line` and `col` are positions. The hook must not return: print to a serial port, halt, reboot. It can be written in Prismio with `export fn`, taking `Ptr` for the strings, as above, or in C.
 
-`--freestanding` adds `runtime/freestanding/panic.c` to the build (from an installed toolchain's `lib/runtime/freestanding/`, or from a checkout). It defines the six functions generated code calls on failure (a checked overflow, `panic`, `unreachable`, a failed `assert`, a bad range step, `expect` on `none`) and forwards each to the hook. Every one of them is weak, so a program can define any of them itself. Without a hook of your own, a weak default stops the machine without a word.
+`--freestanding` adds `runtime/freestanding/panic.c` to the build (from an installed toolchain's `lib/runtime/freestanding/`, or from a checkout). It defines the functions generated code calls on failure (a checked overflow, division by zero, a bad range step, `panic`, `unreachable`, a failed `assert`, `expect` on `none`, an index out of range, and a missing allocator) and forwards each to the hook. Every one of them is weak, so a program can define any of them itself. Without a hook of your own, a weak default stops the machine without a word.
 
 ```text
 integer overflow: + at kernel_trap_aarch64.psm:10
@@ -218,7 +223,7 @@ integer overflow: + at kernel_trap_aarch64.psm:10
 
 Overflow checks are off in a single-file build unless you pass `--overflow-checks`; without them a wrapping `Int` operation wraps, exactly as in a release build. A project's debug profile turns them on.
 
-A fixed-length array index is **not** bounds-checked in any build. An index outside `0..<N` reads whatever is next to the array.
+A fixed-length array index is bounds-checked in every build. An index outside `0..<N` calls `array_index_fail`, which in a freestanding program is the weak function that forwards to the hook.
 
 ## How fast is it
 
@@ -247,5 +252,5 @@ python3 tools/package.py --compiler <compiler> --out <dir> \
 - Take an address of a local or a field. Addresses come from numbers and `Ptr` parameters.
 - Define an interrupt handler with the platform's interrupt calling convention. A `naked` function with `asm` can do it by hand.
 - Run on x86_64 under QEMU with `-kernel`: the flags and code generation are there, but QEMU does not load a 64-bit x86 ELF directly, so that needs a 32-bit stub that enters long mode.
-- Format or parse a `Float` as text: the runtime's formatter is the C library's.
+- Rely on a runtime for `Float` text: formatting a `Float` compiles (the formatter is Prismio's own, in `std/_fmt/float.psm`), but like every freestanding program it needs `memset` and `memcpy` from your program, and parsing a `Float` from text is not covered here.
 - RISC-V. The backend links AArch64, x86 and WebAssembly.

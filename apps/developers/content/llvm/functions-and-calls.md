@@ -3,7 +3,7 @@ title: Functions and calls
 description: Declaration staging, symbol selection, parameter attributes, direct and indirect calls, task thunks, vtables, and temporary ownership.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-27"
+lastUpdated: "2026-12-10"
 tags: [llvm, functions, calls]
 related: [llvm/types-and-abi, compiler/traits-impls-and-dispatch, runtime/tasks-and-channels, compiler/closures-and-captures]
 ---
@@ -59,11 +59,11 @@ Three things to read off the output:
 ```llvm
 declare void @exit(i32)
 
-define %prismio.str @describe__Int(i32 %0) {
+define %prismio.str @describe__Int(i32 range(i32 5, 6) %0) {
 entry:
   %x.0 = alloca i32, align 4
   store i32 %0, ptr %x.0, align 4
-  ret %prismio.str { ptr @.str.s0, i64 6 }
+  ret %prismio.str { ptr @.str.s0, i64 17179869190 }
 }
 ```
 
@@ -107,12 +107,18 @@ prismio build reserved.psm -o reserved.ll
 ```
 
 ```text
-error[P4001]: `__builtin_string_len` is reserved for a compiler builtin and cannot be declared
- --> reserved.psm:4:11
+error[P4001]: `__builtin_string_len` is internal to the standard library
+ --> reserved.psm:4:12
   |
-4 | extern fn __builtin_string_len(value: String) -> Int
+4 |     return __builtin_string_len("abc")
+  |            ^^^^^^^^^^^^^^^^^^^^
+  note: write `s.length`
+error[P4001]: `__builtin_string_len` is reserved for a compiler builtin and cannot be declared
+ --> reserved.psm:1:11
+  |
+1 | extern fn __builtin_string_len(value: String) -> Int
   |           ^^^^^^^^^^^^^^^^^^^^
-error: aborting due to 1 previous error
+error: aborting due to 2 previous errors
 ```
 
 The same rule is why [the runtime overview](/runtime/overview) separates compiler builtins,
@@ -167,7 +173,7 @@ prismio run extern_alias_escape.psm --verify
 ```
 
 ```text
-aif-verify: 2 allocated, 2 released, 0 leaked, 0 violation(s)
+aif-verify: 1 allocated, 1 released, 0 leaked, 0 violation(s)
 ```
 
 Before the fix this reported a violation — `release of a pointer that is not live` — and `println`
@@ -291,7 +297,7 @@ packing or unpacking string values. `taskThunkName` appends a stable `__task` su
 
 `markSingleLoopCallsiteFunctions` counts direct call sites and loop-local calls. A non-recursive
 function with one total call site and one call in a loop can be marked by
-`ir_function_always_inline`. `LLVMAddAttributeAtIndex` applies the attribute only outside
+`ir_function_attribute("alwaysinline")`. `LLVMAddAttributeAtIndex` applies the attribute only outside
 debug builds. This is a measured, bounded policy — not a blanket instruction to inline every small
 function.
 

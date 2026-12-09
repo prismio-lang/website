@@ -3,7 +3,7 @@ title: Adaptive Inference Framework overview
 description: What AIF decides, how to see its decisions on your own code, and the map of the pass for contributors changing it.
 status: experimental
 version: "0.1.0"
-lastUpdated: "2026-09-25"
+lastUpdated: "2026-12-10"
 tags: [aif, memory, architecture]
 related: [compiler/aif-internals, aif/tiers-and-analysis-domains, aif/reuse-reports-and-verification, testing/aif-differential]
 ---
@@ -46,12 +46,12 @@ Storage plan
   Stack                   1
   Arena                   0
   Scoped heap             0
-  Unique heap             81
+  Unique heap             3
   ...
 
 Your code
 ID   location                 type            storage                           reason
-1    example.psm:10:19        Point           stack                             small value does not escape
+1    example.psm:8:19         Point           stack                             small value does not escape
 ```
 
 `Point` never leaves `main`, so it costs nothing at runtime — no allocation, no free, no count. That is the whole point of the pass.
@@ -71,7 +71,7 @@ prismio aif example.psm --why=1
 
 ```text
 Allocation 1
-  Location   example.psm:10:19
+  Location   example.psm:8:19
   Type       Point
   Storage    stack
   Reason     small value does not escape
@@ -83,7 +83,7 @@ Compiler evidence
 
   minimal cause
     E is still Region
-      <- ALLOC     example.psm  10:19
+      <- ALLOC     example.psm  8:19
 ```
 
 **`--why` is the first thing to reach for**, and it is usually faster than reading the analysis source. When a value lands somewhere expensive, the *minimal cause* names the single fact that put it there — the binding, the store, the call — rather than making you infer it.

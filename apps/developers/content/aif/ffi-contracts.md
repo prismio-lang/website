@@ -5,7 +5,7 @@ status: experimental
 version: "0.1.0"
 tags: [aif, ffi, ownership]
 related: [cookbook/c-ffi, runtime/supported-surface, aif/tiers-and-analysis-domains]
-lastUpdated: "2026-09-27"
+lastUpdated: "2026-12-10"
 ---
 
 Every allocation [AIF](/aif/overview) places — the Adaptive Inference Framework, the pass that
@@ -39,7 +39,7 @@ prismio aif aif_tiers.psm --why=8
 
 ```text
 Allocation 8
-  Location   aif_tiers.psm:102:15
+  Location   aif_tiers.psm:103:15
   Type       String
   Storage    heap (RC unavailable)
   Reason     multiple owners in one thread
@@ -51,7 +51,7 @@ Compiler evidence
 
   minimal cause
     A rose to Shared
-      <- E-OPAQUE  aif_tiers.psm                        102:23
+      <- E-OPAQUE  aif_tiers.psm                        103:23
 
   placement
     heap  -- no arena serves this site
@@ -74,7 +74,7 @@ Taking that suggestion literally is the trap. `cli_arg`'s C implementation, whic
 `runtime/program_support.c` carried until `std.process` began reading `argv` itself through
 `extern let`, returned `prismio_argv[index]` directly — a pointer into the block the operating
 system handed the process at startup. It allocated nothing. Declaring the tempting
-`produce(free)` contract:
+`produce(free)` contract (in a copy of `aif_tiers.psm` named `aif_tiers_fixed.psm`; that copy is not in `tests/`):
 
 ```prismio
 extern fn cli_arg(index: Int) -> String produce(free)
@@ -86,7 +86,7 @@ prismio aif aif_tiers_fixed.psm --why=8
 
 ```text
 Allocation 8
-  Location   aif_tiers_fixed.psm:102:15
+  Location   aif_tiers_fixed.psm:103:15
   Type       String
   Storage    arena:auto
   Reason     lifetime fits the region
@@ -112,7 +112,7 @@ extern fn cli_arg(index: Int) -> String alias
 prismio aif aif_tiers_alias.psm
 ```
 
-Declared this way, line 102 disappears from the site table entirely — with no argument for the
+Declared this way, line 103 disappears from the site table entirely — with no argument for the
 alias to point at, AIF resolves the return to "static, not allocated" and stops tracking it as a
 site at all. That is cheaper than the T1 the wrong repair produced, and it is cheap because it is
 true, not because a tier number went down.
@@ -287,7 +287,6 @@ a name-based capability granted to arbitrary source.
 | `aifArgTypeAt(call, index)` | The fully resolved source type for element/container policy |
 | `aifDeclaredReturnIsProduce(name)` | Whether the caller receives fresh owned storage |
 | `aifDeclaredReturnIsAlias(name)` | Whether the result borrows existing storage |
-| `aifFfiTransfersExisting(name)` | Whether ownership of an argument crosses the boundary |
 | `aifFfiProduces(name)` | Whether the call creates a site/result that AIF must track |
 
 `parseFfiContract` parses annotations and `semaCheckExternContracts` validates legal placement,

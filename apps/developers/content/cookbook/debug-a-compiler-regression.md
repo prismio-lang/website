@@ -5,7 +5,7 @@ status: stable
 version: "0.1.0"
 tags: [cookbook, debugging, aif]
 related: [tooling/debugging-targets-and-build-tracing, performance/investigation-method, testing/regression-suite, compiler/overview, compiler/diagnostics, testing/aif-differential]
-lastUpdated: "2026-09-18"
+lastUpdated: "2026-12-10"
 ---
 
 A program that used to compile, or used to compile to the same thing, no longer does. Nothing in the message says which of the compiler's seven stages changed — lexer, imports, semantic analysis, the **Adaptive Inference Framework** (AIF, the pass that decides where each value your program allocates should live — see [the compiler overview](/compiler/overview)), LLVM code generation, optimization, or the native link. This page is the path from "something regressed" to "this stage, this line, this cause."
@@ -109,16 +109,15 @@ $P aif listy.psm
 ```text
 AIF analysis
   Source   listy.psm
-  Result   converged in 7 rounds
-  Sites    6 potential allocation site(s), not runtime allocation counts
-
+  Result   converged in 6 rounds
+  Sites    2 potential allocation site(s), not runtime allocation counts
+...
 Your code
 ID   location                 type            storage                           reason
-1    listy.psm:4:25           Vec<Int>        arena:auto                        caller region selected
+1    listy.psm:4:9            Vec<Int>        unique heap                       returned to the caller
 ...
 Use `--why=<ID>` for one decision or `--manifest` for compiler/CI details.
 ```
-
 `--why=<id>` explains exactly that one decision — the compiler evidence, not just the conclusion:
 
 ```bash
@@ -127,10 +126,10 @@ $P aif listy.psm --why=1
 
 ```text
 Allocation 1
-  Location   listy.psm:4:25
+  Location   listy.psm:4:9
   Type       Vec<Int>
-  Storage    arena:auto
-  Reason     caller region selected
+  Storage    unique heap
+  Reason     returned to the caller
 
 Compiler evidence
   Symbol     build__Void#0
@@ -142,16 +141,16 @@ Compiler evidence
       <- E-RETURN  listy.psm                            7:12
 
   placement
-    region:auto  -- bump-allocated, and released in bulk when the region exits
-      note     the `region` is in a caller and this call was bracketed
-               (SPEC 5.2.1.1 regime (a)). A second call to this function
-               removes the placement; the manifest lists the bracket.
+    heap  -- no arena serves this site
+      because  the tier is not T1 -- see the cause above
+      and      a Vec reallocates its element block after this site returned
+      and      no `region` encloses this allocation *in its own function*
+...
 
   repairs, cheapest first
     1. have the caller allocate and pass it in                  restores T1, no runtime cost
     2. pin(T1) on the binding                     rejected -- inference converged, so this is proven false
 ```
-
 **5. Diff two manifests instead of reading them by eye.** `tools/aif_manifest_diff.py` takes two `--manifest` captures and reports what changed, by symbol rather than by line:
 
 ```bash
@@ -182,10 +181,10 @@ warning: different sources (listy.psm vs listy3.psm) -- the diff below compares 
 
 1 new site(s): main#0
 
-0 regression(s), 0 improvement(s), 1 added, 0 removed (of 6 -> 7 records)
+0 regression(s), 0 improvement(s), 1 added, 0 removed (of 2 -> 3 records)
 ```
 
-Read the "0 regression(s)" carefully: the tool flags a symbol whose **tier** got worse (a site that was T1 and is now T2, for example). In this run `build`'s own site stayed T2 in both manifests even though its `placement` column changed from `region:auto` to `owned` — escaping into a second collection changed where the value can be released, but not the tier the diff tool tracks. A placement-only change is real and worth reading the manifest for by eye; the diff tool will not surface it as a regression.
+Read the "0 regression(s)" carefully: the tool flags a symbol whose **tier** got worse (a site that was T1 and is now T2, for example). In this run `build`'s own site is T2 and `owned` in both manifests, so the diff reports only the added `main#0` site. A change in a site's `placement` column is real and worth reading the manifest for by eye; the diff tool does not surface it as a regression.
 
 ## What failure looks like
 
@@ -251,7 +250,7 @@ Two things to notice when this is the failure you are chasing: the stage-probe t
 - If storage differs, run `prismio aif`, `--why`, and `--manifest` as above.
 - If native linking fails, inspect target, runtime discovery, UMS inputs, and the generated command.
 
-To distinguish program lowering from cross-module optimization, compare the program's own IR (`-o out.ll`, emitted before any library bitcode is merged) against the built executable — the merge itself cannot be switched off. Use build tracing (below) for cold-build regressions. Run the verifier, but pair its ledger with value assertions and sanitizers.
+To distinguish program lowering from cross-module optimization, compare the program's own IR (`-o out.ll`, emitted before any library bitcode is merged) against the built executable — the library bitcode merge cannot be switched off (`PRISMIO_INLINE_RUNTIME=0` removes only the curated runtime module). Use build tracing (below) for cold-build regressions. Run the verifier, but pair its ledger with value assertions and sanitizers.
 
 If JIT and native disagree, inspect `ir_jit_run_main()` versus `compiler_build_executable()` and the target/runtime link inputs. If compiler and oracle summaries disagree, run `tools/aif_differential.py` on only the reduced source and compare the named counter — see [the AIF differential](/testing/aif-differential) for how to read that output.
 
@@ -264,8 +263,12 @@ PRISMIO_BUILD_TRACE=1 $P build listy.psm -o listy
 ```
 
 ```text
-[build trace] library bitcode merge        10.4 ms
-[build trace] program -O3 (whole program)    122.1 ms
+[build trace] library bitcode merge         8.2 ms
+[build trace]   parse merged IR             0.0 ms
+[build trace]   IR pipeline                 7.5 ms
+[build trace]   machine code                7.0 ms
+[build trace] program (whole program, in process)     15.0 ms
+[build trace] link (ld)                    50.2 ms
 Built listy
 ```
 

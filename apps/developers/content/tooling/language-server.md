@@ -3,12 +3,12 @@ title: The language server
 description: How `prismio lsp` answers an editor from the compiler's own analysis, what it keeps in memory and why that is so little, and how to test and measure it.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-10-29"
+lastUpdated: "2026-12-10"
 tags: [lsp, ide, tooling, memory]
 related: [tooling/ide-protocol, tooling/intellij-plugin, tooling/vscode-extension, compiler/cli]
 ---
 
-An editor wants errors as you type, a type on hover, completion after a dot, rename. Teaching each editor the language means writing the language twice, once in Java for IntelliJ and once in TypeScript for VS Code, and keeping both in step with the compiler. `prismio lsp` avoids that: it answers all of it from the compiler's own analysis, over the Language Server Protocol, so every editor is a thin client. The IntelliJ plugin went from fifteen thousand lines of Java to eight thousand by deleting what the server now answers; the VS Code extension is 154 lines of TypeScript.
+An editor wants errors as you type, a type on hover, completion after a dot, rename. Teaching each editor the language means writing the language twice, once in Java for IntelliJ and once in TypeScript for VS Code, and keeping both in step with the compiler. `prismio lsp` avoids that: it answers all of it from the compiler's own analysis, over the Language Server Protocol, so every editor is a thin client. The IntelliJ plugin went from fifteen thousand lines of Java to eight thousand by deleting what the server now answers; the VS Code extension is 789 lines of TypeScript in `src/` (counted 2026-12-08).
 
 ## See it work
 
@@ -37,7 +37,7 @@ EOF
 {'line': 1, 'character': 33} P4001 unknown identifier `missing`
 ```
 
-`tests/lsp_client.py` is a complete client in 130 lines; the `lsp`, `lsp_features`, `lsp_manifest` and `lsp_workspace` tests in `tests/harness/tooling.py` (`lsp_features` is split into `lsp_features_*`) are the reference for every behaviour below.
+`tests/lsp_client.py` is a complete client in 132 lines; the `lsp`, `lsp_features`, `lsp_manifest` and `lsp_workspace` tests in `tests/harness/tooling.py` (`lsp_features` is split into `lsp_features_*`) are the reference for every behaviour below.
 
 ## What it answers
 
@@ -106,7 +106,7 @@ Ordinary programs are inside the debounce; only the compiler checking itself is 
 
 ## What the index must name
 
-The editor can only say what the index recorded, and the index (`src/index/`) is held to the compiler's own corpus: `tools/check_index.py` runs it over 359 programs and fails on a reference that points at the wrong name, at a declaration that does not exist, or at nothing. When an editor misses a name, the fix is a reference in the walker, not a table in a client. Held to the IntelliJ plugin's resolver over the checkout's tests (3,961 names), the first run found sixty the index lacked: a trait's name in `Trait.method(x)`, a field through a `Ptr<mut T>`, an `extern fn`'s result type, a parameter pack's name, `made<Int>()` and `mapNew<K, V>()` with the types in the brackets, `Maybe<Int>.None` and `Shape<Int>.Rect { }` (also in a pattern), and the constants a folded `Array<Int, N * N>` or `grid.length` named. Several are a name sema folded away or rewrote, so the walker reads the text where the tree has nothing.
+The editor can only say what the index recorded, and the index (`src/index/`) is held to the compiler's own corpus: `tools/check_index.py` runs it over its 497 default programs (the `tests/test_*.psm` and hosted benchmark programs, the language server, 46 standard-library modules and the compiler) and fails on a reference that points at the wrong name, at a declaration that does not exist, or at nothing. When an editor misses a name, the fix is a reference in the walker, not a table in a client. Held to the IntelliJ plugin's resolver over the checkout's tests (3,961 names), the first run found sixty the index lacked: a trait's name in `Trait.method(x)`, a field through a `Ptr<mut T>`, an `extern fn`'s result type, a parameter pack's name, `made<Int>()` and `mapNew<K, V>()` with the types in the brackets, `Maybe<Int>.None` and `Shape<Int>.Rect { }` (also in a pattern), and the constants a folded `Array<Int, N * N>` or `grid.length` named. Several are a name sema folded away or rewrote, so the walker reads the text where the tree has nothing.
 
 ### Syntax the parser rewrites
 

@@ -3,7 +3,7 @@ title: Contributing to the Prismio compiler
 description: The entry point for developers building, testing, debugging, and extending the self-hosted Prismio toolchain.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-16"
+lastUpdated: "2026-12-10"
 tags: [contributing, compiler, onboarding]
 related: [start/repository-tour, start/development-setup, start/local-compiler-loop]
 ---
@@ -74,7 +74,7 @@ define i32 @main(i32 %0, ptr %1) {
 entry:
   store i32 %0, ptr @prismio_argc, align 4
   store ptr %1, ptr @prismio_argv, align 8
-  call void @println__String(%prismio.str { ptr @.str.s0, i64 18 })
+  call void @"println$pack$String__String"(%prismio.str { ptr @.str.s0, i64 17179869202 })
   ret i32 0
 }
 ```
@@ -124,7 +124,7 @@ error[P4001]: initializer for `count`: expected Int, found String
 error: aborting due to 1 previous error
 ```
 
-The exit status is 1. `P4001` is a stable code: search `src/` for it to find the rule that fired, and `tests/neg_*.psm` to find the fixture that pins the behaviour. [Add a diagnostic](/cookbook/add-a-diagnostic) covers the other direction.
+The exit status is 1. `P4001` is the generic code for a semantic error (`DIAG_SEMA_ERROR` in `src/common/diag_codes.psm`), so it does not name a rule: search `src/` for the message text to find the rule that fired, and `tests/neg_*.psm` to find the fixture that pins the behaviour. Diagnostic codes are not yet stable. [Add a diagnostic](/cookbook/add-a-diagnostic) covers the other direction.
 
 ## Words this portal assumes
 
@@ -132,7 +132,7 @@ Every section uses these. Deeper pages expand their own acronyms again, because 
 
 | Term | Meaning |
 | --- | --- |
-| **Generation** | One build of the compiler. `build/gen1` is built by the seed, `gen2` by `gen1`, and so on. |
+| **Generation** | One build of the compiler. `build/gen0` is built from the seed, `gen1` by `gen0`, and so on. |
 | **Seed** | Target-neutral LLVM IR: pinned by hash in `bootstrap/zstage.json`. It builds the first generation without needing an existing Prismio compiler, which is what breaks the self-hosting cycle. |
 | **Project host** | The compiler at `.prismio/build/release/prismio`, which `prismio build` in the checkout replaces. It moves every time you build, so evidence names a generation instead. |
 | **Fixed point** | Two successive generations built from the same source produce the same output. It is how a self-hosted compiler checks that it still compiles itself correctly. |
@@ -140,7 +140,7 @@ Every section uses these. Deeper pages expand their own acronyms again, because 
 | **AIF** | The Adaptive Inference Framework — the pass that decides where each allocation lives: stack, arena, heap, or reference counted. See [the AIF overview](/aif/overview). |
 | **IR** | LLVM intermediate representation, what the backend emits before native code. An implementation artifact, not Prismio syntax. |
 | **UMS** | The Unified Manifest System — Prismio's build system, driven by a `build.ums` file. See [the UMS overview](/tooling/ums-overview). |
-| **PLIB** | The precompiled form of a standard module, such as `io.plib`: its interface plus LLVM bitcode, so a program never re-parses `std/`. See [library artifacts](/runtime/library-artifacts). |
+| **PLIB** | The precompiled form of a standard module, such as `json.plib`: its interface plus LLVM bitcode, so a program never re-parses `std/`. See [library artifacts](/runtime/library-artifacts). |
 | **Runtime** | The C code every Prismio program links, under `runtime/`. See [the runtime overview](/runtime/overview). |
 
 ## Read in this order

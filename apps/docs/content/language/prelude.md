@@ -3,7 +3,7 @@ title: What needs no import
 description: Strings, vectors, maps, optionals, tuples and the core traits are part of the language; a program imports only the library's capabilities.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-25"
+lastUpdated: "2026-12-10"
 tags: [modules, imports, prelude, name-resolution]
 related: [language/modules, stdlib, stdlib/vec, stdlib/map, stdlib/option, language/traits]
 ---

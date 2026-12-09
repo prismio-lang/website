@@ -3,7 +3,7 @@ title: Closures
 description: "Prismio 0.3 closures -- a struct, a call function, and overload resolution; closure bounds (F: Fn(A) -> R) that check a closure and solve a result type from it."
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-27"
+lastUpdated: "2026-12-10"
 tags: [closures, lambdas, higher-order, generics, captures]
 related: [language/traits, language/methods, language/generics, stdlib/vec, stdlib/option]
 ---
@@ -89,7 +89,7 @@ fn main() {
 - **A closure that captures something only borrowed cannot become one**, because the value could outlive what was borrowed: a parameter that is not `sink`, a view of an element, a slice. Capture a copy (`let owned = name.clone()`) or take the parameter as `sink`.
 - **A named function converts by the expected type**, which also chooses among overloads: `let f: fn(String) -> Int = size`.
 - **It is not a function pointer.** The compiler sees the whole program, so each function type becomes an enum with one case per closure or function that is ever turned into it, and a call picks the case (defunctionalization). The calls are direct, a value of the type grows with the number of cases, and it cannot be given to C as a callback.
-- **Not yet:** handing one to a spawned task; an optional function type; storing one in a `HashMap` (values must be `Copy`); `if` and `match` as values whose branches are closures.
+- **Not yet:** handing one to a spawned task; storing one in a `HashMap` (a function type is not `Copy`, and values must be).
 
 A `Fn(A) -> R` bound still accepts a closure directly, with no function value in between.
 

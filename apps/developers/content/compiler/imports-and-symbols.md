@@ -2,8 +2,8 @@
 title: Imports, modules, and symbols
 description: How the compiler turns several .psm files into one flattened program, resolves std.* from the library beside the compiler, and enforces public/private/internal visibility during lookup.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-10-15"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [imports, modules, symbols]
 related: [compiler/frontend, compiler/semantic-analysis-and-types, compiler/diagnostics]
 ---
@@ -78,36 +78,15 @@ The note names both fixes: `public` opens the declaration to every file that imp
 
 A struct or an enum is checked by the same test (`semaVisibleFrom`) but at the places a *type name* is written, not by overload resolution: `semaCheckTypeVisible` for an annotation, a variant construction, and the arm of a `match` that names a variant. It reports `` enum `Mode` is internal to the package that declares it `` with the note `write `public enum Mode`...`. The [frontend](/compiler/frontend) page lists each site and explains why a payload enum needs its marker copied across the desugar.
 
-## Why a working call can depend on a file that imports nothing
+## Why a method works in a file that imports nothing
 
-Here is the counter-intuitive part, verified against the compiler rather than assumed from the rule above. `lib2.psm` calls `"hello, ".concat(name)` and imports nothing but `std.io` — no `import std.string` anywhere in it. Compiled as its own entry file, that fails:
+`"hello, ".concat(name)` compiles in `lib2.psm` even though that file imports only `std.io`. `concat` is a `public` method on `String`, declared in `std/string/`, and the string package's parts are `module prelude`: the compiler merges one when a name it declares is looked up and found nowhere else. A method is reached through its receiver's type, not through the calling file's import list, so no `import std.string` is needed (checked: `prismio check lib2.psm` exits 0).
 
-```bash
-prismio check lib2.psm
-```
-
-```text
-error[P4001]: unknown function `concat`
- --> lib2.psm:4:22
-  |
-4 |     return "hello, ".concat(name)
-  |                      ^^^^^^
-error[P4001]: return: expected String, found Void
- --> lib2.psm:4:22
-  |
-4 |     return "hello, ".concat(name)
-  |                      ^^^^^^
-```
-
-But wired into `main.psm` above — which does `import std.string` — the identical `lib2.psm` compiles clean. Nothing in `lib2.psm` changed.
-
-The reason is what "one flattened program" actually means. `concat` is an ordinary `public` method on `String`, declared in `std/string/`. A method is reached through its receiver's type, not through the calling file's own import list — the same way an inherent method in Rust needs no `use` at the call site — so there is no per-file import gate on it. But the method still has to exist *somewhere* in the merged program before any file can find it, and a module only enters that merge because some file's `import` statement asked for it. `main.psm`'s `import std.string` is what pulls `std/string/`'s declarations — including `concat` — into the one AST that every file in the program shares, `lib2.psm` included. With nothing importing `std.string` anywhere, `concat` is not merely inaccessible from `lib2.psm`; it does not exist in the program at all, which is exactly what "unknown function" reports.
-
-Free functions do not get this leniency: calling an unqualified free function still requires the calling file to import the module that declares it, even when some other file already imported it for an unrelated reason (this is deliberate — see [imports are not transitive](https://docs.prismio.org/language/modules#imports-are-not-transitive)). It is specifically methods, reached by receiver type rather than by namespace, that cross this boundary.
+Free functions do not get this. A file that calls `println` without `import std.io` is refused (`P4001`, "`println` is declared in `std.io`, which this file does not import"). Which names a file looks up is read from its tokens (`src/common/prelude_needs.psm`), so a method reached only through a type the file never writes is not looked up at all and fails as an unknown name. Free functions still require the calling file to import the module that declares them, even when another file imported it (see [imports are not transitive](https://docs.prismio.org/language/modules#imports-are-not-transitive)).
 
 ## Standard modules
 
-`std.*` is not parsed from an ordinary relative path. It resolves from one place, the `stdlib/` beside the running compiler (`<compiler>/stdlib`, then `<compiler>/../stdlib`), which holds precompiled `.plib` modules whose interfaces the resolver reads, or, beside a bare generation, a copy of the source. A module's path is its location: `std.map.hash` is `core/map.plib` there. Its header says what it needs, and every import of it is checked against that; a folder beginning with `_` is sealed to the library. [How the standard library is built](/runtime/standard-library) covers the headers, the lang items the compiler asks the library for, and the lazy prelude. When an unexpected standard module shows up, check `prismio --version`: it prints both the compiler and the resolved library location.
+`std.*` is not parsed from an ordinary relative path. It resolves from one place, the `stdlib/` beside the running compiler (`<compiler>/stdlib`, then `<compiler>/../stdlib`), which holds precompiled `.plib` modules whose interfaces the resolver reads, or, beside a bare generation, a copy of the source. A module's path is its location: `std.map.hash` is `map/hash.plib` there. Its header says what it needs, and every import of it is checked against that; a folder beginning with `_` is sealed to the library. [How the standard library is built](/runtime/standard-library) covers the headers, the lang items the compiler asks the library for, and the lazy prelude. When an unexpected standard module shows up, check `prismio --version`: it prints both the compiler and the resolved library location.
 
 ```bash
 prismio --version

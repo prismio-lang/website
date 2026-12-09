@@ -3,7 +3,7 @@ title: Read command-line arguments
 description: Read the arguments a user passes to your program with process.args, and pass them from prismio run after a double dash.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [cookbook, cli, arguments, process]
 related: [runtime/supported-surface, compiler/cli, tooling/build-manifest]
 ---
@@ -71,8 +71,8 @@ Argument zero can differ by platform, since it is whatever the operating system 
 
 The runtime does not expose an argument accessor for applications. Generated code defines
 `prismio_argc` and `prismio_argv`, and `std.process` reads them through private `extern let`
-declarations, so `process.args[i]` returns a copy and no application holds a pointer into the
-runtime's storage. See [builtins, standard modules, and foreign code](/runtime/supported-surface)
+declarations, so `process.args[i]` is a borrowed view of the bytes the runtime was given, and
+`.clone()` makes an owned copy where a program needs one. See [builtins, standard modules, and foreign code](/runtime/supported-surface)
 for the ownership rules behind that.
 
 On the compiler side, `prismio run <file> -- args` and `prismio run [target] -- args` both hand

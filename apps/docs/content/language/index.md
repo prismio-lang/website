@@ -3,7 +3,7 @@ title: Language reference
 description: Canonical reference for syntax and behavior accepted by the Prismio 0.3 compiler.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [language, reference, syntax]
 related: [specification, start/overview, examples]
 ---
@@ -63,9 +63,9 @@ Prismio 0.3 includes:
 - anonymous `impl Trait` in argument position (the type parameter you did not write) and in return position (one concrete type, statically dispatched);
 - closures, `|x: Int| x + 1`, lowered to a struct and a `call` function;
 - nominal structs and fieldless enums;
-- fixed stack arrays and owned runtime lists;
+- fixed stack arrays and growable `Vec<T>`;
 - `T?` optionals, the only optional type, with `??` to supply a fallback;
-- `if`, `while`, `loop`, integer ranges, and statement-form `match`;
+- `if`, `while`, `loop`, integer ranges, and `match`;
 - [`async fn`, `await`, `scope { }` and `spawn { }`](/language/async-await) for code that waits;
 - move tracking for strings, lists, and structs, with default borrows, `sink`, `inout`, and `drop`;
 - dotted and wildcard imports relative to the entry file;
@@ -81,7 +81,7 @@ The language does not silently promote numeric operands. It does not insert impl
 
 User-written lifetimes, exception syntax, and macros are not implemented, and their dedicated pages are marked Coming Soon: they describe only the current absence, the practical alternatives, and what has to land before the feature can become canonical.
 
-Traits, closures, methods and `impl` blocks **are** implemented, and their pages document them as such — but statically: there is no dynamic dispatch or trait object, and a closure cannot be stored or returned. Concurrency is Experimental rather than absent: `spawn`, `join`, and `Channel<T>` ship, and the spelling may still change before 1.0.
+Traits, closures, methods and `impl` blocks **are** implemented, and their pages document them as such — but statically. The one exception is `dyn Trait`, a borrowed parameter that dispatches at run time, and a closure is stored or returned only as a `fn(...)` type. Concurrency is Experimental rather than absent: `spawn`, `join`, and `Channel<T>` ship, and the spelling may still change before 1.0.
 
 Some words are reserved ahead of their implementation. In particular, the lexer recognizes `throw`, but the parser does not accept a statement using it. A reserved token is not evidence of partial feature support.
 

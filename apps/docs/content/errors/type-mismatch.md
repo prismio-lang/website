@@ -3,7 +3,7 @@ title: Type mismatch
 description: Fix Prismio diagnostics where an initializer, argument, assignment, or return has the wrong type.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-18"
+lastUpdated: "2026-12-10"
 tags: [error, type-mismatch, type-system]
 related: [language/types, specification/type-system, errors/integer-width-mismatch]
 ---

@@ -3,7 +3,7 @@ title: Types and ABI
 description: Prismio-to-LLVM type keys, storage forms, field layout, target widths, optional encoding, string ABI, and foreign-call coercion.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-10-21"
+lastUpdated: "2026-12-10"
 tags: [llvm, types, abi]
 related: [llvm/overview, runtime/collection-representations, compiler/string-representation]
 ---
@@ -30,7 +30,7 @@ analysis stores a resolved type on each annotation and expression; `mapTypeNode`
 | `BF16` | `bfloat` | `LLVMBFloatTypeInContext` | Shares a size with `F16`; neither contains the other |
 | `F128` | `fp128` | `LLVMFP128TypeInContext` | Arithmetic is a soft-float library call |
 | `Ptr` | `ptr` | opaque LLVM pointer | Pointee types are not encoded in LLVM's pointer type |
-| `String` | `struct:prismio.str` | `{ ptr, usize }` | A value pair internally, a NUL-terminated pointer at C boundaries |
+| `String` | `struct:prismio.str` | `{ ptr, i64 }` | A value pair internally, a NUL-terminated pointer at C boundaries |
 | `Slice<T>` | `struct:prismio.slice` | value aggregate | Carries base, offset/length data required by the runtime contract |
 | `DataView<T>` element | `struct:prismio.data_element` | value aggregate | Describes view storage rather than a heap object |
 | user `struct S` | `struct:S` | named `%S` body | Locals normally hold a pointer; fields embed non-optional structs |

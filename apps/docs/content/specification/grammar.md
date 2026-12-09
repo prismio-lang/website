@@ -4,7 +4,7 @@ description: Compact EBNF-style grammar for declarations, statements, types, and
 status: stable
 draft: true
 version: "0.3.0"
-lastUpdated: "2026-09-28"
+lastUpdated: "2026-12-10"
 tags: [specification, grammar, ebnf, parser]
 related: [language/lexical-structure, specification/evaluation, specification/conformance]
 ---
@@ -176,6 +176,6 @@ Semantic analysis restricts assignable destinations. Direct and compound assignm
 
 ## Lexical exclusions
 
-Statements do not end in `;`. Comments use `//`; `/* ... */` is not recognized. Numeric base prefixes, string interpolation, raw strings, tuple punctuation, closure bars, and user lifetime tokens are not part of the 0.1 grammar.
+Statements do not end in `;`. Comments use `//`, and block comments are `/* ... */`. Raw strings and user lifetime tokens are not part of the 0.1 grammar.
 
 The lexer reserves `throw`, but no declaration or statement production consumes it, so it produces a parse error when used. `trait` and `impl` are consumed by the declaration productions above.

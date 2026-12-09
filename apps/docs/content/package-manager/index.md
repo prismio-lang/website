@@ -3,7 +3,7 @@ title: Package manager
 description: The UMS manifest, project commands, path dependencies and the lockfile in Prismio 0.3, and what a registry would still add.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-12"
+lastUpdated: "2026-12-10"
 tags: [package-manager, registry, dependencies, manifest, lockfile]
 related: [language/modules, guides/modules, roadmap]
 ---
@@ -94,7 +94,7 @@ See [`--strict-float`](/compiler/cli#build-options).
 
 A setting that takes one of a few fixed values is written as a bare word: `optimization = size`,
 `runtime = none`, `codeModel = kernel`. The qualified form (`OptimizationPolicy.size`) works too. Manifests written for
-0.2 with a string (`runtime = "none"`) still build, with a warning, and `prismio fmt --fix build.ums` rewrites them. The
+0.2 with a string (`runtime = "none"`) still build, with a warning, and `prismio fmt --fix --write build.ums` rewrites them. The
 string form is removed in 0.4. These words belong to the language, so a `const` or `enum` of your own cannot be named
 `none`, `size`, `performance` or any other variant.
 
@@ -390,7 +390,7 @@ position among the fixed arguments; it is the only identifier a step argument
 accepts.
 
 Built-in commands win. A manifest that names one of `init`, `build`, `run`,
-`test`, `clean`, `check`, `bootstrap` (removed, and still reserved), `aif`, `dump-ast` or `runtime-hash`, or a
+`test`, `clean`, `check`, `bootstrap` (removed, and still reserved), `fmt`, `aif`, `dump-ast` or `runtime-hash`, or a
 name ending in `.psm`, is rejected when it loads, so a project cannot quietly
 redefine what `prismio build` means, and a future release adding a verb fails
 loudly rather than silently taking one over. A command name starts with a letter,

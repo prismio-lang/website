@@ -2,8 +2,8 @@
 title: Enums and pattern lowering
 description: How Prismio represents fieldless and payload enums, checks exhaustive matches on payload enums, and lowers payload ownership safely.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-10-22"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [enums, pattern-matching, lowering]
 related: [compiler/semantic-analysis-and-types, compiler/ownership-and-drop-lowering, llvm/types-and-abi, compiler/generics-and-monomorphization]
 ---

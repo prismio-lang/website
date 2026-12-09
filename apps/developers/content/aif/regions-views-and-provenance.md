@@ -5,7 +5,7 @@ status: experimental
 version: "0.1.0"
 tags: [aif, regions, views]
 related: [aif/tiers-and-analysis-domains, compiler/ownership-and-drop-lowering, aif/reuse-reports-and-verification]
-lastUpdated: "2026-09-27"
+lastUpdated: "2026-12-10"
 ---
 
 Some values are cheaper to point at than to copy: the middle third of a list, the string inside a

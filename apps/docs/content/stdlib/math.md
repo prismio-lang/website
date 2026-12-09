@@ -3,7 +3,7 @@ title: Math
 description: The std.math module — square roots, rounding, powers, logarithms and trigonometry on Float, integer powers and divisors, and every numeric type's limits.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [standard-library, math, float, integers, ieee-754, trigonometry]
 related: [stdlib, language/types, language/operators, specification/behavior]
 ---
@@ -247,10 +247,8 @@ This prints 5, 2 and 9.
 
 | Missing | What it is | Use today |
 | --- | --- | --- |
-| Random numbers (`std.random`) | seeded generators, ranges, shuffles | a small xorshift or PCG in your own module — about ten lines |
 | Functions on `F32`, `F16`, `BF16`, `F128` | the types exist, but `sqrt`, `sin`, `pow` and the rest are `Float`'s | cast to `Float` and back: `(x as Float).sqrt() as F32` |
-| Bit counting and rotation | `countOnes`, `leadingZeros`, `trailingZeros`, `rotateLeft` | a loop over `(x >> i) & 1`; `extern fn` to a C builtin wrapper |
-| `Float` bit access | `toBits`, `fromBits`, `nextUp` | not expressible without them |
+| `Float` bit access in `std.math` | `toBits`, `fromBits`, `nextUp` | `x.bits` and `Float.fromBits` from [`std.sys`](/stdlib/raw) for the bits |
 | Special functions | `erf`, `gamma`, Bessel functions | `extern fn erf(x: Float) -> Float` from the C library |
 | Big integers, decimals, complex numbers | arbitrary precision, base-10 money, `a + bi` | a struct of your own; `I64` covers most counting |
 | Vectors and matrices | `Vec3`, `Mat4`, SIMD types | a struct with `Float` fields; the loops vectorise where their shape allows |

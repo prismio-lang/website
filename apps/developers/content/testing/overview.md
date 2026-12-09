@@ -3,7 +3,7 @@ title: Testing the compiler
 description: The Prismio validation layers, the test engine behind `prismio suite`, its profiles, its cache keys and how to add a test.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-11-28"
+lastUpdated: "2026-12-10"
 tags: [testing, compiler, contributing]
 related: [testing/regression-suite, testing/fixed-point-verification, testing/aif-differential]
 ---
@@ -79,6 +79,7 @@ standard-library files by path.
 
 ```python
 @harness_test(suite="ums", resources={"cpu": 2, "mem": 800, "objcache": EXCLUSIVE},
+              reads=[],  # every path the test reads; [] when it reads none
               timeout=300)
 def run_ums_project_test():
     ...

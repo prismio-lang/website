@@ -3,7 +3,7 @@ title: IDE and JSON diagnostics protocol
 description: The analysis-only check command, versioned JSON Lines diagnostics, source positions, severities, and editor integration rules.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-10-26"
+lastUpdated: "2026-12-10"
 tags: [ide, diagnostics, json]
 related: [compiler/diagnostics, compiler/cli, cookbook/add-a-diagnostic, tooling/intellij-plugin, tooling/language-server, tooling/vscode-extension]
 ---

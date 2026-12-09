@@ -3,14 +3,14 @@ title: Repository tour
 description: Where each decision lives in the compiler checkout — compiler, runtime, std, UMS, tests, evidence — and how to find what owns a behaviour.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [repository, architecture, contributing]
 related: [compiler/overview, runtime/overview, tooling/ums-overview]
 ---
 
 ## Finding where a change belongs
 
-You have a behaviour you want to change — a diagnostic, a code shape, an allocation — and a checkout with about 55,000 lines of Prismio and C in `src/` and `runtime/` alone. The question this page answers is **which file owns the decision**.
+You have a behaviour you want to change — a diagnostic, a code shape, an allocation — and a checkout with about 145,000 lines of Prismio and C in `src/` and `runtime/` alone. The question this page answers is **which file owns the decision**.
 
 The tree is organised by responsibility, and the rule for using it is: **start at the directory that owns the earliest decision your change affects**. A change to what the parser accepts starts in `src/parse` even if its visible effect is in the generated code, because every later stage follows from it.
 
@@ -29,8 +29,8 @@ rg -n "initializer for" src
 ```
 
 ```text
-src/sema/checker.psm:1884:            semaCheckValue(module, ptr_to_node(stmt.child2), varT, "initializer for ".concat(diagQuote(stmt.s1)))
-src/sema/checker.psm:2252:            semaCheckValue(module, ptr_to_node(varNode.child2), varT, "initializer for global ".concat(diagQuote(varNode.s1)))
+src/sema/checker.psm:3651:            semaCheckValue(module, ptr_to_node(stmt.child2), varT, "initializer for ".concat(diagQuote(stmt.s1)))
+src/sema/checker.psm:4460:            semaCheckValue(module, ptr_to_node(varNode.child2), varT, "initializer for global ".concat(diagQuote(varNode.s1)))
 ```
 
 The message is assembled from pieces, so the next step is the function it is passed to — one callee below the match:
@@ -40,7 +40,7 @@ rg -n "fn semaCheckValue" src
 ```
 
 ```text
-src/sema/ownership.psm:86:internal fn semaCheckValue(module: ASTNode, valNode: ASTNode, expected: TypeInfo, context: String) -> TypeInfo {
+src/sema/ownership.psm:288:internal fn semaCheckValue(module: ASTNode, valNode: ASTNode, expected: TypeInfo, context: String) -> TypeInfo {
 ```
 
 The rule is in `src/sema/ownership.psm`, not in the large checker that called it. **That is the usual shape**: `src/sema/checker.psm` owns the main visitors, and specialised behaviour lives beside its domain. Follow a call before assuming the big file owns the whole rule.
@@ -63,17 +63,17 @@ Now you have the rule, its caller, and the fixture that fails if the rule change
 
 ## What a dead end looks like
 
-A search that comes back empty usually means the text is built at runtime rather than written out. `P4001` itself appears exactly once in `src/`:
+A search that comes back empty usually means the text is built at runtime rather than written out. `P4001` is not written at its call sites either: the one place it is spelled out is the constant `DIAG_SEMA_ERROR`:
 
 ```bash
 rg -n '"P4001"' src
 ```
 
 ```text
-src/sema/checker.psm:21:    diag_error_at_code("P4001", node.file, node.line, node.col, node.len, message)
+src/common/diag_codes.psm:192:public const DIAG_SEMA_ERROR = "P4001"
 ```
 
-That is `semaErrorAt`, which every general semantic error goes through, so the code alone does not locate a rule. Search for the message text instead, then read one caller above and one callee below the match. That usually reveals whether the apparent owner is a parser rewrite, a semantic rewrite, an AIF fact producer, an LLVM operation, or a runtime implementation.
+That constant is passed by `semaErrorAt` in `src/sema/checker.psm`, which every general semantic error goes through, so the code alone does not locate a rule. Search for the message text instead, then read one caller above and one callee below the match. That usually reveals whether the apparent owner is a parser rewrite, a semantic rewrite, an AIF fact producer, an LLVM operation, or a runtime implementation.
 
 ## The map
 
@@ -84,6 +84,11 @@ That is `semaErrorAt`, which every general semantic error goes through, so the c
 | `src/ast` | Syntax nodes, semantic types, and AST serialisation |
 | `src/sema` | Symbols, types, overloads, generics, traits, flow, and ownership |
 | `src/aif` | Allocation facts, contracts, layout, solving, and reports |
+| `src/aifcore` | The AIF solver core: constraints, call results, arenas, and the facts the solver reads and writes |
+| `src/pir` | PIR, the ownership stage that plans moves and drops before code generation (`docs/PIR_PLAN.md`) |
+| `src/symbols` | What the compiler knows about names in scope while it walks a function: bindings, declarations, and type registry |
+| `src/index` | The semantic index and completion tables that the language server and `check --emit-index` read |
+| `src/fmt` | The formatter behind `prismio fmt` |
 | `src/ir` | LLVM types, expressions, statements, modules, and debug metadata |
 | `src/driver` | Imports, workloads, and compile orchestration |
 | `src/common` | Diagnostics, target selection, and shared text helpers |
@@ -108,8 +113,8 @@ what replaced them is:
 
 | Question | Where |
 | --- | --- |
-| What is left before v0.1.0 is published? | `RELEASE.md` at the root (the order, and what must be green first) and `docs/KNOWN_ISSUES.md`. There is no separate checklist file |
-| What is planned, and why that way? | `docs/*_PLAN.md` — `COLLECTION_METHODS_PLAN`, `MEMORY_SAFETY_PLAN`, `CHANNELS_PLAN`, `PERFORMANCE_PLAN` — and `docs/COLLECTIONS.md`, each split into what 0.1 needs and what comes later |
+| What is left before a release is tagged? | `RELEASE.md` at the root (the order, and what must be green first) and `docs/KNOWN_ISSUES.md`. There is no separate checklist file |
+| What is planned, and why that way? | `docs/*_PLAN.md` — `COLLECTION_METHODS_PLAN`, `MEMORY_SAFETY_PLAN`, `CHANNELS_PLAN`, `PERFORMANCE_PLAN` — and `docs/COLLECTIONS.md`, each split into what the current release needs and what comes later |
 | What is open, with enough to act on? | `docs/KNOWN_ISSUES.md` |
 | What was measured, and what was tried and rejected? | The commit message that made the change, and [Performance decisions and rejected experiments](/performance/decisions-and-rejected-experiments). The older session records were removed on 2026-10-07 and are in Git history |
 | What changed, and why? | `git log`. Commit messages here carry their own evidence, and are usually better than any document summarising them |
@@ -127,7 +132,7 @@ or `clang` cannot read LLVM 23 bitcode. See [releases](/releases#what-a-release-
 
 `src/main.psm` parses the CLI. `cliCheck()`, `cliDumpAst()`, and `cliAif()` validate command-specific arguments; project-shaped commands are offered to `src/project/ums_cli.psm`. `src/driver/compile.psm` then provides `checkCommand()`, `dumpAstCommand()`, `aifCommand()`, and `compileSource()`, so analysis-only commands share the same imports and sema as native compilation.
 
-The frontend entry sequence is `createLexer()` → `lexAllTokens()` → `parserCreate()` → `parseModule()` → recursive import loading in `src/driver/imports.psm` → semantic analysis. `src/sema/checker.psm` owns the main `semaExpr()` and `semaStatement()` visitors; generics, enums, ownership, traits, flow, imports, and symbol resolution are separate modules.
+The frontend entry sequence is `Lexer.create()` → `allTokens()` → `parserCreate()` → `parseModule()` → recursive import loading in `src/driver/imports.psm` → semantic analysis. `src/sema/checker.psm` owns the main `semaExpr()` and `semaStatement()` visitors; generics, enums, ownership, traits, flow, imports, and symbol resolution are separate modules.
 
 At the backend boundary, `src/ir/module.psm` creates a module and stages declarations before bodies; `src/ir/expr.psm` and `src/ir/stmt.psm` lower typed nodes. Their `ir_*` extern calls cross into `runtime/llvm-api-backend.c`, where numeric handles index LLVM objects owned by the bridge.
 

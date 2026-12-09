@@ -3,7 +3,7 @@ title: Security and compatibility boundaries
 description: Prismio compiler trust, unsafe foreign code, runtime verification limits, pre-1.0 compatibility, and responsible reporting.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-08"
+lastUpdated: "2026-12-10"
 tags: [security, compatibility, ffi]
 related: [aif/ffi-contracts, runtime/platform-and-packaging, releases/0.1.0]
 ---
@@ -30,10 +30,10 @@ reviewed before running an untrusted checkout.
 | `extern fn` | Contract syntax and static propagation | Whether the C body obeys the declaration |
 | LLVM bridge | Numeric handle/type checks implemented by the wrapper | LLVM defects and unchecked wrapper misuse |
 | UMS project | Typed manifest validation and planned arguments | Executables, scripts, and linked files it invokes |
-| Bootstrap | Successive-generation and seed checks | Trustworthiness of the committed seed/toolchain (the seed is a tracked file; a compiler built from only it must reproduce its own IR) |
+| Bootstrap | Successive-generation and seed checks | Trustworthiness of the pinned seed and the toolchain (the seed is not in git: `bootstrap/zstage.json` pins its hash, and the bytes come from the mirrors; a compiler built from only it must reproduce its own IR) |
 | Packaged runtime | Source hash and separation checks | Tampering after packaging or an unverified distributor |
 
-`semaCheckExternContracts()` validates `borrow`, `retain`, `retain_in(k)`, `consume`, `out`,
+`semaCheckExternContracts()` validates `borrow`, `bytes`, `retain`, `retain_in(k)`, `consume`, `out`,
 `alias`, and `produce(free_fn)` structurally. AIF then trusts those facts. It cannot inspect an
 arbitrary foreign body, confirm the named deallocator matches its allocator, or prevent a retained
 pointer from being used after the Prismio owner dies if the declaration says `borrow`.

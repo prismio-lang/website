@@ -3,12 +3,12 @@ title: Error handling
 description: Signalling failure in Prismio with Result and optionals, and stopping the program with panic, assert, unreachable and exit.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-10-07"
+lastUpdated: "2026-12-10"
 tags: [errors, result, optional, enums]
 related: [stdlib/option, language/enums, language/optionals, language/generics, language/control-flow]
 ---
 
-Prismio has no exceptions, no `try`/`catch`, and no propagation operator. Failure is a value: a function that can fail returns [`Result<T, E>`](/stdlib/option), and a function whose answer may be absent returns an [optional](/language/optionals), `T?`.
+Prismio has no exceptions and no `try`/`catch`. Failure is a value: a function that can fail returns [`Result<T, E>`](/stdlib/option), and a function whose answer may be absent returns an [optional](/language/optionals), `T?`. A postfix `?` passes a failure on to the caller, as [below](#propagation-with-).
 
 `Result` is an ordinary generic enum with payload-carrying variants, defined in `std/core/option.psm`. Nothing about it is built into the compiler. A `T?` is the language's own.
 

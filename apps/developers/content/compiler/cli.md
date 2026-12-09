@@ -1,9 +1,9 @@
 ---
 title: Compiler command-line reference
-description: Complete Prismio 0.1 build, run, test, project-command, AST, AIF, target, optimization, and verification command reference.
+description: Complete Prismio 0.3 build, run, test, project-command, AST, AIF, target, optimization, editor, library, and verification command reference.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-09-30"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [compiler, cli, flags, commands]
 related: [start/local-compiler-loop, aif/overview, tooling/debugging-targets-and-build-tracing]
 ---
@@ -13,9 +13,17 @@ related: [start/local-compiler-loop, aif/overview, tooling/debugging-targets-and
 ```text
 prismio build <source.psm> [-o output] [options]
 prismio run <source.psm> [options] [-- program-args...]
-prismio check <source.psm> [--diagnostic-format=json]
+prismio check <source.psm|build.ums> [--diagnostic-format=json] [--partial] [--overlay <file> <text>]... [--module <name>]
+prismio fmt <source.psm|build.ums|folder>... [--check] [--write] [--fix] [--range <from>:<to>]
+prismio fmt --stdin [--ums] [--range <from>:<to>]
+prismio test <source.psm> [name...]
 prismio dump-ast <source.psm>
+prismio dump-tokens
+prismio dump-tags
 prismio aif <source.psm> [aif-options]
+prismio library-source <file.plib> <module>
+prismio library-modules [std.module]
+prismio lsp
 prismio runtime-hash
 prismio --version
 ```
@@ -37,7 +45,7 @@ Built-in commands take precedence, so a manifest cannot redefine one. See the
 [`build.ums` reference](/tooling/build-manifest) for project configuration and declared commands.
 
 `--help` prints the user command summary and, in a project, its declared commands; `--help-all`
-adds `dump-ast`, `aif`, `runtime-hash` and the analysis flags. `--version` reports the Prismio compiler and linked/pinned LLVM version information used to identify documentation compatibility.
+adds the compiler-development commands and flags: `dump-ast`, `aif`, `runtime-hash`, `build --emit plib`, `--emit-pir`, `--pir-coverage`, `--pir-run`, `--emit-deps`, `--emit-link-key`, `--force-layout` and `--verify`. `--version` reports the Prismio compiler and linked/pinned LLVM version information used to identify documentation compatibility.
 
 ## `build`
 
@@ -65,8 +73,19 @@ starts -- `run`'s, a project command's step, a forwarded host -- is started thro
 There is no built-in `bootstrap` verb (this checkout's `build.ums` declares a project command of that name). The compiler is an ordinary UMS target whose `native` block lists
 its backend and runtime sources, so `prismio build` in the checkout builds one, and nothing
 installed knows which files make one. `tools/bootstrap.py` remains the independent path, including from
-the committed seed. A named generation run from the checkout (`build/gen2 build`) builds and
+the pinned seed. A named generation run from the checkout (`build/gen2 build`) builds and
 promotes the project host with that generation.
+
+## Editor and library commands
+
+- `prismio fmt <file|folder>...` formats source. `--check` writes nothing and exits 1 for each file not formatted (CI form); `--write` rewrites in place; `--range <from>:<to>` formats 1-based lines of one file; `--stdin` formats piped text (an editor's unsaved buffer); `--ums` selects the manifest formatter; `--fix` rewrites a string where a built-in word goes in `build.ums`.
+- `prismio lsp` runs the language server over stdin/stdout. It is a separate program installed beside `prismio`; `P1099` if it is missing.
+- `prismio check <entry> --type-of <file> <line> <column>` prints the type at a position (`P1147` when nothing there has one). `--partial` type checks a program that does not parse; `--emit-index <file>` writes declarations, references and types as JSON Lines; `--complete <file> <line> <column>` adds what could be written at a placeholder.
+- `prismio library-source <file.plib> <module>` prints the source a compiled library module carries (`P1119` wrong arguments, `P1120` unreadable or another module).
+- `prismio library-modules [std.module]` lists what a program can import from the library beside the compiler, one per line, with ` prelude` after modules that need no import. With a module name it lists the files that one import reads, as `<module> <path>`.
+- `prismio dump-tokens` prints keywords, operators, built-in types and contextual keywords as one JSON object.
+- `prismio dump-tags` prints the built-in tag table: each tag, the declaration kinds it may sit on, its lowering, and its message.
+- `prismio build <module.psm> --emit plib --module <name> -o <out.plib>` precompiles one library module (`P1126`, `P1127` for its missing options). A program never needs it.
 
 ## Inspection commands
 
@@ -144,7 +163,7 @@ argument as unknown and exits 1 — which is the same answer. Answering it befor
 keeps the reply about the binary asked rather than about the host it would otherwise forward to,
 and what stops the launcher's own probe from recursing. See
 [Compiler host and promotion](/tooling/compiler-host-and-promotion). `cliAif()` parses analysis flags and calls
-`aifCommand()`. There is no bootstrap parser: `bootstrap` is a reserved name that answers `P1034`.
+`aifCommand()`. There is no bootstrap parser: `bootstrap` is not a built-in, so the installed compiler answers it with `P1039` unknown command (in a checkout, `build.ums` declares it as a project command).
 The build/run parser validates incompatible pairs such as `--jit` with `--target` before calling
 `compileSource()`.
 

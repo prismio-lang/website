@@ -3,7 +3,7 @@ title: Prismio 0.3 overview
 description: What Prismio is, what the self-hosted 0.3 compiler implements, and which capabilities are still planned.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [overview, status, compiler]
 related: [start/installation, language, compiler/overview, roadmap, releases/0.3.0]
 ---
@@ -70,11 +70,11 @@ The Adaptive Inference Framework can select an implementation tier and exposes e
 
 ## Not implemented
 
-User-written lifetime syntax, exceptions, macros, and a package *registry* are not implemented, and `async`/`await` runs each task on an operating-system thread rather than a scheduler. Generics, payload-carrying enum variants, optionals (`T?`) and `Result`, method-call syntax, `impl` blocks, generic traits with structural arguments and multiple bounds per type parameter, closures and closure bounds, slices, module namespacing and visibility, tasks, `async fn` with `await` and `scope { }`, blocking typed channels, freestanding builds, a language server and formatter, and the UMS package manifest all are. The pages for what remains missing are retained as roadmap contracts and are visibly marked **Coming Soon**.
+User-written lifetime syntax, exceptions, macros, and a package *registry* are not implemented. The pages for what remains missing are retained as roadmap contracts and are visibly marked **Coming Soon**.
 
 The language's own types need no import: `String`, `Vec`, `HashMap`, optionals, tuples and the core traits. The library's capabilities are one import each, such as `std.io`, `std.fs`, `std.process`, `std.time` and `std.math`; a program that names no I/O carries none. See [Standard library status](/stdlib) before assuming a module exists.
 
-The current language does not provide tuple types, general non-owning references, or implicit numeric promotion. These limits are stated on the relevant reference pages instead of being hidden in a single roadmap.
+The current language does not provide general non-owning references or implicit numeric promotion. These limits are stated on the relevant reference pages instead of being hidden in a single roadmap.
 
 ## Documentation statuses
 
@@ -87,6 +87,6 @@ This separation matters for search engines and AI tools: an aspirational keyword
 
 ## Source of truth
 
-The language-reference pages describe accepted source syntax. The [draft specification](/specification) records compiler-derived rules more precisely. When either conflicts with compiler behavior in 0.2.0, the tested compiler implementation wins and the discrepancy is a documentation bug.
+The language-reference pages describe accepted source syntax. The [draft specification](/specification) records compiler-derived rules more precisely. When either conflicts with compiler behavior in 0.3.0, the tested compiler implementation wins and the discrepancy is a documentation bug.
 
 For day-to-day use, follow the current version badge and page status. For compiler changes, update implementation, positive and negative tests, reference prose, error pages, and specification together so the site remains one source of truth.

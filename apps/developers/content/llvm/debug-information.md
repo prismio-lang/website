@@ -3,7 +3,7 @@ title: Debug information
 description: How Prismio emits DWARF compile units, files, functions, lexical scopes, variables, globals, structs, enums, strings, and source locations, and how to inspect what it emitted.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-18"
+lastUpdated: "2026-12-10"
 tags: [llvm, debug, dwarf]
 related: [llvm/types-and-abi, llvm/functions-and-calls, tooling/debugging-targets-and-build-tracing]
 ---
@@ -68,7 +68,7 @@ dwarfdump --debug-info reading.dSYM
 
 ```text
 0x0000000b: DW_TAG_compile_unit
-              DW_AT_producer	("prismio 0.1.0")
+              DW_AT_producer	("prismio 0.3.0")
               DW_AT_language	(DW_LANG_C99)
               DW_AT_name	("reading.psm")
               ...
@@ -230,8 +230,9 @@ optimization level.
   `Char`s and lldb prints a zeroed one as `""`; and
 - enums use `LLVMDIBuilderCreateEnumerator` and
   `LLVMDIBuilderCreateEnumerationType` for fieldless forms or struct metadata for payload forms —
-  load-bearing because every Prismio enum lowers to `i32` in the actual data representation, so the
-  source-level variant name only survives through this metadata.
+  load-bearing because an enum with no stated representation lowers to `i32` in the actual data
+  representation (a stated one uses that integer type), so the source-level variant name only survives
+  through this metadata.
 
 `debugFieldType` records source field type names before the final struct node is requested.
 `debugStruct` and `debugEnum` force materialization at the declaration's source location.

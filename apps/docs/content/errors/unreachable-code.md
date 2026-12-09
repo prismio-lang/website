@@ -3,7 +3,7 @@ title: Unreachable code
 description: Fix Prismio statements that can never execute after return or another terminator.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [error, unreachable, control-flow, return]
 related: [language/control-flow, language/functions, errors/missing-return]
 ---

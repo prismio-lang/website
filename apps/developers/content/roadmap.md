@@ -4,13 +4,13 @@ description: Evidence-backed Prismio compiler, AIF, runtime, tooling, and standa
 status: stable
 draft: true
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [roadmap, compiler, status]
 related: [start, releases/0.3.0, performance/investigation-method]
 ---
 
 This roadmap distinguishes shipped behavior, measured problems, and proposed engineering work. It
-assigns no dates to features. The one date is the next release's target, 0.3.0 on 10 December 2026, which is a target and not a commitment.
+assigns no dates to features. The next release is 0.4.0, which has no date.
 
 ## Established baseline
 
@@ -24,7 +24,7 @@ assigns no dates to features. The one date is the next release's target, 0.3.0 o
 - A standard library a command-line program can be written with: standard input, files and line
   readers, the environment, clocks, math, `StringBuilder`, and `HashMap` and `Result` methods, and the functions over `T?`
   (done 2026-09-25).
-- An 86-workload cross-language benchmark catalog with 71 implemented workloads, plus a 20-workload freestanding suite.
+- An 88-workload hosted cross-language benchmark catalog with 73 implemented workloads, plus a 20-workload freestanding suite.
 
 ## Foundational memory work
 
@@ -85,4 +85,4 @@ target support additionally requires a runtime, SDK/link strategy, tests, and a 
 A proposed item should name its current reproducer or measurement, exact source owner, unsafe or
 compatibility boundary, smallest discriminating test, and removal/rollback plan. Move it to the
 implemented baseline only after the ordinary compiler path uses it and the release gate proves it.
-Keep dates out until a release owner and verified artifact exist. The 0.3.0 date above is a target and may move.
+Keep dates out until a release owner and verified artifact exist.

@@ -3,7 +3,7 @@ title: Tuples
 description: Tuple2, Tuple3 and Tuple4, the generic structs that the tuple syntax (a, b) stands for.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-12"
+lastUpdated: "2026-12-10"
 tags: [tuple, stdlib]
 related: [language/types, language/structs]
 ---

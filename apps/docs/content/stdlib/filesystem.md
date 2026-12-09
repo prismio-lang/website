@@ -3,7 +3,7 @@ title: Filesystem API
 description: The std.fs module — reading, writing and appending files, reading one a line at a time, listing and removing directories, renaming, and asking what a path is.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-27"
+lastUpdated: "2026-12-10"
 tags: [standard-library, filesystem, paths]
 related: [stdlib, stdlib/io, stdlib/time, stdlib/process, stdlib/strings, language/ffi]
 ---
@@ -190,7 +190,7 @@ Lines follow the same rules as [standard input](/stdlib/io#standard-input): `\n`
 | --- | --- |
 | Copying a file | `readFile`, then `writeFile` |
 | Removing a directory that is not empty, and recursive walks | `listDirectory`, recurse on each name `metadata` says is a directory, delete, then `removeDirectory` |
-| Permissions, owners, and symbolic links as links | not available; `metadata` follows a link |
+| Permissions and owners | not available; `createSymbolicLink(target, linkPath)` makes a link and `readLink(path)` reads one, and `metadata` follows a link |
 | Reading bytes rather than text, and seeking | `readFile` for text; foreign code for binary formats |
 | Path helpers: file name, extension, parent, normalising | `directoryOf` and `joinPath`, and `String` methods for the rest |
 | A path type distinct from `String`, and a structured error | `Bool` and optional results; check `fileExists` or `metadata` for the reason |

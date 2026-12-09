@@ -2,8 +2,8 @@
 title: AIF compiler internals
 description: How Prismio builds and solves the Adaptive Inference Framework fact graph, selects memory strategies, lowers ownership, and verifies the result.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-09-05"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [compiler, aif, memory, ownership, internals]
 related: [aif/overview, aif/tiers-and-analysis-domains, aif/layout-selection, compiler/string-representation]
 ---
@@ -14,8 +14,8 @@ reclamation decisions. It runs after semantic analysis and before LLVM IR
 generation. It does not decide whether a move or borrow is legal; the semantic
 pass has already answered that question.
 
-This is a contributor-level implementation guide for Prismio 0.1 at compiler
-commit
+This is a contributor-level implementation guide for Prismio 0.3. The source links
+below are pinned to compiler commit
 [`43107cff86c1`](https://github.com/prismio-lang/prismio/commit/43107cff86c140fbf130c27211379d775d25c727).
 It describes the compiler that exists, including its conservative
 approximations and runtime seams. The shorter [AIF overview](/aif/overview) is
@@ -104,7 +104,7 @@ The site stores its defining function and scope, source position, ordinal,
 resolved type, size when known, and current `E`, `A`, `T`, and `C` facts.
 
 The AIF 1.2 design defines an abstract value as an allocation site paired with
-an ownership context. Prismio 0.1 does **not** yet instantiate functions by
+an ownership context. Prismio 0.3 does **not** yet instantiate functions by
 ownership context: the current compiler analyzes one context-insensitive site
 per source operation. This is one reason returned callee allocations initially
 escape to `Caller`, and why call-site bracketing is implemented as a separate
@@ -197,7 +197,7 @@ contributors encounter most often:
 | Unjoined spawn | Raises escape to `Global`; shared transferred data becomes `CrossThread` |
 | Unique site or acyclic type graph | Proves `Acyclic`; otherwise cyclicity may rise to `MaybeCyclic` |
 
-Field sensitivity is object-insensitive in Prismio 0.1: every instance of
+Field sensitivity is object-insensitive in Prismio 0.3: every instance of
 `World.items` shares one field key. The analysis is also flow-insensitive and
 interprocedurally path-insensitive. This can merge values that never coexist and
 raise their tier, but it is conservative in the performance-only direction.
@@ -331,7 +331,7 @@ The proof rejects an extent when any of these conditions holds:
 Multiple call sites are allowed when all of them use the same region as their
 innermost arena. Otherwise one static callee body would need to free heap memory
 on one path and avoid freeing arena memory on another. Ownership-context
-specialization could support that second regime in the future; Prismio 0.1
+specialization could support that second regime in the future; Prismio 0.3
 refuses the placement instead.
 
 The compiler also verifies the inverse ownership obligation: an arena-served
@@ -544,6 +544,7 @@ Current AIF diagnostics are:
 | `P5005` | Region placement pin refuted |
 | `P5006` | Proven region byte budget exceeded |
 | `P5007` | Written region serves no allocation |
+| `P5008` | A function marked `@noalloc` reaches an allocation site |
 
 Use the report modes for different questions:
 
@@ -571,7 +572,7 @@ prismio build main.psm --verify
 The manifest header records the conformance level, exceeded capabilities,
 budget, convergence, points-to and fact rounds, stack threshold, FFI default,
 compiler and LLVM versions, target-aware arena estimate, profile source, and
-cycle-collector population. Prismio 0.1 reports `AIF-1` and separately records
+cycle-collector population. Prismio 0.3 reports `AIF-1` and separately records
 that its thread inference and isolation concurrency behavior exceed that base
 level.
 

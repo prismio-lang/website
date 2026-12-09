@@ -3,7 +3,7 @@ title: Prismio glossary
 description: Canonical definitions for Prismio compiler, type-system, ownership, module, and AIF terminology.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-11-13"
+lastUpdated: "2026-12-10"
 tags: [glossary, terminology, definitions]
 related: [compiler/overview, aif/overview, llvm/overview]
 ---
@@ -14,9 +14,9 @@ related: [compiler/overview, aif/overview, llvm/overview]
 
 **borrow** — Temporary access that does not transfer ownership. Ordinary move-only parameters borrow by default.
 
-**copy value** — A value whose assignment leaves the source usable. In 0.1 this includes scalars, raw pointer values, fieldless enums, and arrays.
+**copy value** — A value whose assignment leaves the source usable. This includes scalars, raw pointer values, fieldless enums, and arrays.
 
-**declaration** — A top-level import, global binding, function, extern function, struct, or enum accepted by the 0.1 grammar.
+**declaration** — A top-level import, global binding, function, extern function, struct, or enum accepted by the grammar.
 
 **entry module** — The source file passed to `build`, `run`, or analysis. Its directory anchors import resolution.
 

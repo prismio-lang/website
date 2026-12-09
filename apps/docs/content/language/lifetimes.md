@@ -3,7 +3,7 @@ title: Lifetimes
 description: Status of user-visible lifetime syntax in Prismio and the checks available in 0.1.
 status: planned
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [lifetimes, borrowing, coming-soon]
 related: [language/ownership-and-borrowing, specification/memory-model, roadmap]
 ---

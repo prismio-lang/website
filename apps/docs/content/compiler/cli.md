@@ -3,7 +3,7 @@ title: Compiler command-line reference
 description: Complete Prismio 0.3 build, run, AST, AIF, target, optimization, and verification command reference.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-25"
+lastUpdated: "2026-12-10"
 tags: [compiler, cli, flags, commands]
 related: [start/build-and-run, compiler/aif, compiler/targets]
 ---
@@ -21,6 +21,9 @@ prismio test <source.psm> [name...]
 prismio library-source <file.plib> <module>
 prismio lsp
 prismio dump-ast <source.psm>
+prismio dump-tags
+prismio dump-tokens
+prismio library-modules [std.module]
 prismio aif <source.psm> [aif-options]
 prismio runtime-hash
 prismio --version
@@ -81,7 +84,7 @@ prismio run components/main.psm
 prismio run components/main.psm -- --port 8080
 ```
 
-There is no `bootstrap` command. The Prismio compiler is built from its repository's `build.ums`, which names its C sources like any other project's, and `tools/bootstrap.py` (the same script on every platform) builds one from the committed seed, `bootstrap/seed.ll`, on a machine with no Prismio at all.
+There is no `bootstrap` built-in. The Prismio compiler is built from its repository's `build.ums`, which names its C sources like any other project's. On a machine with no Prismio at all, `tools/bootstrap.py` (the same script on every platform) builds one from the seed `bootstrap/zstage.json` pins, which is downloaded and cached rather than stored in the repository. See [bootstrapping and fixed points](/compiler/bootstrap).
 
 ## Inspection commands
 
@@ -100,6 +103,8 @@ These exist for editors and for CI; [Set up your editor](/guides/editors) shows 
 - **`prismio check build.ums`** checks a manifest with the same diagnostics (`UMS####` codes) and the same `--diagnostic-format=json` as a source.
 - **`prismio check <entry> --type-of <file> <line> <column>`** prints the type of what is written at that position (1-based, columns in bytes) and nothing else: a name answers as hovering over it does, and an operator, call or literal answers with the expression's type. `<file>` is the entry or any module of its program, and may be written as the end of its path. Where nothing has a type it fails with `P1147`. A generic function's own body is not typed until it is instantiated, so a position inside one has no answer.
 - **`prismio check --partial`** keeps type checking a program that does not parse, over the declarations and statements that did (a statement the parser cannot read is dropped alone, not the function around it); it holds back only the `unknown ...` errors, and `must return ... on every path` for a function that lost a statement, that the dropped text could have caused. **`--emit-index <file>`** writes what the compiler knows about the program (declarations, references, types) as JSON Lines, and **`--complete <file> <line> <column>`** adds what could be written at a placeholder; see the [protocol page](https://developers.prismio.org/tooling/ide-protocol).
+- **`prismio library-modules [std.module]`** prints the modules a program can import from the library beside the compiler, one per line, with ` prelude` after those that need no import. With a module name it prints the files that one import reads, as `<module> <path>`.
+- **`prismio dump-tags`** prints the built-in `@tag` table as tab-separated rows: the tag, the declarations it may sit on, its argument form, and its description.
 - **`prismio dump-tokens`** prints the keywords, operators, built-in types and contextual keywords as one JSON object, so a grammar or lexer can be generated instead of copied.
 - **`prismio build <module.psm> --emit plib --module <name> -o <out.plib>`** precompiles one library module, with `--target` and `--freestanding-target` for more code sections. It is how a toolchain's `stdlib/` is packaged; a program never needs it.
 - **`prismio library-source <file.plib> <module>`** prints the source a compiled library module carries, which is what the language server shows for a definition in the standard library. `P1119` is a wrong argument list and `P1120` a file that cannot be read or that holds another module.
@@ -144,7 +149,7 @@ For a program with no operating system under it. See [freestanding programs](/gu
 | `--code-model <model>` | `small`, `kernel`, `medium` or `large` |
 | `--no-red-zone` | Mark every function `noredzone` |
 
-`--freestanding` is for a bare-metal `--target` such as `aarch64-unknown-none-elf` or `i686-unknown-none-elf`, and needs `ld.lld` on `PATH`. It admits `import std.core.option`, `std.platform` and `std.core.iterator` and no other `std` module (`P1094`).
+`--freestanding` is for a bare-metal `--target` such as `aarch64-unknown-none-elf` or `i686-unknown-none-elf`, and needs `ld.lld` on `PATH`. It refuses a `std` module whose header does not admit freestanding code, with `P1094`: `std.io`, `std.fs`, `std.random`, `std.json`, `std.process`, `std.time`, `std.term`, `std.math`, `std.task` and `std.task.poll` are refused, while `std.iter`, `std.mem`, `std.platform`, `std.string`, `std.map`, `std.set`, `std.unicode`, `std.sys`, `std.core.option`, `std.core.iterator` and `std.core.number` build.
 
 ## AIF options
 
@@ -157,6 +162,10 @@ For a program with no operating system under it. See [freestanding programs](/gu
 | `--theta-fields` | Include theta field information |
 | `--owned-collections` | Treat collection ownership explicitly |
 | `--copyable-collections` | Select copyable collection analysis mode |
+| `--layout` | Print the ranked field-layout candidates and the one chosen |
+| `--force-layout=<Type>:<hot>` | Force one layout candidate, for measurement |
+| `--target <triple>` | Evaluate target-dependent sizes for the report |
+| `--pir=off` | Leave the PIR move/drop plan out, to compare against |
 
 Unknown commands and malformed flags exit nonzero. The default AIF report is an interactive interface and may evolve; use `aif --manifest` when automation needs the stable line-oriented protocol.
 

@@ -3,7 +3,7 @@ title: Frequently asked questions
 description: Concise answers about Prismio 0.3 stability, self-hosting, memory, platforms, packages, and documentation status.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-13"
+lastUpdated: "2026-12-10"
 tags: [faq, support, status]
 related: [start/overview, roadmap, compiler/targets]
 ---
@@ -16,7 +16,7 @@ Use it for compiler/language development and controlled experiments. Pin the com
 
 ## Is the compiler really written in Prismio?
 
-Yes. A target-neutral LLVM IR seed, committed in the compiler repository as `bootstrap/seed.ll` and also attached to each release as `prismio-seed-<version>.ll`, breaks the initial bootstrapping cycle; subsequent generations compile the Prismio compiler source.
+Yes. A target-neutral LLVM IR seed breaks the initial bootstrapping cycle; subsequent generations compile the Prismio compiler source. The seed is not committed to git: the compiler repository's `bootstrap/zstage.json` pins its SHA-256, size and source commit, and the bytes are downloaded from mirrors and cached per user.
 
 The repository checks multiple generations and fixed points. Self-hosting proves the language/compiler can express and rebuild itself; it does not prove the compiler is bug-free.
 
@@ -78,7 +78,7 @@ Yes. [Generics](/language/generics) — functions, structs, and enums take type 
 
 ## How are errors represented in programs?
 
-As values. There are no exceptions, `try`, `catch` or propagation operator: a function that can fail returns `Result<T, E>`, and one whose answer may be absent returns an optional, `T?` — which `??`, `expect` and a comparison with `none` read. `Result` is an ordinary generic enum of the library, matched like any other. See [error handling](/language/error-handling).
+As values. There are no exceptions, `try` or `catch`: a function that can fail returns `Result<T, E>`, and one whose answer may be absent returns an optional, `T?` — which `??`, `expect` and a comparison with `none` read. The postfix `?` operator applies to an optional value and needs `import std.core.option`. `Result` is an ordinary generic enum of the library, matched like any other. See [error handling](/language/error-handling).
 
 ## Are documentation error IDs compiler codes?
 
@@ -90,7 +90,7 @@ A page's `version` is the compiler it was last checked against. Use pages whose 
 
 ## Can I write a kernel or bare-metal code in Prismio?
 
-Yes, for the cases the project tests. A `--freestanding` build links no C library and no startup files, `std.sys` reaches the operating system directly, and the test suite boots small kernels written in Prismio under QEMU on AArch64 and 32-bit x86. See [freestanding programs](/guides/freestanding).
+Yes, for the cases the project tests. A `--freestanding` build links no C library and no startup files. `std.sys` provides volatile and atomic memory access, inline assembly, x86 port I/O, and raw system calls (`std.sys.syscall`), and the test suite boots small kernels written in Prismio under QEMU on AArch64 and 32-bit x86. See [freestanding programs](/guides/freestanding).
 
 ## Does Prismio have an editor language server?
 

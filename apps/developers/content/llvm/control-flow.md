@@ -3,7 +3,7 @@ title: Control-flow lowering
 description: How Prismio branches, loops, matches, short-circuit operators, returns, drops, and region exits become valid LLVM basic blocks.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-25"
+lastUpdated: "2026-12-10"
 tags: [llvm, control-flow, lowering]
 related: [compiler/enums-and-pattern-lowering, compiler/loop-guards, llvm/functions-and-calls]
 ---
@@ -54,33 +54,33 @@ Wrote LLVM IR: loops.ll
 The loop becomes five blocks:
 
 ```llvm
-label_0:                                          ; preds = %label_5, %entry
+label_1:                                          ; preds = %label_5, %entry
   %4 = load i32, ptr %i.1, align 4
   %5 = icmp slt i32 %4, 100
-  br i1 %5, label %label_1, label %label_2
+  br i1 %5, label %label_2, label %label_0
 
-label_1:                                          ; preds = %label_0
+label_2:                                          ; preds = %label_1
   %6 = load i32, ptr %i.1, align 4
   %7 = load i32, ptr %limit.0, align 4
   %8 = icmp sgt i32 %6, %7
   br i1 %8, label %label_3, label %label_5
 
-label_2:                                          ; preds = %label_3, %label_0
+label_0:                                          ; preds = %label_3, %label_1
   %9 = load i32, ptr %i.1, align 4
   ret i32 %9
 
-label_3:                                          ; preds = %label_1
-  br label %label_2
-
-label_5:                                          ; preds = %label_1
-  %10 = load i32, ptr %i.1, align 4
-  %11 = add i32 %10, 1
-  store i32 %11, ptr %i.1, align 4
+label_3:                                          ; preds = %label_2
   br label %label_0
+
+label_5:                                          ; preds = %label_2
+  %10 = load i32, ptr %i.1, align 4
+  %11 = add nsw i32 %10, 1
+  store i32 %11, ptr %i.1, align 4
+  br label %label_1
 ```
 
-`label_0` is the condition, `label_5` the increment-and-loop-back body, and `label_2` the exit.
-`break` (`label_3`) doesn't jump into the increment at all — it branches straight to `label_2`,
+`label_1` is the condition, `label_2` tests the `break` condition, `label_5` is the increment-and-loop-back body, and `label_0` is the exit.
+`break` (`label_3`) doesn't jump into the increment at all — it branches straight to `label_0`,
 the block `ir_loop_break_label` recorded when the loop was entered. That's the whole mechanism:
 `break` and `continue` are just branches to labels stashed on a loop stack, not a special
 instruction.
@@ -209,25 +209,29 @@ prismio build drop.psm -o drop.ll
 ```
 
 ```llvm
-label_6:                                          ; preds = %label_3
-  %34 = extractvalue %prismio.str %30, 1
-  %35 = and i64 %34, 6442450944
-  %36 = icmp ne i64 %35, 0
-  %37 = extractvalue %prismio.str %30, 0
-  %38 = select i1 %36, ptr null, ptr %37
-  call void @rt_free(ptr %38)
-  br label %label_7
+label_3:                                          ; preds = %label_0
+  %10 = extractvalue %prismio.str %6, 1
+  %11 = and i64 %10, 23622320128
+  %12 = icmp ne i64 %11, 0
+  %13 = extractvalue %prismio.str %6, 0
+  %14 = select i1 %12, ptr null, ptr %13
+  call void @rt_free(ptr %14)
+  br label %label_4
 
-label_7:                                          ; preds = %label_6
+label_4:                                          ; preds = %label_3
   ret i32 -1
 
-label_8:                                          ; preds = %label_5
-...
-  call void @rt_free(ptr %43)
-  br label %label_9
+label_5:                                          ; preds = %label_2
+  %15 = extractvalue %prismio.str %9, 1
+  %16 = and i64 %15, 23622320128
+  %17 = icmp ne i64 %16, 0
+  %18 = extractvalue %prismio.str %9, 0
+  %19 = select i1 %17, ptr null, ptr %18
+  call void @rt_free(ptr %19)
+  br label %label_6
 
-label_9:                                          ; preds = %label_8
-  ret i32 %32
+label_6:                                          ; preds = %label_5
+  ret i32 %8
 ```
 
 (excerpt — the full module also shows the string's inline-vs-heap tag test before each `rt_free`.)
@@ -339,7 +343,7 @@ the jump releases every binding and closes every region between itself and the n
 only the innermost one. Sema has already refused a label no enclosing loop carries, and one that
 shadows an enclosing label (`semaCheckJumps` in `src/sema/flow.psm`).
 
-`ir_loop_barrier_push`, `ir_drop_barrier_push`, and the matching pop calls record lexical
+`ir_drop_barrier_push` and the matching `ir_drop_barrier_pop` record lexical
 boundaries for ownership cleanup. `ir_loop_drop_floor` identifies which bindings were created
 inside the loop. Before emitting a break, continue, or return, `generateScopeDrops` releases
 owned bindings above the appropriate floor and `generateRegionExits` closes dynamically entered
@@ -379,8 +383,7 @@ statements after a terminator. The marker is reset at function entry and around 
 emitted arms (`ir_has_returned`/`ir_clear_returned` gate this per arm in `generateMatch`, as seen
 above).
 
-`ir_set_reinit_target` protects assignment lowering when construction of a replacement reads the
-old value. `generateDisplacedRelease` releases the old allocation only after the new value is
+`generateDisplacedRelease` releases the old allocation of an assignment only after the new value is
 ready, preventing premature teardown and self-assignment errors.
 
 ### Loop guards and bulk paths

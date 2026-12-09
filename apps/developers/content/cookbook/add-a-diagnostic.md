@@ -3,7 +3,7 @@ title: Add or change a diagnostic
 description: Implement Prismio diagnostics with accurate source spans, recovery behavior, human prose, JSON output, and negative-suite coverage.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-17"
+lastUpdated: "2026-12-10"
 tags: [cookbook, diagnostics, testing]
 related: [compiler/diagnostics, tooling/ide-protocol, testing/regression-suite, start/repository-tour]
 ---
@@ -183,6 +183,6 @@ FILTERED run of profile dev: this is not the whole suite
 
 ## If you are changing diagnostic infrastructure
 
-The full family of codes — driver/project `P10xx`, lexer `P2001`, declarations `P30xx`, expressions `P3101`, parser core `P3201`, statements `P33xx`, ownership/FFI (foreign function interface) `P41xx`, AIF (Adaptive Inference Framework) `P50xx`, and general sema `P4001`/`P4002` — is listed on the [diagnostics reference](/compiler/diagnostics), with the emission lifecycle (`diag_error_at_code()` → `diag_note_at()`/`diag_note()` → `diag_finish()`) and the JSON schema. Read it before adding a code so a new one does not collide with an owner it does not belong to.
+The full family of codes — driver/project `P10xx`, lexer `P2001`, declarations `P30xx`, expressions `P3101`, parser core `P3201`, statements `P33xx`, ownership/FFI (foreign function interface) `P41xx`, AIF (Adaptive Inference Framework) `P50xx`, and general sema `P4001` (errors) and `P4003` (warnings) — is listed on the [diagnostics reference](/compiler/diagnostics), with the emission lifecycle (`diag_error_at_code()` → `diag_note_at()`/`diag_note()` → `diag_finish()`) and the JSON schema. Read it before adding a code so a new one does not collide with an owner it does not belong to.
 
-`diag_set_file_module()` attaches the resolved module qualifier a file was imported by, so later visibility diagnostics (`public`/`private`/`internal`) can name both the source file and the namespace it was reached through. `diag_reset()` clears the registry between independent compiler operations, which matters for anything that runs `compileSource()` more than once in a process, such as a language-server host.
+`diag_set_file_module()` attaches the resolved module qualifier a file was imported by, so later visibility diagnostics (`public`/`private`/`internal`) can name both the source file and the namespace it was reached through. `diag_begin_compile()` resets the error and warning counts and the expectations at the start of each compile, which matters for anything that runs `compileSource()` more than once in a process, such as a language-server host. `diag_forget_files()` drops the file registry.

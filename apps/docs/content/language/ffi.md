@@ -3,7 +3,7 @@ title: Foreign function declarations
 description: Prismio 0.3 extern fn and extern let syntax, C ABI types, ownership contracts, and globals defined in C.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [ffi, extern, c-abi, ownership-contracts, globals]
 related: [guides/calling-c, guides/ffi, cookbook/c-ffi, specification/behavior]
 ---
@@ -70,7 +70,7 @@ Declare it only when the C signature takes an explicit length. If foreign code r
 
 It applies to `String` parameters and nothing else; there is no copy to suppress for any other type, and the compiler rejects it elsewhere.
 
-The saving is not incidental. A loop that advances through a buffer — retrying a short `write`, hashing in chunks — takes a view of what remains on every pass, and under `borrow` each pass copies the whole remainder. `std/io.psm` declares `write` this way for exactly that reason.
+The saving is not incidental. A loop that advances through a buffer — retrying a short `write`, hashing in chunks — takes a view of what remains on every pass, and under `borrow` each pass copies the whole remainder. `std.io`'s console write gets the same treatment for exactly that reason (`std/io/output.psm`, where it is a builtin rather than an `extern fn`).
 
 ## Return ownership contracts
 

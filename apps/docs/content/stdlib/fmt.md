@@ -3,7 +3,7 @@ title: Formatting
 description: The Display trait that gives a type its text, and the text and printing of wide integers and of F16, F32, BF16 and F128. No import beyond std.io.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-25"
+lastUpdated: "2026-12-10"
 tags: [standard-library, display, print, trait, optional, floats, arbitrary-width]
 related: [stdlib/io, stdlib/option, stdlib/term, language/traits, language/types, language/conversions]
 ---

@@ -3,7 +3,7 @@ title: Frequently asked questions
 description: Current answers about Prismio stability, self-hosting, AIF, LLVM, platforms, standard modules, UMS, and compiler support.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [faq, support, status]
 related: [start, roadmap, tooling/debugging-targets-and-build-tracing]
 ---
@@ -40,7 +40,7 @@ blocking channels. Their exact stability and limitations remain documented per a
 
 ## What standard modules exist?
 
-`std/` is a tree: `std/core`, `std/map`, `std/set` and the string modules are what the language uses and need no import; `std.io`, `std.fs`, `std.process`, `std.time`, `std.math`, `std.sys` and the rest are imported by domain, listed on the
+`std/` is a tree. `std/core` holds what the language uses, and `Vec`, `HashMap`, optionals and `String` need no import; `HashSet` needs `import std.set`; `std.io`, `std.fs`, `std.process`, `std.time`, `std.math`, `std.sys` and the rest are imported by domain, listed on the
 [user documentation's library page](https://docs.prismio.org/stdlib). `std.*` always comes from the library beside the running compiler;
 inspect `prismio --version` when debugging resolution. See
 [how the standard library is built](/runtime/standard-library).
@@ -53,13 +53,13 @@ registry or solve remote version constraints.
 
 ## What concurrency model exists?
 
-`spawn`, `join`, and `Task<R>` use native OS threads. `Channel<T>` is a typed blocking
-channel. There is no async runtime, `await`, work-stealing executor, or user-facing atomic and
-mutex surface.
+`spawn`, `join`, and `Task<R>` use native OS threads, and `async fn` with `await` runs on those
+threads too (`await` blocks its thread while the task runs elsewhere). `Channel<T>` is a typed blocking
+channel. There is no work-stealing executor and no user-facing mutex surface.
 
 ## What does the benchmark suite cover?
 
-The maintained catalog has 73 workloads: 57 implemented and 16 marked unsupported. Implemented
+The maintained hosted catalog has 88 workloads: 73 implemented and 15 marked unsupported. Implemented
 workloads compare equivalent Prismio, C++, and Rust algorithms with checksum validation. Missing
 features are recorded rather than replaced with benchmark-only substitutes.
 

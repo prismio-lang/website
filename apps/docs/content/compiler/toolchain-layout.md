@@ -3,7 +3,7 @@ title: Toolchain layout
 description: What an installed Prismio toolchain contains, why a compiler is a directory rather than a file, and how to read a missing-module error.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-25"
+lastUpdated: "2026-12-10"
 tags: [installation, packaging, runtime, stdlib]
 related: [start/installation, compiler/overview, compiler/bootstrap, stdlib]
 ---
@@ -54,11 +54,11 @@ The folders are `std`'s own: `std.map.hash` lives at `stdlib/map/hash.plib`.
 
 ```text
 ERROR: Prismio installation is incomplete or corrupted.
-       Missing runtime module: lib/runtime/lang_runtime.bc
+       Missing runtime module: lib/runtime/*.bc
        Reinstall Prismio and try again.
 ```
 
-The message names the exact file the compiler looked for, relative to the prefix. In practice it means one of three things:
+The message names the runtime files the compiler looked for, relative to the prefix. In practice it means one of three things:
 
 - **The binary was copied out of its prefix.** Point at the original, or copy the whole directory.
 - **The toolchain was never assembled.** A binary straight out of `tools/bootstrap.py` is a compiler that can build compilers and nothing else. Run `tools/package.py` — see [Installation](/start/installation).

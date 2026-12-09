@@ -3,7 +3,7 @@ title: Pointers
 description: "Ptr<T>, the typed pointer: never null, read through by default, written only through Ptr<mut T>, made with & from a program's own variables, with volatile and atomic access and explicit stepping."
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-12-08"
+lastUpdated: "2026-12-10"
 tags: [pointers, ptr, volatile, atomics, low-level, ffi, std.sys]
 related: [language/low-level, language/ffi, language/types, language/structs, language/generics, stdlib/raw, stdlib/mem, guides/freestanding]
 ---
@@ -286,7 +286,6 @@ A [`--verify`](/guides/memory-and-aif) build catches a double `free` and a use a
 
 - `*p += 1` and `*h.p = 2` work, but `*h.p += 1` is refused, with a message about calls.
 - `*p` on a pointer to a struct is refused, so there is no `(*p).x`.
-- `[&x]` is refused (`Ptr<Int>` does not implement `Copy`), while `push` into a `Vec<Ptr<Int>>` works.
 
 **`inout` and `&mut`**
 

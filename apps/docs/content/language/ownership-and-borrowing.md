@@ -3,7 +3,7 @@ title: Ownership and borrowing
 description: Move-only values, default borrows, sink transfers, inout mutation, drop, and loop restrictions in Prismio 0.3.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [ownership, borrowing, move, sink, inout]
 related: [language/functions, language/annotations, specification/memory-model, errors/use-after-move]
 ---

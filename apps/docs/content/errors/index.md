@@ -3,7 +3,7 @@ title: Compiler error reference
 description: Permanent, searchable documentation pages for every distinct failure class covered by the Prismio 0.3 negative compiler suite.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [errors, diagnostics, troubleshooting, index]
 related: [compiler/diagnostics, specification/conformance, language]
 ---
@@ -51,7 +51,7 @@ Each page answers five questions: what the diagnostic means, why the compiler re
 | [unnamed-region](/errors/unnamed-region) | expected a name for the region |
 | [multiple-errors](/errors/multiple-errors) | aborting due to previous errors |
 
-Each page shows the failure, a correction, and related rules. Exact punctuation may change before stable diagnostic codes are introduced.
+Each page shows the failure, a correction, and related rules. Exact punctuation may change; the `P` codes are permanent.
 
 ## How to use this index
 
@@ -63,4 +63,4 @@ After applying a fix, compile again. Some follow-up diagnostics disappear when t
 
 ## Version and stability
 
-These pages describe compiler 0.1.0. Message prose, punctuation, notes, and colors are not stable. The required rejection and the underlying language rule are the durable contract. Compiler codes can be mapped to these permanent pages without changing their canonical URLs.
+These pages describe compiler 0.3.0. Message prose, punctuation, notes, and colors are not stable. The required rejection and the underlying language rule are the durable contract. Compiler codes can be mapped to these permanent pages without changing their canonical URLs.

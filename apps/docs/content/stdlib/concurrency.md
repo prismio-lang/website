@@ -3,7 +3,7 @@ title: Concurrency library
 description: Prismio 0.3 ships no standard concurrency module; tasks and channels are language features rather than libraries.
 status: planned
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [standard-library, concurrency, threads, channels, coming-soon]
 related: [language/concurrency, stdlib, roadmap]
 ---

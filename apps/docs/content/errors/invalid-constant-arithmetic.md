@@ -3,7 +3,7 @@ title: Invalid constant arithmetic
 description: Fix a literal division by zero (P4113) or a literal shift amount outside the width (P4114).
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-28"
+lastUpdated: "2026-12-10"
 tags: [error, arithmetic, division, shift]
 related: [language/operators, errors/type-mismatch]
 ---

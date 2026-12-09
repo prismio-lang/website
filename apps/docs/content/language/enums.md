@@ -3,7 +3,7 @@ title: Enums
 description: Define enums with payloads, struct variants, explicit discriminants and representation types, and codesets for aliased numeric constants.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-10-22"
+lastUpdated: "2026-12-10"
 tags: [enums, variants, nominal-types]
 related: [language/pattern-matching, language/types, language/conversions, language/modules, specification/evaluation]
 ---
@@ -164,7 +164,7 @@ fn main() -> Int {
 }
 ```
 
-A `match` that leaves a variant out is an error unless it ends in `_`: the compiler names the missing variants, so adding a variant to the enum later points at every `match` that has to handle it. Match is statement-form in 0.1, so store a selected result in a mutable binding or return inside arms.
+A `match` that leaves a variant out is an error unless it ends in `_`: the compiler names the missing variants, so adding a variant to the enum later points at every `match` that has to handle it. A `match` can also give a value where one is wanted; see [control flow](/language/control-flow#if-and-match-as-values).
 
 ## Discriminants and representation
 
@@ -358,6 +358,5 @@ This is not a tagged union: every `ParseResult` always stores every declared fie
 
 ## Current limitations
 
-- There are no enum methods or implementations.
 - A missing-arm error applies to every enum, fieldless or with payloads. Duplicate-arm detection applies to payload enums only.
 - An enum that states no representation has an ordinal representation that is not a stable serialization or FFI contract.

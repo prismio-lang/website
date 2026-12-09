@@ -2,8 +2,8 @@
 title: Closures and captures
 description: How Prismio rewrites closures into a generated struct and call function, with no function pointer, no vtable, and no indirect call.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-09-27"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [closures, captures, ownership]
 related: [compiler/traits-impls-and-dispatch, aif/tiers-and-analysis-domains, runtime/tasks-and-channels, compiler/generics-and-monomorphization]
 ---
@@ -199,7 +199,7 @@ fn main() -> Int {
 ```
 
 ```text
-error[P4001]: return: expected Void, found Closure$2$1
+error[P4001]: return: expected Void, found Closure<2, 1>
  --> closure_return.psm:2:12
   |
 2 |     return |x: Int| x + n
@@ -208,21 +208,21 @@ error: aborting due to 1 previous error
 ```
 
 This matches the user-facing closures page
-(`https://docs.prismio.org/language/closures`)'s "Not in 0.1" list, which
+(`https://docs.prismio.org/language/closures`)'s "Not in 0.3" list, which
 names returning a closure and storing one in a struct, list, or global as
 unsupported.
 
-**Spawning a closure onto a task is not exercised by any test, and currently
-crashes code generation** rather than completing. `spawn` requires its target
-to be a literal call to a named function (`spawn f(args)`); a closure has no
-name of its own, so the only route in is a generic wrapper function that
-takes the closure as a type parameter. Semantic analysis accepts that:
+**Spawning a closure goes through a generic wrapper, and it works.** `spawn` requires its target
+to be a call to a named function (`spawn f(args)`); a closure has no name of its own, so the route
+in is a generic wrapper function that takes the closure as a type parameter. Checked with the 0.3
+compiler (the example needs `import std.string` for `length`):
 
 ```prismio
 import std.io
+import std.string
 
 fn wrapper<F>(f: F, s: String) -> Int {
-    return strLength(f(s))
+    return f(s).length
 }
 
 fn main() -> Int {
@@ -234,47 +234,15 @@ fn main() -> Int {
 }
 ```
 
-`prismio check` on this reports nothing — sema is satisfied, because the
-closure argument passes `semaSpawnArgAllowed` (it lowers to a pointer, so it
-counts as a reference type a task can own). But building it fails in the
-backend, because no `__task` entry point exists for the task ABI's
-(application binary interface's) function-pointer lookup to find:
-
-```bash
-prismio run spawn_closure.psm
-```
-
 ```text
-internal backend error: address of unknown function (wrapper$Struct_Closure$10$1__Struct_Closure$10$1_String__task)
+3
 ```
 
-**The closure is not the cause.** Spawning *any* generic function fails the
-same way, with no closure anywhere in the program:
-
-```prismio
-import std.io
-
-fn measure<T>(x: T, s: String) -> Int {
-    return strLength(s)
-}
-
-fn main() -> Int {
-    let t = spawn measure("abc", "hello")
-    println(join t)
-    return 0
-}
-```
-
-```text
-internal backend error: address of unknown function (measure$String__String_String__task)
-```
-
-The missing piece is the task entry point for a monomorphized specialization;
-a closure only reaches `spawn` through a generic wrapper, so it inherits the
-failure. No fixture in `tests/` spawns a generic function or a closure — the
-existing coverage (`tests/test_77_spawn_literal.psm` and friends) only spawns
-non-generic functions. Until that entry point exists, spawning a closure is
-"the type system doesn't stop you", not "supported and tested".
+The task entry point for a monomorphized specialization is generated like any other
+(`functionSymbolName` with the `__task` suffix, `generateTaskThunk` in `src/ir/module.psm`). The
+same holds for spawning any generic function, with no closure in the program. The fixtures that
+exercise spawn are `tests/test_69_task_results.psm` and `tests/test_96_channels.psm`; closure-
+specific spawn coverage is still missing from `tests/` (see "What to test").
 
 ## Generated representation
 
@@ -340,4 +308,4 @@ capture, generic specialization, direct and dynamic calls, generated release
 behavior, debug visibility, and stable symbols across the self-hosted
 fixed-point check. Given the gaps above, a change that touches `spawn` or
 return-type handling should add the missing coverage rather than assume the
-existing suite would catch a regression there — right now, it can't.
+existing suite would catch a regression there — closure spawn still has no fixture.

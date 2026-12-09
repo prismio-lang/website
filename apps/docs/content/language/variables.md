@@ -3,7 +3,7 @@ title: Variables and bindings
 description: Declare local and global bindings, type annotations, default values, mutability, shadowing, and initialization in Prismio 0.3.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [variables, let, mutability, scope]
 related: [language/types, language/control-flow, errors/immutable-assignment]
 ---
@@ -393,6 +393,6 @@ The final call tries to read `first` after its string has moved to `second`. Dec
 - A binding is visible only in its lexical scope and may shadow an outer name.
 - Global initialization is restricted to supported static literals.
 - Move-only bindings cannot be read after consumption.
-- Annotation-only local storage exists in 0.1, but reading it before explicit assignment is not a supported safe pattern.
+- Annotation-only local storage exists, but reading it before explicit assignment is not a supported safe pattern.
 
 For type spelling and conversion rules, continue to [types](/language/types). For diagnostics, see [immutable assignment](/errors/immutable-assignment) and [use after move](/errors/use-after-move).

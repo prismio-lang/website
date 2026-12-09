@@ -3,7 +3,7 @@ title: Local compiler development loop
 description: Build and test Prismio through the UMS project host without losing a working compiler generation.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [workflow, self-hosting, ums]
 related: [tooling/compiler-host-and-promotion, testing/fixed-point-verification, compiler/bootstrap]
 ---
@@ -90,7 +90,7 @@ compares their IR (the `gate` profile needs a packaged compiler, so run it with 
 object cache, which holds the objects of every `native` source a target declares (the compiler's
 own runtime and backend C among them) and the bootstrap and toolchain-source objects. A program
 whose target has no `native` block compiles no C and produces no cache entries. There is no switch
-that disables the library bitcode merge; `PRISMIO_INLINE_RUNTIME` is retired and ignored. These are diagnostic switches, not
+that disables the library bitcode merge. `PRISMIO_INLINE_RUNTIME=0` turns off only the merge of the curated runtime module into a program's IR (`runtime/build_driver.c`). These are diagnostic switches, not
 alternative supported build semantics. Reproduce once with defaults before attributing a bug to the
 bypassed component.
 

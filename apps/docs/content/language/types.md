@@ -3,7 +3,7 @@ title: Types
 description: Primitive, numeric, aggregate, optional, and inferred types in Prismio 0.3, including integers of any width and the five float types.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-12"
+lastUpdated: "2026-12-10"
 tags: [types, integers, arbitrary-width, floats, bool, string]
 related: [stdlib/fmt, language/arrays-and-lists, language/structs, language/optionals, language/conversions, specification/type-system]
 ---
@@ -192,13 +192,13 @@ Exception flags and rounding modes other than round-to-nearest are not exposed. 
 
 `Bool` contains `true` or `false` and is required by `if` and `while`. Logical `and`, `or`, and `!` operate on booleans and short-circuit where documented.
 
-`Char` is an 8-bit byte character in 0.1. It is useful for byte-oriented C interfaces and basic character values, but it is not a Unicode scalar abstraction. Full Unicode processing would require a library and representation contract not present in the current standard runtime.
+`Char` is an 8-bit byte character. It is useful for byte-oriented C interfaces and basic character values, but it is not a Unicode scalar abstraction. Full Unicode processing would require a library and representation contract not present in the current standard runtime.
 
 ## Strings and raw pointers
 
 `String` is an owned runtime string. It is move-only: assigning it to another owned binding transfers ownership unless the surrounding operation is a borrow. Use the string runtime operations documented under [standard library strings](/stdlib/strings).
 
-`Ptr` represents an untyped raw pointer. It exists for runtime and foreign-function integration. Dereference operations, typed pointer arithmetic, provenance rules, and a source-level unsafe block are not defined in 0.1; most useful pointer behavior therefore lives behind `extern fn` declarations.
+`Ptr` represents an untyped raw pointer. It exists for runtime and foreign-function integration. Dereference operations, typed pointer arithmetic, provenance rules, and a source-level unsafe block are not defined; most useful pointer behavior therefore lives behind `extern fn` declarations.
 
 Both `String` and `Ptr` are reference-shaped: `String?` and `Ptr?` are nullable pointers. A scalar -- a number, `Bool`, `Char` or a fieldless enum -- may be optional too, as a present flag beside the value that costs no allocation. See [optionals](/language/optionals).
 
@@ -221,7 +221,7 @@ See [structs](/language/structs) and [enums](/language/enums) for construction a
 
 `Array<T, N>` is a fixed-length array stored in place: in the function's frame, or inside a struct as a field. Without an initializer it holds `N` zeroed slots; `[T]` and `Array<T>` take the length from an initializer instead. An array whose length is known is copied by `let b = a` and by assignment, while a `[T]` parameter is a view of the caller's array. A function declared `-> Array<T, N>` returns one by value. See [arrays, vectors, and slices](/language/arrays-and-lists#arrays) and [returning and storing arrays](/language/arrays-and-lists#returning-and-storing-arrays).
 
-`Vec<T>` is the owned, growable vector. It is move-only, and it is used through its methods — `v.push(x)`, `v.length`, `v[i]`, `v.insert(i, x)`, `v.pop()` and the rest listed on the [Vec page](/stdlib/vec). It is built into the compiler and predates [generics](/language/generics) rather than being an instance of them — it has its own type kind, runtime, and handling in the memory model. Before 0.1's collections work it was spelled `List<T>`; that spelling is now an error naming `Vec<T>`.
+`Vec<T>` is the owned, growable vector. It is move-only, and it is used through its methods — `v.push(x)`, `v.length`, `v[i]`, `v.insert(i, x)`, `v.pop()` and the rest listed on the [Vec page](/stdlib/vec). It is built into the compiler and predates [generics](/language/generics) rather than being an instance of them — it has its own type kind, runtime, and handling in the memory model. It was once spelled `List<T>`; that spelling is now an error naming `Vec<T>`.
 
 `v.replace(index, value)` is the reclaiming replacement operation for boxed struct
 elements. The compiler accepts it only for a locally created Vec that
@@ -281,7 +281,7 @@ Integer-to-float conversions can lose precision above 2⁵³. A cast states that
 ## Copy and move categories
 
 Strings, vectors, and structs are move-only. Scalars, enums, arrays of a known length, and Slice
-descriptors use value-copy semantics in 0.1.
+descriptors use value-copy semantics.
 
 | Category | Types | Assignment behavior |
 | --- | --- | --- |

@@ -5,7 +5,7 @@ status: experimental
 version: "0.1.0"
 tags: [aif, allocation, analysis]
 related: [aif/overview, aif/regions-views-and-provenance, runtime/allocation-arenas-rc-and-cycles]
-lastUpdated: "2026-09-18"
+lastUpdated: "2026-12-10"
 ---
 
 A storage tier is the compiler's answer to one question: given everything it can prove about a
@@ -28,30 +28,30 @@ prismio aif aif_tiers.psm
 ```text
 AIF analysis
   Source   aif_tiers.psm
-  Result   converged in 8 rounds
-  Sites    15 potential allocation site(s), not runtime allocation counts
+  Result   converged in 6 rounds
+  Sites    10 potential allocation site(s), not runtime allocation counts
 
 Storage plan
   Stack                   2
-  Arena                   6
+  Arena                   4
   Scoped heap             1
-  Unique heap             4
+  Unique heap             1
   Shared heap             1
   Cycle-managed heap      1
   Cross-thread heap       0
 
 Your code
 ID   location                 type            storage                           reason
-1    aif_tiers.psm:116:18     [String]        stack                             fixed-length array; lives in the frame
-2    aif_tiers.psm:116:18     String          arena:auto                        lifetime fits the region
-3    aif_tiers.psm:116:40     String          arena:auto                        lifetime fits the region
-4    aif_tiers.psm:109:13     Tree            heap (cycle management unavailable) may participate in a cycle
-5    aif_tiers.psm:86:19      Small           scoped heap                       scope-bound; no arena selected
-6    aif_tiers.psm:64:18      String          arena:auto                        lifetime fits the region
-7    aif_tiers.psm:70:18      Wide            arena:auto                        lifetime fits the region
-8    aif_tiers.psm:102:15     String          heap (RC unavailable)             multiple owners in one thread
-9    aif_tiers.psm:95:18      Small           unique heap                       returned to the caller
-10   aif_tiers.psm:56:19      Small           stack                             small value does not escape
+1    aif_tiers.psm:117:18     [String]        stack                             fixed-length array; lives in the frame
+2    aif_tiers.psm:117:18     String          arena:auto                        lifetime fits the region
+3    aif_tiers.psm:117:40     String          arena:auto                        lifetime fits the region
+4    aif_tiers.psm:110:13     Tree            heap (cycle management unavailable) may participate in a cycle
+5    aif_tiers.psm:87:19      Small           scoped heap                       scope-bound; no arena selected
+6    aif_tiers.psm:65:18      String          arena:auto                        lifetime fits the region
+7    aif_tiers.psm:71:18      Wide            arena:auto                        lifetime fits the region
+8    aif_tiers.psm:103:15     String          heap (RC unavailable)             multiple owners in one thread
+9    aif_tiers.psm:96:18      Small           unique heap                       returned to the caller
+10   aif_tiers.psm:57:19      Small           stack                             small value does not escape
 ```
 
 | Tier | Storage | What it takes to qualify |
@@ -76,7 +76,7 @@ prismio aif aif_tiers.psm --why=8
 
 ```text
 Allocation 8
-  Location   aif_tiers.psm:102:15
+  Location   aif_tiers.psm:103:15
   Type       String
   Storage    heap (RC unavailable)
   Reason     multiple owners in one thread
@@ -88,7 +88,7 @@ Compiler evidence
 
   minimal cause
     A rose to Shared
-      <- E-OPAQUE  aif_tiers.psm                        102:23
+      <- E-OPAQUE  aif_tiers.psm  103:23
 ```
 
 `A` is the alias domain; `E-OPAQUE` means the value came back from a call the compiler cannot see
@@ -104,14 +104,14 @@ prismio aif aif_tiers.psm --why=6
 
 ```text
 Allocation 6
-  Location   aif_tiers.psm:64:18
+  Location   aif_tiers.psm:65:18
   Type       String
   Storage    arena:auto
   Reason     lifetime fits the region
 
   minimal cause
     E is still Region
-      <- ALLOC     aif_tiers.psm                        64:18
+      <- ALLOC     aif_tiers.psm  65:18
 
   placement
     region:auto  -- bump-allocated, and released in bulk when the region exits
@@ -133,14 +133,14 @@ prismio aif aif_tiers.psm --why=5
 
 ```text
 Allocation 5
-  Location   aif_tiers.psm:86:19
+  Location   aif_tiers.psm:87:19
   Type       Small
   Storage    scoped heap
   Reason     scope-bound; no arena selected
 
   minimal cause
     E is still Region
-      <- ALLOC     aif_tiers.psm                        86:19
+      <- ALLOC     aif_tiers.psm                        87:19
 
   placement
     heap  -- no arena serves this site
@@ -181,19 +181,19 @@ prismio aif aif_tiers.psm --summary
 ```
 
 ```text
-# aif_tiers.psm  (75 functions, 3 nominal types)
-aif-manifest 1 (in-compiler)  rounds=8  converged=yes  constraints=507
-sites        15   (excluded: 49 string literals -- static, not allocated)
+# aif_tiers.psm  (11 functions, 5 nominal types)
+aif-manifest 1 (in-compiler)  rounds=6  converged=yes  constraints=103
+sites        10   (excluded: 39 string literals -- static, not allocated)
 opaque-ret   2  (undeclared extern/sealed returns -- provenance unknown)
-extern-alloc 10  (values produced by runtime calls, e.g. str_concat)
+extern-alloc 5  (values produced by runtime calls, e.g. str_concat)
 static-ret   0  (declared `alias` with nothing to alias -- static, not allocated)
 #
 # tier distribution  (BENCHMARKS H1: static D over abstract values)
-  T0   1       6%    ####
-  T1   8       53%   ################################
-  T2   4       26%   ################
-  T3   1       6%    ####
-  T4b  1       6%    ####
+  T0   2       20%   ############
+  T1   5       50%   ##############################
+  T2   1       10%   ######
+  T3   1       10%   ######
+  T4b  1       10%   ######
   T4a  0       0%
 ```
 

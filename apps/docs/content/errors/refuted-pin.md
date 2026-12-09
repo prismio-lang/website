@@ -3,7 +3,7 @@ title: Refuted AIF tier pin
 description: Fix a Prismio pin(Tn) assertion that conflicts with converged allocation analysis.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-08-23"
+lastUpdated: "2026-12-10"
 tags: [error, aif, pin, allocation-tier]
 related: [language/annotations, compiler/aif, errors/region-budget-exceeded]
 ---
@@ -22,9 +22,10 @@ The value may escape its lexical region, acquire aliases, enter an owning contai
 
 <!-- prismio-check: fail -->
 ```prismio
-extern fn str_concat(a: String borrow, b: String borrow) -> String produce(rt_free)
-fn escapes() -> String {
-    let pin(T1) value = str_concat("a", "b")
+struct Point { x: Int, y: Int }
+
+fn escapes() -> Point {
+    let pin(T1) value = Point { x: 1, y: 2 }
     return value
 }
 ```
@@ -35,14 +36,13 @@ The returned value escapes its region, so `T1` cannot hold.
 
 <!-- prismio-check: pass -->
 ```prismio
-extern fn str_concat(a: String borrow, b: String borrow) -> String produce(rt_free)
-fn escapes() -> String {
-    let value = str_concat("a", "b")
+struct Point { x: Int, y: Int }
+
+fn escapes() -> Point {
+    let value = Point { x: 1, y: 2 }
     return value
 }
 ```
-
-Note the contracts on the declaration. They are not decoration: an `extern fn` with no contract has unknown provenance, so the analysis cannot know the result is a fresh allocation the caller owns, and it leaks on every call. In application code, prefer [`String.concat`](/stdlib/strings) from `std.string`, which carries the contract already — the raw declaration appears here only because this page is about the analysis itself.
 
 ## Common fixes
 

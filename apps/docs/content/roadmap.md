@@ -3,7 +3,7 @@ title: Roadmap and feature status
 description: Implementation status for current and planned Prismio language, tooling, platform, and library capabilities.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-12-08"
+lastUpdated: "2026-12-10"
 tags: [roadmap, status, coming-soon]
 related: [start/overview, releases/0.3.0, faq]
 ---
@@ -42,7 +42,7 @@ This page distinguishes shipped compiler behavior from intent. It assigns no dat
 | Module qualifiers (`std.string.trim(x)`) | Implemented (calls only, by full import path) |
 | Visibility: `public`, `private`, `internal` | Implemented (functions, `extern` declarations, global `let`s, structs with their fields, and enums) |
 | Selective imports (`import m.name`) | Implemented |
-| Aliased imports (`import m as n`) | Coming Soon |
+| Aliased imports (`import m as n`) | Implemented |
 | Method call syntax and `impl` blocks | Implemented |
 | Traits and bounded generics | Implemented |
 | Generics, monomorphization, and per-specialization container layout | Implemented |

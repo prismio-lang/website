@@ -3,7 +3,7 @@ title: Unclosed block
 description: Fix a Prismio opening brace that reaches end of file without a matching closing brace.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [error, syntax, block, brace]
 related: [specification/grammar, language/control-flow, errors/unexpected-top-level-token]
 ---

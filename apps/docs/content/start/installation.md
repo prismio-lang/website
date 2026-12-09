@@ -3,7 +3,7 @@ title: Install the Prismio compiler
 description: Install Prismio 0.3 on macOS, Linux or Windows from a release archive, verify the download, upgrade or remove it, or build the compiler from source.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-13"
+lastUpdated: "2026-12-10"
 tags: [installation, install-script, archives, checksums, bootstrap, llvm]
 related: [start/hello-world, compiler/bootstrap, compiler/targets, releases/0.3.0]
 ---
@@ -141,7 +141,7 @@ python3 tools/bootstrap.py --seed --out build/prismio
 ./build/prismio --version
 ```
 
-`tools/setup.py` first checks the machine: your Python, the free disk space, and the system C toolchain, which it tests by compiling and linking a small program rather than looking for a file name. It then runs `tools/setup_llvm.py`, which downloads the pinned LLVM into `third_party/llvm` and prepares it. The archive is over a gigabyte, and it is downloaded once: running the script again finds the prepared copy and does nothing. Python is the one prerequisite you install yourself. If the C toolchain is missing, the script says what to install, and `python3 tools/setup.py --install-system-deps` installs it for you after asking (`--yes` skips the question; `--check` only reports). `tools/bootstrap.py --seed` begins with the seed, target-neutral LLVM IR for the compiler committed in the compiler repository as `bootstrap/seed.ll` and also attached to each release as `prismio-seed-<version>.ll`, and writes a self-hosted compiler to the requested output path.
+`tools/setup.py` first checks the machine: your Python, the free disk space, and the system C toolchain, which it tests by compiling and linking a small program rather than looking for a file name. It then runs `tools/setup_llvm.py`, which downloads the pinned LLVM into `third_party/llvm` and prepares it. The archive is over a gigabyte, and it is downloaded once: running the script again finds the prepared copy and does nothing. Python is the one prerequisite you install yourself. If the C toolchain is missing, the script says what to install, and `python3 tools/setup.py --install-system-deps` installs it for you after asking (`--yes` skips the question; `--check` only reports). `tools/bootstrap.py --seed` begins with the seed, target-neutral LLVM IR for the compiler. The seed is not committed to git: `bootstrap/zstage.json` pins it, and the script downloads it from a mirror or uses the copy cached on your machine. It writes a self-hosted compiler to the requested output path.
 
 The output path may be absolute or repository-relative. Keep generation binaries under `build/` while developing so they remain separate from source.
 

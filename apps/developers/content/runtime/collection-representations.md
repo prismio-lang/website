@@ -3,7 +3,7 @@ title: Collection representations
 description: The current List, HashMap, Slice, and DataView runtime forms, ownership modes, growth behavior, and compiler specialization points.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-18"
+lastUpdated: "2026-12-10"
 tags: [runtime, collections, memory]
 related: [aif/layout-selection, compiler/generics-and-monomorphization, runtime/allocation-arenas-rc-and-cycles]
 ---
@@ -95,7 +95,6 @@ typed loop per width otherwise. A negative `n` is a runtime error rather than an
 
 `list_set_elem_owner` records whether elements are borrowed, owned, counted, or otherwise
 managed. `list_set_elem_releaser` installs a typed release callback.
-`list_inline_enabled` validates whether inline storage is still legal.
 
 **Element width is immutable.** A typed list receives its inline stride in its
 constructor — `list_new_inline` — and an untyped one stays boxed for life. There

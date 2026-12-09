@@ -3,7 +3,7 @@ title: Runtime architecture
 description: The native support Prismio programs link, how to see it in a built program, the boundary with compiler builtins and standard modules, and the runtime's ownership obligations.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [runtime, architecture, native]
 related: [runtime/supported-surface, runtime/allocation-arenas-rc-and-cycles, llvm/runtime-ir-and-optimization]
 ---
@@ -41,7 +41,7 @@ prismio run owned.psm --verify
 Built owned
 beta-two
 aif-verify: 2 allocated, 2 released, 0 leaked, 0 violation(s)
-aif-memory: 120 allocated bytes, 120 released bytes, 0 live bytes, 120 peak live bytes
+aif-memory: 128 allocated bytes, 128 released bytes, 0 live bytes, 128 peak live bytes
 aif-memory-sizes: <=16:0 <=32:0 <=64:2 <=128:0 <=256:0 <=512:0 <=1024:0 <=4096:0 >4096:0
 aif-arena: 1 object(s), 16 byte(s), 1 region(s) on reporting thread
 ```
@@ -61,27 +61,22 @@ program_support.bc
 program_support.verify.bc
 ```
 
-That bitcode is merged into the program *before* optimisation, so a runtime function can be inlined like any other, and one nothing calls is deleted. The built executable defines only what it uses — 36 text symbols here, among them:
+That bitcode is merged into the program *before* optimisation, so a runtime function can be inlined like any other, and one nothing calls is deleted. The built executable defines only what it uses. Runtime functions it reaches are local (`t`) symbols, so the listing needs both letters:
 
 ```bash
-prismio build owned.psm -o owned && nm owned | grep ' T '
+prismio build owned.psm -o owned && nm owned | grep ' [Tt] '
 ```
 
 ```text
-000000010000156c T _arena_pop
-00000001000014fc T _arena_push
-0000000100000c88 T _concat__String_String
-0000000100001a60 T _cyc_release
-00000001000019f0 T _cyc_retain
-00000001000021f0 T _list_push
-00000001000022b0 T _list_push_grow
-0000000100002a24 T _list_push_str
-0000000100002680 T _list_release
-0000000100000670 T _main
-00000001000009f8 T _println__String
+00000001000016d0 t _arena_pop
+0000000100001668 t _arena_push
+0000000100002340 t _list_push_grow
+0000000100002634 t _list_push_str_slow
+00000001000027a0 t _list_release
+00000001000005c0 T _main
 ```
 
-`list_push` and `arena_push` came from `lang_runtime.c` — `names.push(...)` compiles to the first; `concat` and `println` are standard-library Prismio that arrived the same way.
+The listing is shorter than the program's use of the runtime: The standard-library functions a program calls, such as `_concat__String_String` and `_println__String`, do not appear in this build's symbol table, and `_main` is the only global one.
 
 ## What a runtime failure looks like
 
@@ -104,7 +99,19 @@ runtime error: slice range [0..<2] is outside collection length 1
 
 The second line is the runtime (`prismio_slice_check`). `prismio run` prints nothing about the failure: it exits with the program's own status (`1` here, whatever `main` returned otherwise), because a program's exit status is its answer and not a toolchain fault. Only a program that could not be started at all is reported, as `P1012`.
 
-**Not every out-of-range access fails.** `list_get` with an index outside the list returns a zero value — `0` for a `Vec<Int>`, an empty string for a `Vec<String>` — rather than stopping the program. That is a deliberate single-compare fast path on the hottest read in the language, documented at its definition in `lang_runtime.c`. Slices are checked; plain element reads are not.
+**Element reads are checked as well.** `list_get` with an index outside the list is a single unsigned compare, and a failure goes through `list_index_fail` (`lang_runtime.c`), which exits with status 1:
+
+<!-- prismio-check: pass -->
+```prismio
+fn main() -> Int {
+    let xs: Vec<Int> = [1, 2]
+    return xs[5]
+}
+```
+
+```text
+runtime error: index 5 is out of range for a Vec of length 2
+```
 
 For ownership mistakes, the `--verify` ledger is the failure output: a non-zero `leaked` or `violation(s)` count names the problem even when the program's own output is correct.
 

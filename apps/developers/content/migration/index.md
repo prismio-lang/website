@@ -4,7 +4,7 @@ description: Version-aware migration policy and current checks for code written 
 status: stable
 draft: true
 version: "0.1.0"
-lastUpdated: "2026-09-08"
+lastUpdated: "2026-12-10"
 tags: [migration, compatibility, versions]
 related: [releases/0.1.0, project/security-and-compatibility, roadmap]
 ---
@@ -34,8 +34,10 @@ Pin the compiler revision, run `check`, add negative cases for assumptions the n
 rejects, then execute with `--verify` when ownership or allocation behavior changed. Compare
 generated IR only after source semantics pass.
 
-Future compatibility breaks receive dedicated from-to guides with complete before and after
-examples, manifest changes, and links from both releases.
+Compatibility breaks receive dedicated from-to guides with complete before and after examples,
+manifest changes, and links from both releases. The guides for 0.1 to 0.2 and 0.2 to 0.3 are on the
+docs site: [Migrating from 0.1 to 0.2](https://docs.prismio.org/migration/0.1-to-0.2) and
+[Migrating from 0.2 to 0.3](https://docs.prismio.org/migration/0.2-to-0.3).
 
 ## Find the owning break
 

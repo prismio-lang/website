@@ -4,7 +4,7 @@ description: Boundaries where Prismio 0.3 rejects code, checks at runtime, or do
 status: stable
 draft: true
 version: "0.3.0"
-lastUpdated: "2026-11-12"
+lastUpdated: "2026-12-10"
 tags: [specification, undefined-behavior, portability, safety]
 related: [specification/memory-model, compiler/targets, language/ffi]
 ---

@@ -3,7 +3,7 @@ title: Macros
 description: Status of planned metaprogramming support in Prismio; no macro system exists in compiler 0.3.
 status: planned
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [macros, metaprogramming, coming-soon]
 related: [language/lexical-structure, compiler/overview, roadmap]
 ---

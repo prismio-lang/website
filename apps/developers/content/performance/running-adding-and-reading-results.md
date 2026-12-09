@@ -3,7 +3,7 @@ title: Run, extend, and read the benchmark suite
 description: Execute the Prismio benchmark harness, inspect its JSON, add equivalent language arms, and record unsupported capabilities honestly.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-10-01"
+lastUpdated: "2026-12-10"
 tags: [benchmarks, harness, results]
 related: [performance/freestanding-benchmarks, performance/benchmark-contract, performance/investigation-method, performance/telling-a-difference-from-noise, roadmap]
 ---
@@ -52,7 +52,7 @@ cause.
 
 The result file's own `schema_version` is `4`: it holds `generated_at`, `artifacts` and a `suites`
 object with one report per suite (`hosted`, `freestanding`), and each report keeps the schema it was
-written with. The hosted report, described here, is at `suites.hosted` and is schema `3`. It records `schema_version`, `generated_at`, `runs`, `build_commands`,
+written with. The hosted report, described here, is at `suites.hosted` and is schema `4`. It records `schema_version`, `generated_at`, `runs`, `build_commands`,
 `compile_ns`, `binary_bytes`, `parity`, `noise_model`, `environment`, `benchmarks`, and `artifacts`.
 `environment` is probed on every run and holds the processor, core count, memory, OS, power state,
 target triple, the toolchain versions (Prismio with the profile it was built in, clang, rustc, LLVM)

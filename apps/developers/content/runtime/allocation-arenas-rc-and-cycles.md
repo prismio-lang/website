@@ -3,7 +3,7 @@ title: Allocation, arenas, reference counts, and cycles
 description: Native memory mechanisms supporting AIF stack, region, unique, shared, and cycle-aware storage decisions.
 status: experimental
 version: "0.1.0"
-lastUpdated: "2026-09-18"
+lastUpdated: "2026-12-10"
 tags: [runtime, allocator, aif]
 related: [aif/tiers-and-analysis-domains, aif/reuse-reports-and-verification, performance/investigation-method]
 ---

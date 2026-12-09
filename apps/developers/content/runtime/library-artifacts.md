@@ -3,7 +3,7 @@ title: Library artifacts — runtime bitcode and PLIB
 description: The two shipped library formats, the PLIB v4 container with a code section per target, how both are merged into a program, and the rules for changing either producer.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-25"
+lastUpdated: "2026-12-10"
 tags: [runtime, packaging, llvm, stdlib]
 related: [runtime/standard-library, runtime/platform-and-packaging, llvm/runtime-ir-and-optimization, tooling/compiler-host-and-promotion, cookbook/add-a-runtime-or-stdlib-api]
 ---

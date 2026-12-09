@@ -4,7 +4,7 @@ description: Prismio 0.3 type categories, inference, compatibility, optional typ
 status: stable
 draft: true
 version: "0.3.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [specification, type-system, inference, conversion]
 related: [language/types, language/functions, specification/memory-model]
 ---
@@ -81,4 +81,4 @@ The condition of `if` and `while` must be `Bool`. `match` accepts integers and f
 
 ## Excluded type forms
 
-There are no tuple types, user type aliases, union types, arbitrary references, function-value types, closure types, trait objects, or user-written lifetime types.
+There are no union types, arbitrary references, closure types, trait objects, or user-written lifetime types.

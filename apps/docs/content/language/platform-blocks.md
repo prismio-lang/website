@@ -3,7 +3,7 @@ title: Platform blocks
 description: linux { }, macos { } and windows { } — code that exists only when the target operating system is the one named.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-11-03"
+lastUpdated: "2026-12-10"
 tags: [language, platform, conditional, syscall]
 related: [stdlib/platform, stdlib/syscall, guides/freestanding, language/low-level]
 ---
@@ -13,14 +13,17 @@ A platform block is code for one operating system:
 ```prismio
 import std.sys
 
-linux {
-    let pid = linux.syscall.getpid()
-}
-macos {
-    let pid = macos.syscall.getpid()
-}
-windows {
-    // Win32 through `extern fn`
+fn main() -> Int {
+    linux {
+        let pid = linux.syscall.getpid()
+    }
+    macos {
+        let pid = macos.syscall.getpid()
+    }
+    windows {
+        // Win32 through `extern fn`
+    }
+    return 0
 }
 ```
 

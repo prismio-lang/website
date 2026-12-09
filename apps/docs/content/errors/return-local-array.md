@@ -3,7 +3,7 @@ title: Cannot return a local array
 description: Fix Prismio functions that return stack-array storage created in their own frame.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-18"
+lastUpdated: "2026-12-10"
 tags: [error, array, slice, lifetime, return]
 related: [language/arrays-and-lists, language/lifetimes, specification/memory-model]
 ---

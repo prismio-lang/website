@@ -3,7 +3,7 @@ title: Duplicate function overload
 description: Fix Prismio functions that repeat the same name and parameter types.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [error, functions, overloads, duplicate]
 related: [language/functions, specification/name-resolution, errors/wrong-arity]
 ---
@@ -40,4 +40,4 @@ fn main() -> Int { return choose(1) }
 
 Remove or rename one definition, or change its parameter arity/types to represent a real overload.
 
-If the functions express different operations, distinct names are usually clearer than artificial parameter differences. If the duplicate came from imports, remove the redundant declaration or reorganize names; import aliases and module qualifiers are not available in 0.1.
+If the functions express different operations, distinct names are usually clearer than artificial parameter differences. If the duplicate came from imports, remove the redundant declaration or reorganize names. An `import path as alias` does not separate the two: the same error is reported when both modules are imported under different aliases.

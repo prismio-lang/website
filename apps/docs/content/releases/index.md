@@ -3,7 +3,7 @@ title: Releases and documentation versions
 description: Prismio release notes, current language version, and architecture for retaining older documentation.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [releases, versioning, changelog]
 related: [releases/0.3.0, releases/0.2.0, releases/0.1.0, migration, specification/conformance]
 ---

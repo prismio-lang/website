@@ -2,8 +2,8 @@
 title: Compiler architecture
 description: The self-hosted pipeline from source and imports through semantics, AIF, LLVM IR and linking — how to stop it at each stage, and which stage rejected your program.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-09-30"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [compiler, architecture, self-hosting, llvm]
 related: [compiler/pipeline-and-driver, llvm/overview, compiler/bootstrap]
 ---
@@ -68,16 +68,20 @@ PRISMIO_BUILD_TRACE=1 prismio build hello.psm -o hello
 ```
 
 ```text
-[build trace] library bitcode merge         5.6 ms
-[build trace] program -O3 (whole program)     57.3 ms
+[build trace] library bitcode merge         6.2 ms
+[build trace]   parse merged IR             0.0 ms
+[build trace]   IR pipeline                 5.0 ms
+[build trace]   machine code                5.3 ms
+[build trace] program (whole program, in process)     10.5 ms
+[build trace] link (ld)                    15.5 ms
 Built hello
 ```
 
-That is the supported way to attribute a compile-time question to a stage. An ordinary program build prints those two lines. The per-source lines come from a target's `native` sources, which the compiler's own build.ums declares.
+That is the supported way to attribute a compile-time question to a stage. An ordinary program build prints these lines (the timings vary). The per-source lines come from a target's `native` sources, which the compiler's own build.ums declares.
 
 ## Which stage rejected my program?
 
-The diagnostic code tells you. Codes are grouped by the stage that owns them and are not yet stable — driver and project `P10xx`, lexer `P2001`, parser `P3xxx`, ownership and FFI `P41xx`, AIF `P50xx`, and general semantic errors `P4001`/`P4002`. The [diagnostics page](/compiler/diagnostics) has the full table.
+The diagnostic code tells you. Codes are grouped by the stage that owns them and are not yet stable — driver and project `P10xx`, lexer `P2001`, parser `P3xxx`, ownership and FFI `P41xx`, AIF `P50xx`, and general semantic errors `P4001`. The [diagnostics page](/compiler/diagnostics) has the full table.
 
 A parse error, from the parser, before any name has been looked up:
 
@@ -93,7 +97,7 @@ error: aborting due to 1 previous error
 An import that does not resolve, from the driver:
 
 ```text
-error[P1001]: cannot read imported module `std.nothere`: no such file std/nothere.psm
+error[P1137]: there is no module `std.nothere`, and `std` declares no `nothere`
  --> imp_err.psm:1:8
   |
 1 | import std.nothere
@@ -168,7 +172,7 @@ LLVM **23.1.5** is the supported backend line. Generated modules are verified be
 
 Using a materially different LLVM line can fail even when a system `clang` exists, because textual and bitcode expectations and C API availability evolve. The setup scripts select the pinned toolchain.
 
-The reference compiler reports version `0.1.0`. Self-hosted does not mean compiler behaviour is frozen; generation and fixed-point checks protect reproducibility while the language evolves.
+`prismio --version` reports the compiler version and the LLVM line it was built with. Self-hosted does not mean compiler behaviour is frozen; generation and fixed-point checks protect reproducibility while the language evolves.
 
 ## Trust and fixed points
 

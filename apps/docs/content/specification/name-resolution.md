@@ -4,7 +4,7 @@ description: Scope, shadowing, overload, field, variant, and source-import resol
 status: stable
 draft: true
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [specification, name-resolution, scope, imports]
 related: [language/modules, language/variables, language/functions]
 ---

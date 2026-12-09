@@ -3,7 +3,7 @@ title: async, await and scope
 description: How async fn, Future<T>, await, scope and spawn blocks are lowered onto the task runtime, with no state machine and no new type.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-10-14"
+lastUpdated: "2026-12-10"
 tags: [async, await, scope, tasks, futures, lowering]
 related: [runtime/tasks-and-channels, compiler/closures-and-captures, compiler/ownership-and-drop-lowering, aif/tiers-and-analysis-domains]
 ---
@@ -25,7 +25,7 @@ key is still `task:<inner>`, and `monoAnnotationFromType` writes a future back a
 
 | Source | After sema | Where |
 | --- | --- | --- |
-| `async fn f` | the same `FUNCTION`; bit 4 of its attribute record (`nodeIsAsync`) | `parseAsyncFunctionDecl`, `fn_attrs.psm` |
+| `async fn f` | the same `FUNCTION`; bit 4 of its attribute record (`nodeIsAsync`) | `fnAttrBitAsync` in `src/parse/modifiers.psm`, read by `nodeIsAsync` |
 | `await f(x)`, `f` async | a `CALL_EXPR` — the `JOIN_EXPR` becomes the call | `semaJoinExpr` |
 | `f(x)`, `f` async, not awaited | a `SPAWN_EXPR` with `i2 = 1` around a copy of the call | `semaLazyFuture` |
 | `spawn { b }` | `b` lifted to `fn Spawn$L$N(captures)`, async; then `spawn Spawn$L$N(captures)` | `semaSpawnBlock` |

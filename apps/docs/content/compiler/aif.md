@@ -3,7 +3,7 @@ title: Adaptive Inference Framework
 description: Architecture and CLI of Prismio 0.3 AIF allocation tiers, constraints, reports, and runtime verification.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [compiler, aif, memory, allocation]
 related: [guides/memory-and-aif, language/annotations, specification/memory-model]
 ---
@@ -20,11 +20,12 @@ AIF is not the source ownership checker. The semantic pass first decides whether
 | `T1` | Region or arena allocation |
 | `T2` | Unique escaping ownership |
 | `T3` | Reference counting |
+| `T4a` | Cross-thread ownership, atomic reference counts |
 | `T4b` | Cycle-aware collection |
 
 `T0` fits data proven not to escape the relevant stack lifetime. `T1` groups suitable lifetimes into a region/arena. `T2` represents unique ownership that escapes a local stack placement. `T3` accommodates shared acyclic/reference-counted behavior. `T4b` addresses cycle-aware management.
 
-The exact eligibility tests, thresholds, and runtime mechanics are experimental. Tier names describe the audited 0.1 AIF 1.2 Draft model and are not a stable serialized ABI.
+The exact eligibility tests, thresholds, and runtime mechanics are experimental. Tier names follow the AIF 1.2.4 Draft specification and are not a stable serialized ABI.
 
 ## Analysis evidence
 
@@ -71,4 +72,4 @@ AIF changes should include focused source fixtures, expected tier/oracle output,
 
 When upgrading a compiler version, rerun summaries and `--why` for application-critical allocations rather than assuming previous pins remain appropriate.
 
-The internal AIF specification is version **1.2 Draft**. Tier policy and report text are experimental, so tooling should not treat them as a stable serialization format.
+The internal AIF specification is version **1.2.4 Draft**. Tier policy and report text are experimental, so tooling should not treat them as a stable serialization format.

@@ -3,7 +3,7 @@ title: Builtins, standard modules, and foreign code
 description: "What a Prismio program can call, where each operation lives, who owns what it returns, and how contributors decide between compiler lowering, a standard module, and C."
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-10-09"
+lastUpdated: "2026-12-10"
 tags: [runtime, stdlib, ffi, ownership]
 related: [runtime/overview, runtime/tasks-and-channels, aif/ffi-contracts, compiler/string-representation, cookbook/add-a-runtime-or-stdlib-api]
 ---
@@ -106,11 +106,11 @@ Mach-O `__TEXT` disassembly was byte-for-byte identical for all six pairs:
 removing the fake declarations changed compiler semantics and IR hygiene, not
 the generated instructions.
 
-`str_equals`, `str_compare`, `str_concat`, `str_substring`, `str_char_at`, and
-`str_from_char` still have C compatibility symbols, but `std.string` no longer
-declares or calls them; their supported implementations are Prismio byte loops.
-The IR for a program that imports the module contains neither calls to nor
-declarations of those six names.
+`str_equals`, `str_concat`, `str_substring`, and `str_char_at` still have C
+compatibility symbols, but `std.string` no longer declares or calls them; their
+supported implementations are Prismio byte loops. `str_from_char` has no C symbol
+left at all. The IR for a program that imports the module contains neither calls
+to nor declarations of those names.
 
 ### Search accelerators
 
@@ -362,7 +362,7 @@ best (`docs/ALLOCATOR_PLAN.md`, stage 1).
 **`borrow` is about ownership, not about writing.** The backend turns it into LLVM's
 `readonly` on a `String` argument only, where it is the property that lets a
 loop's materialised string be hoisted. A container borrowed by a C function may be
-written through: `std.mem`'s `mem_bytes_store` and `mem_bytes_resize` do exactly
+written through: `std.mem`'s `mem_bytes_write_text` and `mem_bytes_resize` do exactly
 that to a `Vec<U8>`. Extending `readonly` to every borrowed pointer would let
 LLVM keep a length or a data pointer across those calls, and
 `tests/test_274_std_mem.psm` resizes inside a loop to catch it.

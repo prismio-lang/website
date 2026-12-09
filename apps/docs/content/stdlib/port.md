@@ -3,7 +3,7 @@ title: x86 port I/O
 description: The std.sys module — the x86 in and out instructions as functions, for freestanding programs that talk to a device through an I/O port.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-10-14"
+lastUpdated: "2026-12-10"
 tags: [standard-library, low-level, x86, freestanding, hardware]
 related: [stdlib, stdlib/raw, stdlib/asm, language/low-level, guides/freestanding]
 ---

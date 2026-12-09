@@ -3,7 +3,7 @@ title: Integer width mismatch
 description: Fix Prismio operators applied to integers of different signedness or bit widths.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [error, integers, casts, operators]
 related: [language/types, language/operators, errors/type-mismatch]
 ---

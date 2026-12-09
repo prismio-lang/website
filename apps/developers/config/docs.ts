@@ -95,6 +95,7 @@ export const docsConfig: DocsAppConfig = {
                 { label: "Repository tour", href: "/start/repository-tour" },
                 { label: "Development environment", href: "/start/development-setup" },
                 { label: "Local compiler loop", href: "/start/local-compiler-loop" },
+                { label: "Generations and fixed points", href: "/start/compiler-development" },
                 { label: "First compiler change", href: "/start/first-compiler-change" },
             ],
         },

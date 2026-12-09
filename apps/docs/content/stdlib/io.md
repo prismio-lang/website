@@ -3,7 +3,7 @@ title: Input and output
 description: std.io -- print, println, eprint and eprintln over every builtin type and any Display type, and standard input as lines, tokens or bytes.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-25"
+lastUpdated: "2026-12-10"
 tags: [standard-library, io, print, console, input, lines, tokens, readLine]
 related: [start/hello-world, stdlib, stdlib/fmt, stdlib/filesystem, stdlib/option, cookbook/cli-arguments, language/ffi]
 ---
@@ -221,7 +221,7 @@ fn main() {
 
 `print` writes the whole string, or stops because the descriptor refused it.
 
-That is worth stating because the underlying `write` does not promise it. It returns how many bytes it took, and fewer than asked for is an ordinary outcome rather than an error — most visibly on a descriptor someone set `O_NONBLOCK` on, which is a property of the open file description and so is inherited across `fork`/`exec` and shared by every duplicate of it. `std/io.psm` resumes from where a short write stopped, and reissues when a write was interrupted by a signal before it moved any bytes.
+That is worth stating because the underlying `write` does not promise it. It returns how many bytes it took, and fewer than asked for is an ordinary outcome rather than an error — most visibly on a descriptor someone set `O_NONBLOCK` on, which is a property of the open file description and so is inherited across `fork`/`exec` and shared by every duplicate of it. `std/io/output.psm` resumes from where a short write stopped, and reissues when a write was interrupted by a signal before it moved any bytes.
 
 A descriptor that refuses outright ends the attempt rather than spinning on it. These are `write_all` semantics, not polling: a non-blocking descriptor that has no room right now is *not* waited on, because blocking inside `print` on a descriptor its owner deliberately made non-blocking is not the caller's intent.
 
@@ -233,9 +233,9 @@ There is no buffering to select or flush: output reaches the descriptor on each 
 
 The 0.1 print functions do not expose a structured recoverable I/O result or a writer handle. A caller that must know whether every byte arrived cannot learn it from `print`.
 
-`Float` is the one value type still formatted in C, because its formatter parses candidates back with `strtod`; every other overload formats in Prismio. A Float prints with at most fifteen significant digits, so `println(0.1 + 0.2)` prints `0.3` — see [float text](/stdlib/strings#float-text).
+A Float prints with at most fifteen significant digits, formatted in Prismio like every other type, so `println(0.1 + 0.2)` prints `0.3` — see [float text](/stdlib/strings#float-text).
 
-`std/io.psm` is an output module. Formatted output beyond interpolation, error objects, and pluggable writers are not part of the 0.1 standard library.
+`std/io/output.psm` is an output module. Formatted output beyond interpolation, error objects, and pluggable writers are not part of the 0.1 standard library.
 
 ## Standard input
 
@@ -336,7 +336,7 @@ fn main() {
         match (readIntResult()) {
             Result.Ok(value) => {
                 if (value == none) { break }
-                println("number: ", value ?? 0)
+                println("number:", value ?? 0)
             }
             Result.Err(problem) => {
                 match (problem) {

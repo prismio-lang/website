@@ -3,7 +3,7 @@ title: Compiler architecture
 description: The self-hosted Prismio 0.3 pipeline from source and imports through semantics, AIF, LLVM IR, and native linking.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-13"
+lastUpdated: "2026-12-10"
 tags: [compiler, architecture, self-hosting, llvm]
 related: [compiler/bootstrap, compiler/aif, specification/conformance]
 ---
@@ -35,7 +35,7 @@ No module namespace survives flattening. Semantic analysis sees the combined dec
 
 The lexer converts UTF-8 source into tokens, preserving source positions for diagnostics. The parser constructs the AST for top-level declarations, statements, types, and precedence-climbed expressions.
 
-Parser recovery can continue after selected failures to report independent issues in one run. Reserved tokens such as `trait`, `impl`, and `throw` do not have implemented grammar productions.
+Parser recovery can continue after selected failures to report independent issues in one run. The reserved word `throw` has no grammar production yet: writing it is a parse error (`P3201`). `trait` and `impl` blocks are parsed.
 
 ## Semantic analysis
 
@@ -65,7 +65,7 @@ The compiler itself is the exception, and only because its own manifest says so:
 
 Setting `PRISMIO_BUILD_TRACE=1` prints one wall-clock line per build stage — the library bitcode merge, program optimization, and the link — which is the supported way to attribute a compile-time question to a stage.
 
-The compiler sources are organized by stage under `src/`: `lexer`, `parse`, `ast`, `sema`, `aif`, and `ir`. `src/main.psm` owns the CLI, import resolver, and build orchestration. The LLVM bridge is declared to Prismio through `extern fn` and implemented in the linked C runtime/backend.
+The compiler sources are organized by stage under `src/`: `lexer`, `parse`, `ast`, `sema`, `aif`, `pir` and `ir`, with `driver` and `project` for the import and command layers. `src/main.psm` owns the CLI, import resolver, and build orchestration. The LLVM bridge is declared to Prismio through `extern fn` and implemented in the linked C runtime/backend.
 
 This stage-oriented layout is a maintenance contract: language changes should enter through the earliest appropriate layer and be reflected in later layers, tests, diagnostics, specification, and documentation.
 
@@ -73,10 +73,10 @@ LLVM **23.1.5** is the supported backend line. Generated modules are verified be
 
 Using a materially different LLVM line can fail even when a system `clang` exists, because textual/bitcode expectations and C API availability evolve. The setup scripts select the pinned toolchain.
 
-The reference compiler reports version `0.1.0`. Self-hosted does not mean compiler behavior is frozen; generation and fixed-point checks protect reproducibility while the language evolves.
+`prismio --version` reports the compiler's version and the LLVM line it was built with. Self-hosted does not mean compiler behavior is frozen; generation and fixed-point checks protect reproducibility while the language evolves.
 
 ## Trust and fixed points
 
-A target-neutral seed, committed in the compiler repository as `bootstrap/seed.ll` and also attached to each release as `prismio-seed-<version>.ll`, breaks the initial self-hosting cycle. The seed builds a new compiler generation, which builds the next. Fixed-point comparison detects when successive generations disagree about the compiler source.
+A target-neutral seed, which is not stored in git (`bootstrap/zstage.json` pins its hash and mirrors), breaks the initial self-hosting cycle. The seed builds a new compiler generation, which builds the next. Fixed-point comparison detects when successive generations disagree about the compiler source.
 
 CI combines that check with positive/negative programs, AIF oracle tests, generated-symbol checks, and multi-platform builds. See [bootstrapping](/compiler/bootstrap) for the exact operational model.

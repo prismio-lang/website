@@ -3,7 +3,7 @@ title: Build and run programs
 description: Use the Prismio 0.3 command line to run source, build native executables, or emit LLVM IR.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [cli, build, run, llvm-ir]
 related: [compiler/cli, compiler/targets, compiler/aif]
 ---
@@ -45,7 +45,7 @@ The second command is optional and requires a compatible LLVM toolchain.
 
 ## Optimization levels
 
-Optimization flags `-O0`, `-O1`, `-O2`, and `-O3` are accepted. The build driver currently invokes Clang at `-O2` when lowering generated IR to an object, so these front-end flags should not be treated as a stable end-to-end optimization contract yet.
+Optimization flags `-O0`, `-O1`, `-O2`, and `-O3` are accepted, and an `-O` flag sets the level the build driver uses for the program object. Without one, the driver uses `-O0` for a `-g` build and `-O3` otherwise. Since the driver pipeline is still evolving, these levels should not be treated as a stable end-to-end optimization contract yet.
 
 Use `-O0` when inspecting the least-transformed front-end output and a higher level only after measuring the actual executable. Since the driver pipeline is still evolving, record the complete command and compiler version with performance comparisons.
 

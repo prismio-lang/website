@@ -2,8 +2,8 @@
 title: String representation and performance
 description: How Prismio stores inline, owned, and view strings in 16 bytes, proves view lifetimes, and measures the resulting performance.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-09-26"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [compiler, strings, memory, ownership, performance]
 related: [runtime/supported-surface, aif/overview, aif/regions-views-and-provenance, runtime/collection-representations]
 ---
@@ -14,7 +14,7 @@ string. This page explains the representation, the invariants that make it
 sound, and the measurements that led to it.
 
 This is an implementation deep dive for compiler and runtime contributors. It
-describes Prismio 0.1 at compiler commit
+describes Prismio 0.3. The measurements and the implementation links below are pinned to compiler commit
 [`0064491c6338`](https://github.com/prismio-lang/prismio/commit/0064491c63384d692b0a91b481cc9d37cee892d4),
 not a stable ABI promise. Application developers should use the source-level
 [standard-library boundary](/runtime/supported-surface); code cannot select or observe a storage class.
@@ -23,7 +23,7 @@ not a stable ABI promise. Application developers should use the source-level
 
 - A `String` has the same source-level behavior in all three storage classes.
 - Length, indexing, iteration, comparison, and slicing are byte-oriented in
-  Prismio 0.1. Application-facing behavior belongs to the language documentation.
+  Prismio 0.3. Application-facing behavior belongs to the language documentation.
 - A long substring can share the source string's storage internally. Prismio's
   ownership analysis keeps that source alive for as long as the substring needs
   it.

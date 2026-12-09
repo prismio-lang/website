@@ -3,7 +3,7 @@ title: Functions and parameters
 description: Declare Prismio 0.3 functions, return values, overloads, and borrow, sink, or inout parameters.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [functions, parameters, returns, overloads, cold, hot, inlining, noreturn, const]
 related: [language/ownership-and-borrowing, language/ffi, errors/wrong-arity]
 ---
@@ -50,7 +50,7 @@ fn main() -> Int {
 }
 ```
 
-The number of arguments and their exact types must match an available declaration. There are no named arguments, default arguments, or automatic numeric conversions.
+The number of arguments and their exact types must match an available declaration, unless a parameter has a default and the call leaves it out ([named and default arguments](#named-and-default-arguments)). There are no automatic numeric conversions.
 
 ## Return rules
 
@@ -179,7 +179,7 @@ Tail-call optimization is not a source-language guarantee. Bound recursion expli
 
 ## Overloading
 
-Functions may share a name when their parameter count or exact parameter types differ. Resolution does not use implicit numeric coercions, and return type alone cannot distinguish overloads. Default arguments, named arguments and expression bodies are not implemented; [variadic parameters](/language/variadics) are. Functions may be [generic](/language/generics).
+Functions may share a name when their parameter count or exact parameter types differ. Resolution does not use implicit numeric coercions, and return type alone cannot distinguish overloads. Expression bodies are not implemented; [default and named arguments](#named-and-default-arguments) and [variadic parameters](/language/variadics) are. Functions may be [generic](/language/generics).
 
 ```prismio
 fn describe(value: Int) -> Int { return value }

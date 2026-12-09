@@ -116,7 +116,6 @@ export const docsConfig: DocsAppConfig = {
                 { label: "IntelliJ plugin", href: "/guides/intellij" },
                 { label: "C ownership contracts", href: "/guides/ffi" },
                 { label: "Memory and AIF", href: "/guides/memory-and-aif" },
-                { label: "Compiler development", href: "/guides/compiler-development" },
             ],
         },
         {

@@ -3,7 +3,7 @@ title: Freestanding benchmarks
 description: How Prismio is measured against C and Rust on a machine with no operating system, why the unit is guest instructions and not time, and how to read the table.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-10-16"
+lastUpdated: "2026-12-10"
 tags: [guide, freestanding, benchmarks, qemu, performance]
 related: [guides/freestanding, compiler/cli, language/low-level, compiler/targets]
 ---
@@ -57,7 +57,7 @@ Settings held equal across the arms:
 | Optimisation | C `-O3`, Rust `opt-level=3` with fat LTO and one codegen unit, Prismio's default pipeline |
 | Allocation | none; every workload keeps its arrays in the frame |
 
-One setting differs, and on purpose: Prismio's pipeline **unrolls** a loop whose trip count it knows, at most four copies, on a freestanding target. Clang and rustc do not for this CPU, because LLVM's cost model unrolls partially only for a CPU that describes a loop buffer, and `generic` describes none. It is most of the margin on `edit_distance`, `matrix_multiply`, `crc32` and `sha256`, and it doubles the code: build with `-Os` when size matters more.
+One setting differs, and on purpose: Prismio's pipeline **unrolls** a loop whose trip count it knows, at most four copies, on a freestanding target. Clang and rustc do not for this CPU, because LLVM's cost model unrolls partially only for a CPU that describes a loop buffer, and `generic` describes none. It is most of the margin on `edit_distance`, `matrix_multiply`, `crc32` and `sha256`, and it costs size (the image's `.text` is 1.22× C's): build with `-Os` when size matters more.
 
 Floating point and SIMD are off because the entry code leaves the unit disabled, and the first such instruction would take an exception with no vector table to catch it. Alignment is strict because with the MMU off every access is to device memory, and an unaligned access faults. Without `-mstrict-align` (C) or `+strict-align` (Prismio) the compiler merges two adjacent loads into one wider load and the guest dies at the exception vector.
 
@@ -78,14 +78,14 @@ The last category is what only freestanding code does: atomics and volatile acce
 
 ## Results
 
-From the current run (2026-10-16, QEMU 11.1, LLVM 23.1, rustc 1.97):
+From a run on 2026-12-09 (QEMU 11.1.1, LLVM 23.1.5, rustc 1.100):
 
 | | Fewer instructions | Level | More instructions | Geometric mean |
 | --- | --- | --- | --- | --- |
-| Prismio against C | 17 | 3 | 0 | 0.876× |
-| Prismio against Rust | 15 | 5 | 0 | 0.789× |
+| Prismio against C | 19 | 0 | 1 | 0.690× |
+| Prismio against Rust | 20 | 0 | 0 | 0.630× |
 
-Prismio executes fewer instructions than C on 17 of the 20 workloads and as many on the other three. The first complete run read 3 fewer, 14 level and 3 more, and the three behind (`quicksort` and `knapsack`, 11 to 12% more instructions, and `edit_distance`, 5% more) all came from one difference between the languages: signed integer overflow is undefined in C and wraps in Prismio, so LLVM can rewrite C's arithmetic and loop indices in ways it cannot for Prismio. Building the C version with `-fwrapv`, which gives it Prismio's overflow rules, closed all three.
+Prismio executes fewer instructions than C on 19 of the 20 workloads and more on one, `quicksort`, at 1.12×. The first complete run read 3 fewer, 14 level and 3 more, and the three behind (`quicksort` and `knapsack`, 11 to 12% more instructions, and `edit_distance`, 5% more) all came from one difference between the languages: signed integer overflow is undefined in C and wraps in Prismio, so LLVM can rewrite C's arithmetic and loop indices in ways it cannot for Prismio. Building the C version with `-fwrapv`, which gives it Prismio's overflow rules, closed all three at the time; `quicksort` is the one that has not stayed closed in the current run, and is worth a look before reading anything else into the table.
 
 Prismio's `Int` still wraps. What changed is that the compiler now proves, where it can, that a loop's arithmetic cannot wrap, and tells LLVM so. An index into a fixed array or a `[T]` view must be in range, so an access that ran bounds the variable it used. A loop over a fixed array can be compiled twice, with a test on entry that picks the copy whose arithmetic is proved. A counting loop bounds its counter. And a local array that only subscripts touch keeps a bound on what its elements can hold. `knapsack` runs in 0.61× of C's instructions, because its loop's test establishes a fact C's compiler never had.
 
@@ -93,7 +93,7 @@ The same reasoning removes bounds checks. An index the compiler proves in range 
 
 An earlier run read `edit_distance` at 2×, and almost all of that was not the compiler's code: Prismio's build turns a row copy into a call to the harness's `memcpy`, and C's `-ffreestanding` build does not, so the row was measuring a byte-loop `memcpy`. The harness's memory functions now move a word at a time. The lesson applies to any row: look at where the instructions went before reading a ratio as code generation. Treat any single row as one machine model's count of one program, not as a ranking of languages.
 
-The linked image's `.text` is 29.9 KB for Prismio, 14.9 KB for C and 15.7 KB for Rust, the shared harness included. Most of Prismio's extra size is unrolled loops.
+The linked image's `.text` is 18.2 KB for Prismio, 14.9 KB for C and 15.8 KB for Rust, the shared harness included. Most of Prismio's extra size is unrolled loops.
 
 ## Where to go next
 

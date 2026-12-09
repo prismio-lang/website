@@ -3,7 +3,7 @@ title: Float loop reductions
 description: Why a float accumulator's sum may be added in any order, which loops the compiler recognises, how the mark reaches LLVM, and what it measured against C++ and Rust.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-12"
+lastUpdated: "2026-12-10"
 tags: [compiler, loops, performance, codegen, vectorization, floating-point]
 related: [compiler/loop-guards, compiler/stride-tiling, performance/decisions-and-rejected-experiments]
 ---
@@ -108,6 +108,8 @@ reduction shapes, on none of the 11 sequential ones, on nothing under `--strict-
 which a tolerance forgives.
 
 ## Measured
+
+The tables on this page are the records of the benchmark runs named below, kept as they were measured; they were not re-run for 0.3.
 
 The hosted suite's `float_sum` (a plain sum of 1M values, 20 passes) and `float_dot` (a dot product of two
 1M-value vectors, 20 passes) exist for this, beside `numerical_integration`. All three arms are written

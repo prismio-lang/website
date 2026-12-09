@@ -3,12 +3,12 @@ title: Prismio tutorials
 description: Step-by-step Prismio 0.3 lessons for a first complete program and explicit owned-data design.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [tutorials, learning, programs, ownership]
 related: [start/hello-world, tutorials/first-program, tutorials/data-model]
 ---
 
-Tutorials teach Prismio by building complete programs in a deliberate order. Every primary program is checked against compiler 0.1.0 and avoids features marked Coming Soon.
+Tutorials teach Prismio by building complete programs in a deliberate order. Every primary program is checked against compiler 0.3.0 and avoids features marked Coming Soon.
 
 1. [Your first complete program](/tutorials/first-program) introduces a typed helper, mutable accumulator, half-open range, branching, console output, and intentional compiler errors.
 2. [Model owned data](/tutorials/data-model) introduces nominal structs, default borrowing, `inout` mutation, `sink` transfer, and use-after-move diagnostics.

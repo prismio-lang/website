@@ -3,7 +3,7 @@ title: UMS build graph and native linking
 description: How UMS resolves packages, local dependencies, targets, artifacts, libraries, frameworks, files, and ordered build commands.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-08"
+lastUpdated: "2026-12-10"
 tags: [ums, dependencies, linking]
 related: [tooling/build-manifest, runtime/platform-and-packaging, compiler/imports-and-symbols]
 ---
@@ -43,8 +43,7 @@ provides stable diagnostics/writer text. The resolver combines local path, reque
 lockfile data, and project root into a resolved record. `umsLockfileVersion` identifies the
 lockfile format read by the current compiler.
 
-`umsTargetFind(targets, name)` selects a declared target. `umsTargetHasComponent` checks whether
-an entry/component belongs to it. `umsBuildPlanCreate(project, profile, diagnostics)` validates
+`umsTargetFind(targets, name)` selects a declared target. `umsBuildPlanCreate(project, profile, diagnostics)` validates
 the profile, expands target/dependency edges, detects missing/cyclic references, and produces the
 ordered plan consumed by CLI code.
 
@@ -67,7 +66,7 @@ syntax; UMS passes structured values, not a concatenated shell fragment.
 
 Custom commands use ordered `UmsCommandStep` records. `runUmsCommandStep` dispatches build, run,
 test, clean, command, or script actions. `runUmsScriptStep` selects an interpreter where required.
-`umsStepArguments` combines fixed and explicitly forwarded arguments, and `command_quote_arg`
+`pushStepArguments` (in `src/project/commands.psm`) combines fixed and explicitly forwarded arguments, and `command_quote_arg`
 protects each value at the platform boundary.
 
 Graph tests must assert the plan itself, not only that a final binary appeared. Include diamond

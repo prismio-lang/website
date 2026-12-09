@@ -3,7 +3,7 @@ title: Add a runtime or standard-library API
 description: Choose the correct Prismio implementation layer, specify ownership, connect native symbols, and prove behavior across targets.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-25"
+lastUpdated: "2026-12-10"
 tags: [cookbook, runtime, stdlib]
 related: [runtime/supported-surface, aif/ffi-contracts, llvm/llvm-c-bridge, runtime/overview, runtime/library-artifacts, tooling/compiler-host-and-promotion]
 ---
@@ -39,7 +39,7 @@ prismio run ledger.psm --verify
 Built ledger
 beta-two
 aif-verify: 2 allocated, 2 released, 0 leaked, 0 violation(s)
-aif-memory: 120 allocated bytes, 120 released bytes, 0 live bytes, 120 peak live bytes
+aif-memory: 128 allocated bytes, 128 released bytes, 0 live bytes, 128 peak live bytes
 aif-memory-sizes: <=16:0 <=32:0 <=64:2 <=128:0 <=256:0 <=512:0 <=1024:0 <=4096:0 >4096:0
 aif-arena: 1 object(s), 16 byte(s), 1 region(s) on reporting thread
 ```
@@ -77,13 +77,13 @@ The same function also catches a `retain_in(k)` that names an out-of-range argum
 
 ## A worked example: a return that is a borrow, not a gift
 
-`std/process.psm` declares the command-line argument accessor as:
+Before `std/process.psm` read `argv` itself, the command-line argument accessor was a C function declared like this (the `cli_arg` that `std/fs.psm` still describes):
 
 ```prismio
 public extern fn cli_arg(index: Int) -> String alias
 ```
 
-`cli_arg` hands back a pointer *into* `argv` — memory the operating system gave the process, not memory Prismio allocated. `alias` says exactly that: the caller may read it, but nothing about calling this function transfers ownership. Had it been declared `produce`, semantic analysis would trust that the returned pointer came from an allocator matching the named deallocator, and something downstream would eventually call that deallocator on `argv` itself. That is not a hypothetical: it is the specific mistake `produce`/`alias` exists to make impossible to express by accident, because a wrong declaration here is a contract violation baked into every caller, not a bug that shows up where the extern was written.
+It hands back a pointer *into* `argv` — memory the operating system gave the process, not memory Prismio allocated. `alias` says exactly that: the caller may read it, but nothing about calling this function transfers ownership. Had it been declared `produce`, semantic analysis would trust that the returned pointer came from an allocator matching the named deallocator, and something downstream would eventually call that deallocator on `argv` itself. That is not a hypothetical: it is the specific mistake `produce`/`alias` exists to make impossible to express by accident, because a wrong declaration here is a contract violation baked into every caller, not a bug that shows up where the extern was written.
 
 The general form: for an allocating return, every success and failure path must return storage the named deallocator accepts — a function that sometimes returns a string literal cannot honestly be declared `produce(rt_free)`, because freeing a literal is the same class of bug as freeing `argv`. For an `alias`, document who owns the value and the event that invalidates it.
 

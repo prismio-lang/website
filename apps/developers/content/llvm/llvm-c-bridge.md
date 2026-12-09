@@ -3,7 +3,7 @@ title: LLVM C API bridge
 description: A categorized reference to the LLVM 23 C API used by Prismio's native backend and the ir_* operations exposed to self-hosted code.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-25"
+lastUpdated: "2026-12-10"
 tags: [llvm, c-api, bridge]
 related: [llvm/overview, llvm/types-and-abi, llvm/functions-and-calls]
 ---
@@ -46,7 +46,7 @@ creates shared LLVM state lazily. `ensure_all_targets` initializes target suppor
 - `LLVMFunctionType` for declarations, definitions, direct calls, and indirect calls.
 
 The backend inspects types with `LLVMTypeOf`, `LLVMGetTypeKind`, `LLVMGetIntTypeWidth`,
-`LLVMGetStructName`, `LLVMGetElementType`, `LLVMCountParamTypes`,
+`LLVMGetStructName`, `LLVMCountParamTypes`,
 `LLVMGetParamTypes`, and `LLVMGetReturnType`. These checks support value coercion, declaration
 reuse, debug-type synthesis, and validation of runtime helpers.
 
@@ -134,8 +134,7 @@ The backend constructs TBAA nodes with `LLVMMDStringInContext2`,
 and scoped alias domains are separate so LLVM may move invariant header loads without assuming
 unrelated element stores alias them.
 
-Scoped no-alias metadata uses `LLVMTemporaryMDNode`, `LLVMMetadataReplaceAllUsesWith`, and
-`LLVMDisposeTemporaryMDNode` while constructing recursive metadata graphs. Range metadata on
+Scoped no-alias metadata uses `LLVMTemporaryMDNode` and `LLVMMetadataReplaceAllUsesWith` while constructing recursive metadata graphs. Range metadata on
 validated list lengths helps LLVM prove loop bounds.
 
 ## Verification, optimization, bitcode, and linking

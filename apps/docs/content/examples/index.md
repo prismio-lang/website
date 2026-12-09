@@ -3,7 +3,7 @@ title: Verified examples
 description: Small, focused Prismio 0.3 programs categorized by language feature and checked against the compiler.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [examples, verified, learning]
 related: [tutorials/first-program, examples/control-flow, examples/owned-data]
 ---

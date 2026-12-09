@@ -3,7 +3,7 @@ title: AIF reuse, reports, and verification
 description: Unique-update reuse, destination passing, human storage plans, decision explanations, manifests, and runtime verification.
 status: experimental
 version: "0.1.0"
-lastUpdated: "2026-09-08"
+lastUpdated: "2026-12-10"
 tags: [aif, reuse, verification]
 related: [aif/overview, testing/aif-differential, compiler/diagnostics]
 ---
@@ -60,7 +60,7 @@ convergence state.
 
 `aifExplain(selector, sourcePath, converged)` resolves an ID or symbol and calls
 `aifEmitCause`. The native solver exposes a witness through `aif_cause_build` and the
-`aif_cause_site`, `aif_cause_rule`, `aif_cause_value`, file, line, and column accessors.
+`aif_cause_rule`, `aif_cause_value`, `aif_cause_file`, `aif_cause_line`, and `aif_cause_col` accessors.
 `aif_rule_name`, `aif_escape_name`, and `aif_alias_name` translate lattice values.
 `aifRepairFor` may suggest a source change associated with the proven rule.
 

@@ -3,7 +3,7 @@ title: Releases and documentation versions
 description: Prismio release notes, current language version, and architecture for retaining older documentation.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [releases, versioning, changelog]
 related: [releases/0.3.0, releases/0.2.0, releases/0.1.0, migration, project/security-and-compatibility]
 ---
@@ -78,8 +78,7 @@ Two things the gate does not check for you, and both fail it wholesale. **The ca
 toolchain**: a bare generation has no `lib/runtime/*.bc`, so every program the suite, the corpus and the verify
 sweep build fails to link (229 suite failures on 2026-09-25). `prismio gate` packages it for you. **The pinned
 LLVM must come first on `PATH`**: an older system `llvm-nm` and `clang` cannot read LLVM 23 bitcode or agree on
-its data layout. `prismio gate` and CI both put it there; only a hand-run `tools/release_gate.py --rc` needs it
-spelled out.
+its data layout. `prismio gate` and CI both put it there.
 
 Artifacts must be smoke-tested outside the repository so checkout sources cannot hide missing
 packaged runtime or standard-library files, and the installer has its own check: `install.sh` must verify the

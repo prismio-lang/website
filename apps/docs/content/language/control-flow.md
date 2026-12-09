@@ -3,12 +3,12 @@ title: Control flow
 description: Branch with if and else if, loop with while, loop, repeat and for over ranges and collections, and leave nested loops with labels.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [control-flow, if, loops, ranges, labels, return]
 related: [language/pattern-matching, language/functions, language/arrays-and-lists, specification/evaluation]
 ---
 
-Control-flow constructs are statements. A condition is any `Bool` expression, with or without parentheses, and bodies are blocks. In 0.1, `if`, loops, and `match` do not produce values; assign into a mutable binding or return from a branch when a computation must select a result.
+Control-flow constructs are statements. A condition is any `Bool` expression, with or without parentheses, and bodies are blocks. Loops do not produce values. `if` and `match` produce one where a value is wanted ([below](#if-and-match-as-values)); elsewhere, assign into a mutable binding or return from a branch.
 
 | To… | Write |
 | --- | --- |
@@ -132,7 +132,7 @@ This is not a conditional operator in the C sense. The compiler runs the `if` or
 - in a `while`, `for` or `repeat` header, in the right side of `and`, `or` and `??`, in an `else if` condition, and in a closure's expression body, which run more than once or only sometimes;
 - in a global `let`, which has no statements.
 
-A block of several statements as a branch (`if c { let t = f(); t + 1 } else { 0 }`) is not supported; bind the value above, or write the `if` as a statement.
+A branch may run statements before its value, as shown [below](#statements-before-a-branchs-value).
 
 ### `if let` and `let ... else`
 
@@ -207,7 +207,7 @@ fn main() -> Int {
 }
 ```
 
-A pattern is a name (`h`, with `mut` if you assign to it) or a variant (`Result.Ok(v)`, `Shape.Rect(w, h)`); `_` and a type annotation on a `let ... else` are refused. A name needs an optional: on any other value the compiler says so, and for an enum or a `Result` points at the variant spelling.
+A pattern is a name (`h`, with `mut` if you assign to it) or a variant (`Result.Ok(v)`, `Shape.Rect(w, h)`); `_` only tests that the value is present, and a type annotation on a `let ... else` is refused. A name needs an optional: on any other value the compiler says so, and for an enum or a `Result` points at the variant spelling.
 
 ## `while`
 
@@ -458,7 +458,6 @@ This conservative restriction prevents a path that succeeds once and becomes a u
 
 | Missing | Use today |
 | --- | --- |
-| **A branch with several statements** in an `if` or `match` expression (`if c { let t = f(); t + 1 } else { 0 }`) | bind the value first, or write the `if` as a statement that assigns |
 | **A `break` that carries a value** out of a `loop` | assign into a `let mut` declared before the loop, then `break` |
 | **`(key, value)` from an `Iterator`** | return a struct from `next()` and read its fields |
 | **`defer`** and exceptions | release explicitly on each path |

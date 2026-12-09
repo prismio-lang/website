@@ -3,7 +3,7 @@ title: Low-level programming
 description: Memory through an integer address, volatile and atomic access, inline assembly, x86 port I/O, export, naked and section on functions, and repr(C) and packed on structs, for code that talks to hardware.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-12-08"
+lastUpdated: "2026-12-10"
 tags: [low-level, volatile, atomics, assembly, repr-c, packed, export, naked, freestanding]
 related: [guides/freestanding, language/pointers, stdlib/raw, stdlib/port, stdlib/asm, stdlib/mem, language/ffi, language/types, language/structs, language/functions, language/annotations]
 ---
@@ -127,7 +127,7 @@ These stand before `fn`, in any order, after a visibility marker:
 |---|---|
 | `export` | The function is also reachable under its source name, the symbol an assembler stub, a C file or a linker script writes. Give it parameters of numbers and `Ptr`; a `String` is not a C string. |
 | `naked` | No prologue or epilogue, and never inlined. The body is `asm`; locals and calls in it are your problem. |
-| `section("name")` | The object-file section the function's code goes in, which a linker script names. |
+| `section("name")` | The object-file section the function's code goes in, which a linker script names. The name is an ELF section (`.text.boot`); a Mach-O target needs `segment,section` instead. |
 | `align(n)` | The function's alignment in bytes, a power of two. |
 
 ```prismio

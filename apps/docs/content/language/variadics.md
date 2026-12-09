@@ -3,7 +3,7 @@ title: Variadic parameters and typelists
 description: Take any number of arguments with a pack parameter, and say which types it accepts with a typelist, as an unordered set or an ordered sequence.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-10-22"
+lastUpdated: "2026-12-10"
 tags: [functions, variadics, typelist, packs]
 related: [language/functions, language/generics, language/traits, stdlib/io]
 ---
@@ -189,7 +189,7 @@ The error is ``argument 2 has type `Opaque`, which is not in `Printable` ``. For
 ## Limits
 
 - **Functions of one name that each have a pack are overloads.** A call goes to the one whose list accepts all of its arguments. When more than one does, the pack of concrete types wins over a pack bounded by a trait, and then the one declared first; a fixed overload (no pack) beats them all. When none fits, the error is the first one's. This is how `std.io`'s `println` (builtin types and their optionals) and `std.core.display`'s (anything with a `Display`) share a name.
-- A call may pass at most **128** variadic arguments. A pack function that calls itself with more arguments than it received (`f(...xs, 1)`) makes a longer function at each step and would never end; the 129th is an error that says so.
+- A call may pass at most **128** variadic arguments. A pack function that calls itself with more arguments than it received (`f(...xs, 1)`) makes a longer function at each step and would never end; the 129th is an error that says so. A call that passes more than 64 arguments to a pack function reaches the code generator, which stops with `internal backend error: too many call arguments` (a [known issue](https://github.com/prismio-lang/prismio/blob/main/docs/KNOWN_ISSUES.md)); keep a pack call to 64 arguments or fewer.
 - A typelist is checked where it is written, once: an entry that names nothing, a list that is empty, contains itself, repeats a type (`Int` and `Int?` are different types) or names an entry of a set is an error at the declaration. A `private` or `internal` list is as visible as a type: it can bound a pack in the file or package that declares it.
 - An error inside a pack function's body is reported once, however many arguments the body was repeated for.
 

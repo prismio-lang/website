@@ -3,7 +3,7 @@ title: System calls
 description: The std.sys module — the raw system-call instruction, and the calls of Linux and macOS by name, with no C library underneath.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-11-03"
+lastUpdated: "2026-12-10"
 tags: [standard-library, low-level, syscall, linux, macos, freestanding]
 related: [stdlib, stdlib/asm, stdlib/raw, stdlib/mem, language/platform-blocks, guides/freestanding]
 ---
@@ -74,7 +74,7 @@ Constants are plain values prefixed by system: `LINUX_O_CREAT`, `MACOS_O_CREAT`,
 
 ## Targets
 
-`linux.syscall` and `macos.syscall` exist on every target so that a file compiles everywhere. On a target that is not that system, a named call or the raw `syscall` answers `-38` (`-ENOSYS`) without running anything. Write each system's calls in its own [platform block](/language/platform-blocks) and the other system's never reach the build.
+`linux.syscall` and `macos.syscall` exist on every target so that a file compiles everywhere. On a target that is not that system the call is still built, and it issues the instruction with that system's numbers, which mean something else (or nothing) there: `linux.syscall.getpid()` run on macOS ends the process with `SIGSYS` (exit status 140). Do not rely on a graceful `-38` (`-ENOSYS`) answer; the std library's header comment promises one, and [Known issues](https://github.com/prismio-lang/prismio/blob/main/docs/KNOWN_ISSUES.md) records that the compiler does not do it yet. Write each system's calls in its own [platform block](/language/platform-blocks) and the other system's never reach the build.
 
 Windows has no stable system-call interface: its numbers change between releases, and the supported way in is the Win32 API. There is no `windows.syscall`. A `windows { }` block calls Win32 through `extern fn`.
 

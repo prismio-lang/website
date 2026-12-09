@@ -3,7 +3,7 @@ title: Missing return
 description: Fix Prismio value-returning functions that can reach the end without returning.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [error, return, control-flow, functions]
 related: [language/functions, language/control-flow, errors/unreachable-code]
 ---

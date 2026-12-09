@@ -3,7 +3,7 @@ title: "Example: borrow and consume a struct"
 description: A complete Prismio program demonstrating default borrowing, inout mutation, and a sink ownership transfer.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [example, ownership, struct, sink, inout]
 related: [language/ownership-and-borrowing, language/functions, tutorials/data-model]
 ---
@@ -48,7 +48,7 @@ The caller writes no `&` or `&mut` operator. Parameter declarations determine bo
 
 ## Why `counter` does not need `mut`
 
-The 0.1 compiler currently permits field assignment through a struct binding even when that binding was not declared `mut`; direct replacement of the `counter` binding would require `mut`. This is a documented version-specific edge and may be tightened later.
+The compiler currently permits field assignment through a struct binding even when that binding was not declared `mut`; direct replacement of the `counter` binding would require `mut`. This is a documented version-specific edge and may be tightened later.
 
 ## Intentional failure
 

@@ -3,7 +3,7 @@ title: Structs
 description: Define, construct, access, mutate, and transfer nominal struct values in Prismio 0.3.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [structs, fields, aggregate-types]
 related: [language/types, language/ownership-and-borrowing, language/optionals]
 ---
@@ -36,7 +36,7 @@ struct Request {
 }
 ```
 
-The declaration introduces `Request` into the program's type namespace. Field order contributes to the current compiled layout, but source code should use names rather than assuming offsets. A stable cross-version struct ABI is not promised in 0.1.
+The declaration introduces `Request` into the program's type namespace. Field order contributes to the current compiled layout, but source code should use names rather than assuming offsets. A stable cross-version struct ABI is not promised.
 
 Fields may contain scalars, enums, fixed-length arrays, vectors, strings, other structs (declared elsewhere or [nested](#nested-structs)), and permitted optional types. An array field is written `Array<T, N>` and stored inside the struct — see [returning and storing arrays](/language/arrays-and-lists#returning-and-storing-arrays). A directly recursive stored field has no finite layout; model recursive links with an optional reference-shaped struct field, as shown on the [optional values](/language/optionals) page.
 
@@ -211,7 +211,7 @@ Patterns in `match` arms and function parameters are not implemented. An enum's 
 
 ## Ownership
 
-Struct values move when stored into another owned location or passed to `sink`. Ordinary function parameters borrow them. Methods are attached with an [`impl` block](/language/methods) and a type satisfies a bound with [`impl <Trait> for <Type>`](/language/traits). Constructors, field visibility modifiers, and inheritance are not implemented.
+Struct values move when stored into another owned location or passed to `sink`. Ordinary function parameters borrow them. Methods are attached with an [`impl` block](/language/methods) and a type satisfies a bound with [`impl <Trait> for <Type>`](/language/traits). There is no dedicated constructor declaration, and there is no inheritance.
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -243,9 +243,9 @@ When a struct contains another move-only value, constructing the outer struct tr
   constructor declaration: write an associated `new` that returns the struct, and
   `Point(3, 4)` calls it — see [calling a type](/language/methods#calling-a-type-calls-its-new).
 - Visibility applies to a struct and its fields. An enum takes the same markers, without fields: see [enum visibility](/language/enums#visibility).
-- Structs may be [generic](/language/generics); there are no field defaults. A literal that omits a field is accepted, and the omitted field is zero-initialised — a null pointer, a zero number, zeroed array elements, or a recursively zeroed inline struct.
+- Structs may be [generic](/language/generics). A literal that omits a field with no default is accepted, and that field is zero-initialised — a null pointer, a zero number, zeroed array elements, or a recursively zeroed inline struct. A field with a default takes it (see below).
 - A generic struct cannot hold an `Array<T, N>` field yet.
-- There is no update syntax that copies unspecified fields. A struct is taken apart by a [`let` pattern](#taking-a-struct-apart), not in a `match` arm or a parameter list.
+- A struct is taken apart by a [`let` pattern](#taking-a-struct-apart), not in a `match` arm or a parameter list. Struct update (`..base`) is described below.
 - Layout and cross-version ABI stability are not guaranteed.
 - Field assignment through an immutable binding is currently accepted and may be tightened.
 

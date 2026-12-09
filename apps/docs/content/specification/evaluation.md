@@ -4,7 +4,7 @@ description: Expression ordering, short circuiting, assignments, loops, matches,
 status: stable
 draft: true
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [specification, evaluation, control-flow, precedence]
 related: [language/operators, language/control-flow, language/pattern-matching]
 ---

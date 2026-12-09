@@ -3,7 +3,7 @@ title: Compiler diagnostics
 description: Prismio 0.3 error rendering, recovery, warnings and notes, source spans, and the permanent codes the driver and project commands report.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-13"
+lastUpdated: "2026-12-10"
 tags: [compiler, diagnostics, errors, warnings]
 related: [errors, specification/conformance, compiler/cli, package-manager, guides/calling-c]
 ---
@@ -34,7 +34,7 @@ The compiler exits nonzero when compilation fails and does not emit a runnable a
 
 When selected recovery succeeds, multiple diagnostics can appear. This does not mean later phases run on a program accepted as valid; it is error recovery for developer feedback.
 
-Every diagnostic carries a code in brackets, such as `error[P4001]` or `warning[P1077]`. Codes are not stable in 0.1: one can be renumbered, split, or removed before 1.0, so do not depend on a specific value. Most semantic errors share `P4001`, so a code names the stage that reported the problem and the message names the rule. The permanent identifiers used in this documentation, such as `use-after-move`, are URL keys for a specific rule. Each [error page](/errors) records the message fragment used by the audited tests, so match on that as well as the code.
+Every diagnostic carries a code in brackets, such as `error[P4001]` or `warning[P1077]`. Codes are not stable before 1.0: one can be renumbered, split, or removed before 1.0, so do not depend on a specific value. Most semantic errors share `P4001`, so a code names the stage that reported the problem and the message names the rule. The permanent identifiers used in this documentation, such as `use-after-move`, are URL keys for a specific rule. Each [error page](/errors) records the message fragment used by the audited tests, so match on that as well as the code.
 
 ## Reading a diagnostic
 
@@ -48,7 +48,7 @@ For ownership messages, distinguish mutability from ownership: `mut` enables ass
 
 ## Warnings and notes
 
-A warning does not make compilation fail unless the driver documents otherwise. A note supplies context and is not independently actionable. 0.1 does not promise a stable warning-control flag set or warning-as-error policy.
+A warning does not make compilation fail unless the driver documents otherwise. A note supplies context and is not independently actionable. Prismio 0.3 does not promise a stable warning-control flag set or warning-as-error policy.
 
 When reporting a diagnostic bug, include the compiler version, full command, smallest source file that reproduces it, target platform, and complete output. Do not rely on color escape sequences or exact whitespace as a public API.
 
@@ -65,7 +65,7 @@ A code is `P` and four digits, and the leading digits say which stage reported i
 | `P10xx` | the driver and the project commands: reading sources, resolving imports, building, running, `prismio init`, the project's own compiler. Listed in full below |
 | `P2001` | the lexer |
 | `P30xx`–`P33xx` | the parser |
-| `P4001`, `P4002`, `P41xx` | semantic analysis; `P41xx` is ownership and foreign functions |
+| `P4001`, `P41xx` | semantic analysis; `P41xx` is ownership and foreign functions |
 | `P50xx` | AIF, the Adaptive Inference Framework |
 | `UMS####` | the manifest: `build.ums` itself, printed as `build.ums:11:20: error[UMS2324]: ...`. See the [build manifest reference](https://developers.prismio.org/tooling/build-manifest#diagnostic-codes) |
 
@@ -95,7 +95,7 @@ error[P1080]: this project declares no target named `nope`
 
 A program's own exit status is never one of these. `prismio run` exits with the status the program returned, and prints nothing extra when that status is non-zero. Only a failure of the toolchain itself gets a `P` code.
 
-The tables give each code's severity, the message it prints (with `x` standing for the name or path it fills in), and what to do. A warning does not stop the command. Codes `P1009`, `P1035`, `P1038`, `P1057`, `P1060`, `P1063` and `P1074` are not issued today, and a code is not reused, so the gaps stay gaps.
+The tables give each code's severity, the message it prints (with `x` standing for the name or path it fills in), and what to do. A warning does not stop the command. Codes `P1009`, `P1034`, `P1035`, `P1038`, `P1047`, `P1057`, `P1060`, `P1063`, `P1067` and `P1074` are not issued today, and a code is not reused, so the gaps stay gaps.
 
 ### Reading source files and imports
 
@@ -110,7 +110,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1070` | error | `as` names a module, and `x` is not one | `as` renames a whole module. Drop it from a selective import, or alias the module the declaration comes from |
 | `P1071` | error | `x` is already the name of a module, so it cannot also be an alias | `x.f(y)` would mean two things. Pick an alias no module in the project has |
 | `P1072` | error | an import group names modules, and `x` is a declaration inside `y` | A `{ ... }` group lists modules. Import a single declaration with its own `import y.x` |
-| `P1094` | error | `std.x` cannot be imported by a `--freestanding` program | The module needs an operating system or a C library: its header does not say `module freestanding`. These are `std.io`, `std.task.poll`, `std.json`, `std.fs`, `std.process`, `std.time`, `std.term` and `std.math`; see [Freestanding programs](/guides/freestanding) |
+| `P1094` | error | `std.x` cannot be imported by a `--freestanding` program | The module needs an operating system or a C library: its header does not say `freestanding`. These include `std.io`, `std.task`, `std.task.poll`, `std.json`, `std.fs`, `std.process`, `std.time`, `std.term`, `std.random` and `std.math`; see [Freestanding programs](/guides/freestanding) |
 
 ### Building and running one file
 
@@ -124,6 +124,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1011` | error | the native build step failed (llc/clang) | The compiler or linker failed, and its own output is printed above this line. An undefined symbol means an object never reached the link; see [Calling C from Prismio](/guides/calling-c) |
 | `P1012` | error | could not start `path` | The program was built but the operating system would not start it. A program that starts and returns non-zero is not this error |
 | `P1075` | warning | `x` is not part of the program `y`, so it was not checked | `prismio check --overlay` named a file the program never reads. An editor tries the next program that might |
+| `P1098` | error | this program reads more than N source files; `x` was not read | The program is over the source-file limit (N is 4096). Split it, or import fewer modules |
 
 ### Command-line arguments
 
@@ -140,6 +141,9 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1093` | error | unknown code model `x` | `--code-model` takes `small`, `kernel`, `medium` or `large` |
 | `P1095` | error | could not record the native source `x` | `--native` ran out of memory storing it |
 | `P1096` | error | could not record the native flag `x` | `--native-flag` ran out of memory storing it |
+| `P1073` | error | `--overlay` needs the file and the file holding its text | `prismio check --overlay <file.psm> <text>`; repeat the option for each unsaved file |
+| `P1076` | error | `--module` needs the name the file is imported by | Give the import name, for example `prismio check std/map/hash.psm --module std.map.hash` |
+| `P1099` | error | the language server is not installed: no `x` | `prismio lsp` runs a program that is installed beside `prismio`. Reinstall Prismio |
 | `P1117` | error | `build` is reserved for the values in build.ums, and this project has a module of that name | `import build` always means the manifest. Rename your module |
 | `P1118` | error | `import build` needs a valid build.ums: x | The import reads `project` values from the manifest found at or above the file. Fix the manifest the message names, or add one |
 | `P1119` | error | `library-source` takes the .plib file and the name of its module | `prismio library-source <file.plib> <module>` prints the source a compiled library module carries; it is what the language server uses to show a definition in the library |
@@ -174,12 +178,36 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1044` | error | `--jit` and `--target` cannot be combined | The JIT runs the module inside this process, so it can only target the host |
 | `P1045` | error | `--sysroot` requires a path to the target's SDK | Follow `--sysroot` with the SDK directory |
 | `P1046` | error | `--jit` is only meaningful with `prismio run` | `build` produces an object; there is nothing to run in this process |
-| `P1047` | error | `--jit` and `--target` cannot be combined | As `P1044`, reported when the target was chosen another way |
 | `P1048` | error | `--force-layout=` takes `<Type>:<hot-field-count>` | As `P1029`, for `build` and `run` |
 | `P1049` | error | use either `build` or `run`, not both | Name one verb |
 | `P1050` | error | unknown argument `x` | `build` and `run` do not take it. For `run`, the note shows that the program's own arguments go after `--` |
+| `P1143` | error | unknown argument `x` | `prismio dump-ast` takes `--pir=off` and no other flag |
 | `P1079` | error | `--` passes arguments to the program `run` starts, and `build` starts none | Use `--` only with `run` |
 | `P1039` | error | unknown command `x` | Not a built-in and not declared in `build.ums`. The note lists the built-ins, and the project's own commands follow |
+
+### Formatting, editor queries and PIR
+
+| Code | | Message | What to do |
+|---|---|---|---|
+| `P1105` | error | `--range` needs `<from>:<to>` | `prismio fmt --range 10:20 file.psm` formats lines 10 to 20 |
+| `P1106` | error | `--range` needs `<from>:<to>`, two line numbers | Both bounds are numbers |
+| `P1107` | error | `--range` needs line numbers counted from 1, `from` not after `to` | Count lines from 1 and put the smaller number first |
+| `P1108` | error | unknown argument `x` | `prismio fmt` does not take it; the usage text follows |
+| `P1109` | error | `--stdin` takes no file and no `--write` or `--check` | Pipe the source in and read the result from standard output |
+| `P1110` | error | missing source file | Name at least one `.psm` file, or use `--stdin` |
+| `P1111` | error | several files need `--write` or `--check` | Add `--write` to rewrite them or `--check` to test them |
+| `P1112` | error | cannot read `path` | Check the path and permissions |
+| `P1113` | error | cannot write `path` | Check that the file is writable |
+| `P1114` | error | cannot write the index `path` | `prismio check --emit-index` could not create its output; check the directory |
+| `P1115` | error | `--emit-index` needs the file to write the index to | Follow `--emit-index` with a path |
+| `P1116` | error | `--complete` needs the file, and 1-based line and column numbers | `--complete <file.psm> <line> <column>` |
+| `P1146` | error | `--type-of` needs the file, and 1-based line and column numbers | `--type-of <file.psm> <line> <column>` |
+| `P1147` | error | nothing with a type is written at `file:line:col` | Point at an expression or a name |
+| `P1145` | error | unknown argument `x` | `prismio test <file.psm>` takes the names of tests to run |
+| `P1139` | error | cannot write PIR to `path` | Check that the `--emit-pir=` path is writable |
+| `P1140` | error | PIR verification failed (a compiler bug) | Report it with the program that triggers it |
+| `P1141` | error | `--emit-pir=` takes a file to write | Give a path after `=` |
+| `P1142` | error | PIR planned N move(s) codegen did not emit (a compiler bug) | Report it with the program that triggers it |
 
 ### Creating a project
 
@@ -219,6 +247,9 @@ These come from `prismio build`, `run`, `test`, `clean` and the commands a manif
 | `P1087` | error | `run` runs one target, and was given two | Program arguments go after `--` |
 | `P1088` | error | `x` is not a test target | `prismio test` takes `test(...)` targets |
 | `P1089` | error | could not create `path/tools` | The profile directory is not writable; `.psm` tools build there |
+| `P1097` | error | unknown target triple `x` | The project names a target that LLVM does not know. Check the spelling |
+| `P1148` | error | `--release` and `--profile` name different profiles | `--release` is `--profile release`; give one of them |
+| `P1149` | error | `--profile` takes the name of a profile | Follow `--profile` with a name from `build.ums` |
 
 ### The project's own compiler
 
@@ -226,7 +257,6 @@ A project can build its own compiler and have `prismio` use it; see [a project's
 
 | Code | | Message | What to do |
 |---|---|---|---|
-| `P1034` | error | `prismio bootstrap` has been removed | Build the compiler from its checkout with `prismio build`; its `build.ums` names the C sources. With no compiler at all, `python3 tools/bootstrap.py --seed` builds one from the committed seed, `bootstrap/seed.ll` |
 | `P1051` | error | the project-local compiler cannot replace itself without its global parent | Run `prismio build` through the installed compiler, not through the project's own |
 | `P1052` | warning | the configured project host is not runnable | The file at `toolchain.host` will not start, so the global compiler serves the command. Rebuild it with `prismio build` |
 | `P1053` | error | the compiler candidate did not build; the active local compiler was kept | The new compiler failed to build. The previous one still works |
@@ -236,7 +266,6 @@ A project can build its own compiler and have `prismio` use it; see [a project's
 | `P1064` | warning | the project compiler is from an older toolchain generation | It is being rebuilt with the global compiler first |
 | `P1065` | warning | no target in this project builds the configured compiler host | `toolchain.host` names a path no target produces. The global compiler serves the command |
 | `P1066` | error | the rebuilt project compiler reports a different generation | The installed compiler is older than the project's sources. Build a newer one from the checkout |
-| `P1067` | error | the project compiler was built without its runtime and standard library | It can build itself and nothing else until this succeeds |
 | `P1077` | warning | the project compiler was not built on this machine, so it will not be run | A compiler a cloned repository brought with it is never run. `prismio build` builds it here; until then the global compiler serves the project |
 | `P1083` | warning | could not record the promoted compiler as built on this machine | The compiler was promoted but will not be run until a later `prismio build` records it |
 

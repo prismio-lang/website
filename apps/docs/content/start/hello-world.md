@@ -3,7 +3,7 @@ title: Hello, Prismio
 description: Compile and run a minimal Prismio 0.3 program.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [getting-started, hello-world, run]
 related: [start/build-and-run, language/functions, stdlib/io]
 ---
@@ -25,7 +25,7 @@ The few lines in the example establish several core rules:
 
 - `fn main()` declares the process entry point.
 - `{` and `}` delimit the function body.
-- `println` selects the `String` overload from the auto-loaded source standard library.
+- `println` selects the `String` overload from the `std.io` module, which `import std.io` brings in.
 - Reaching the closing brace reports successful completion to the operating system: the exit status is 0. A program that wants another status writes `fn main() -> Int` and returns it, as the next example does.
 
 Save the file as `hello.psm`, then run it directly:
@@ -58,7 +58,7 @@ prismio build hello.psm -o hello.exe
 
 The input file is also the import root. When this program later imports `model.user`, Prismio resolves it beneath the directory containing `hello.psm`.
 
-`println` is declared in the shipped `std/io.psm` source module. The compiler loads it automatically before checking the program.
+`println` is declared in the `std.io` module that ships with the toolchain. The `import std.io` line loads it before the program is checked.
 
 ## Make a small change
 

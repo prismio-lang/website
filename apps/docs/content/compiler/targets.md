@@ -3,7 +3,7 @@ title: Compiler targets and platforms
 description: Supported host platforms, LLVM target behavior, and experimental WebAssembly status for Prismio 0.3.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [compiler, targets, windows, macos, linux, wasm]
 related: [start/installation, compiler/cli, guides/freestanding, roadmap]
 ---
@@ -18,7 +18,7 @@ These are native host/build workflows: the configured LLVM/Clang toolchain lower
 
 ## What native support means
 
-For the audited 0.1 project, native support means CI can set up the pinned toolchain, bootstrap compiler generations, run the compiler/test suite, and link representative programs on these operating systems.
+For the 0.3 release, native support means CI can set up the pinned toolchain, bootstrap compiler generations, run the compiler/test suite, and link representative programs on these operating systems.
 
 It does not imply:
 

@@ -2,6 +2,7 @@
 // ../../scripts/finalize-static-site.mjs. The redirects are the old documentation URLs that next.config.ts
 // redirects() served at run time.
 export const redirects = [
+    { from: "/guides/compiler-development", to: "https://developers.prismio.org/start/compiler-development", status: 301 },
     { from: "/overview/introduction", to: "/start/overview", status: 301 },
     { from: "/overview/roadmap", to: "/roadmap", status: 301 },
     { from: "/overview/versioning", to: "/releases", status: 301 },

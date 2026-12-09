@@ -3,12 +3,12 @@ title: The IntelliJ plugin
 description: How the Prismio plugin for JetBrains IDEs finds a compiler, talks to its language server, builds run configurations and creates projects, and the little that must change with the compiler.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [ide, intellij, plugin, tooling]
 related: [tooling/language-server, tooling/ide-protocol, tooling/ums-overview, tooling/compiler-host-and-promotion, compiler/diagnostics, start/repository-tour]
 ---
 
-The plugin is a separate repository, `jetbrains-plugin`, beside the compiler, and it is a client of [the language server](/tooling/language-server): `prismio lsp`, started through the platform's LSP client. Errors, hover, completion, hints, parameter info, definitions (into the library too), usages, rename, the outline, Go to Symbol, the import quick fix and Reformat Code are the compiler's answers, so a language change reaches the editor with the toolchain. What stays in the plugin is what must answer before a server can (colours, brackets, typing, indentation) and what is the IDE's own (run configurations, the project wizard, the manifest's colours). It was fifteen thousand lines of Java that re-implemented the language and is eight thousand now.
+The plugin is a separate repository, `jetbrains-plugin`, beside the compiler, and it is a client of [the language server](/tooling/language-server): `prismio lsp`, started through the platform's LSP client. Errors, hover, completion, hints, parameter info, definitions (into the library too), usages, rename, the outline, Go to Symbol, the import quick fix and Reformat Code are the compiler's answers, so a language change reaches the editor with the toolchain. What stays in the plugin is what must answer before a server can (colours, brackets, typing, indentation) and what is the IDE's own (run configurations, the project wizard, the manifest's colours). It was fifteen thousand lines of Java that re-implemented the language and is 12,783 lines in 115 files under `src/` now (counted 2026-12-08).
 
 Users of the plugin should read [the user guide](https://docs.prismio.org/guides/intellij). This page is for changing it.
 

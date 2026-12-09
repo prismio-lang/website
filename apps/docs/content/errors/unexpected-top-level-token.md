@@ -3,14 +3,14 @@ title: Expected a declaration
 description: Fix unexpected tokens at Prismio top level and understand parser recovery.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [error, syntax, parser, declaration]
 related: [language/lexical-structure, specification/grammar, errors/unclosed-block]
 ---
 
 ## Meaning
 
-The parser found a token that cannot begin a top-level import, binding, function, external function, struct, or enum declaration.
+The parser found a token that cannot begin a top-level import, binding, function, external function, struct, enum, `impl`, or `trait` declaration.
 
 Top-level expressions and calls are not initialization scripts. Executable statements belong inside a function such as `main`.
 
@@ -38,4 +38,4 @@ fn main() -> Int { return value }
 
 Put executable expressions inside a function, complete the preceding declaration, or remove stray punctuation. The parser synchronizes at later declaration starters and may report more than one top-level error.
 
-Fix the earliest structural error first. `trait`, `impl`, and `throw` are reserved tokens but do not begin supported 0.1 declarations/statements.
+Fix the earliest structural error first. `throw` is a reserved token that 0.3 does not parse as a statement or expression.

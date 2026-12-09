@@ -3,7 +3,7 @@ title: Performance investigation method
 description: A repeatable path from benchmark regression through profiling, allocation evidence, LLVM IR, assembly, controlled candidates, and acceptance.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-08"
+lastUpdated: "2026-12-10"
 tags: [performance, profiling, llvm]
 related: [performance/benchmark-contract, performance/decisions-and-rejected-experiments, llvm/runtime-ir-and-optimization, aif/layout-selection]
 ---
@@ -29,7 +29,7 @@ Inspect successive layers, stopping at the first one that differs from the inten
 1. Run `prismio aif <source> --manifest`, `--layout`, and `--why=<site>` for storage, affinity,
    layout, exclusions, and the minimal forcing witness.
 2. Inspect unoptimized LLVM IR for allocations, releases, representation, call shape, and loop form.
-3. Inspect optimized IR after `LLVMPassManagerBuilderPopulateModulePassManager` and the runtime-IR
+3. Inspect optimized IR after the module pass pipeline (`llvm::ModulePassManager` in `runtime/llvm_bridge.cpp`) and the runtime-IR
    link step to see what LLVM actually removed or combined.
 4. Disassemble the native object or executable and check remaining calls, branches, vector loops,
    spills, and memory traffic.

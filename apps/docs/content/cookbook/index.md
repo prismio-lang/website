@@ -3,7 +3,7 @@ title: Prismio cookbook
 description: Task-oriented Prismio 0.3 recipes that combine language and compiler features.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [cookbook, recipes, practical]
 related: [examples, cookbook/cli-arguments, cookbook/c-ffi]
 ---

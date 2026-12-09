@@ -3,7 +3,7 @@ title: Trace your first compiler change
 description: A practical map for carrying one Prismio behavior change through syntax, semantics, AIF, LLVM, tests, and docs.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-08"
+lastUpdated: "2026-12-10"
 tags: [workflow, compiler, testing]
 related: [cookbook/add-a-language-feature, compiler/pipeline-and-driver, testing/regression-suite]
 ---
@@ -27,7 +27,7 @@ a demand for empty edits.
 
 ## Follow one node end to end
 
-For a syntax-bearing feature, begin at `TokenKind` and `scan()`. `parseDeclaration()`,
+For a syntax-bearing feature, begin at `TokenType` in `token.psm` and `nextToken()` in `scanner.psm`. `parseDeclaration()`,
 `parseStatement()`, or `parseExpression()` constructs an `ASTNode`; keep its source span intact with
 `parserNodeFrom()` or `nodeSpanFrom()` so later errors point to the user's construct. If parsing
 desugars syntax into an older node form, document that rewrite because sema and codegen will never

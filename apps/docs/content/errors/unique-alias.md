@@ -3,7 +3,7 @@ title: Aliased unique parameters
 description: Fix a Prismio call that passes one value to two parameters both asserting unique no-alias access.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [error, unique, alias, aif]
 related: [language/annotations, language/ownership-and-borrowing, compiler/aif]
 ---

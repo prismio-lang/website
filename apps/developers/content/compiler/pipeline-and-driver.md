@@ -2,8 +2,8 @@
 title: Compiler pipeline and driver
 description: How the driver carries source through imports, semantics, AIF, LLVM, object emission and linking — and why a program can pass every earlier command and fail at build.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-11-28"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [compiler, pipeline, driver]
 related: [compiler/overview, llvm/overview, runtime/overview, aif/overview]
 ---
@@ -48,12 +48,16 @@ PRISMIO_BUILD_TRACE=1 prismio build hello.psm -o hello
 ```
 
 ```text
-[build trace] library bitcode merge        10.3 ms
-[build trace] program -O3 (whole program)    128.1 ms
+[build trace] library bitcode merge         6.2 ms
+[build trace]   parse merged IR             0.0 ms
+[build trace]   IR pipeline                 5.0 ms
+[build trace]   machine code                5.3 ms
+[build trace] program (whole program, in process)     10.5 ms
+[build trace] link (ld)                    15.5 ms
 Built hello
 ```
 
-An ordinary program build prints exactly those two lines. A per-source timing line appears for each C source a target's `native` block names -- the compiler's own build has eight -- because those are compiled, where the installed runtime is precompiled bitcode.
+An ordinary program build prints these stages (the timings vary). The compiler's own `prismio` target names five C sources in its `native` block, and those are compiled from source, where the installed runtime is precompiled bitcode.
 
 `check` and `dump-ast` run the same frontend and stop before any of this. `dump-ast` serializes the resolved **AST** (abstract syntax tree) as JSON for tooling and the AIF oracle to read:
 
@@ -62,7 +66,7 @@ prismio dump-ast hello.psm
 ```
 
 ```text
-{"format":"aif-ast","version":1,"source":"hello.psm","compiler":"0.1.0","files":[{"id":0,"path":"hello.psm"},{"id":1,"path":"~/prismio/.prismio/build/release/stdlib/io.plib"}],"decls":[{"k":"EXTERN_FUNCTION","s1":"prismio_rt_print_float", ...
+{"format":"aif-ast","version":1,"source":"hello.psm","compiler":"0.3.0","files":[{"id":0,"path":"hello.psm"},{"id":1,"path":"~/prismio/.prismio/build/release/stdlib/io.plib"}],"decls":[{"k":"EXTERN_FUNCTION","s1":"prismio_rt_print_float", ...
 ```
 
 `check` prints nothing at all on success — no output means the program is accepted.
@@ -122,8 +126,8 @@ Imported modules
   2 potential site(s) found in imported source.
   Imported sites are listed when the program can call them, whether or not they run.
 ID   location                 type            storage                           reason
-1    std.string:2626:35       String          unique heap                       returned to the caller
-2    std.string:2627:19       String          unique heap                       returned to the caller
+1    std.string.methods:76:35 String          unique heap                       returned to the caller
+2    std.string.methods:77:19 String          unique heap                       returned to the caller
 
 Use `--why=<ID>` for one decision or `--manifest` for compiler/CI details.
 ```
@@ -180,7 +184,7 @@ One function backs each command below, including `compileSource`'s own **JIT** (
 | `checkRuntimeFreshness()` | no input | Compares the hash recorded in the installed runtime library with the hash of the runtime sources on disk, when both exist, and stops with `P1004` before linking a stale library |
 | `reportForcedLayouts()` | no input | Reports command-line AIF layout overrides after analysis |
 
-`src/main.psm` parses the public command-line interface (CLI). `main` dispatches to `cliCheck`, `cliDumpAst`, `cliAif`, the project commands, or the build/run path. It reads process arguments only through `cli_arg_count` and `cli_arg`, so platform-specific `argc`/`argv` handling stays confined to `runtime/program_support.c`.
+`src/main.psm` parses the public command-line interface (CLI). `main` dispatches to `cliCheck`, `cliDumpAst`, `cliAif`, the project commands, or the build/run path. It reads process arguments through the `process.args` value of `std.process`, and the platform-specific `argc`/`argv` handling stays confined to `runtime/program_support.c`.
 
 For an ordinary build, `compileSource` configures `compiler_set_debug_info`, `compiler_set_verify_mode`, the selected target/sysroot, overflow checks, and LLVM optimization. It asks `compiler_temp_ir_path` for a private intermediate, calls `generateModule`, and writes IR; an `.ll` output ends there. A native output continues through `compiler_build_executable`, which compiles the target's `native` sources through the object cache and links them beside the program. A target with `runtime = "none"` (`installedRuntime: false`), as the compiler's own is, links no installed runtime, so its runtime C comes from the checkout. `run --jit` calls `ir_jit_run_main` for JIT execution; ordinary `run` executes the linked temporary with `compiler_run_executable`.
 

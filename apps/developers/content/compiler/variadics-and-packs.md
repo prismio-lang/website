@@ -3,7 +3,7 @@ title: Variadics, packs and typelists
 description: How the compiler turns a function with a pack parameter into an ordinary function per call shape, and which module owns each step.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-10-22"
+lastUpdated: "2026-12-10"
 tags: [variadics, packs, typelist, monomorphization]
 related: [compiler/generics-and-monomorphization, compiler/semantic-analysis-and-types, compiler/frontend]
 ---

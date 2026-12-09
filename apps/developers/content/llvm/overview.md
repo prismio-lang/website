@@ -3,7 +3,7 @@ title: LLVM backend overview
 description: How Prismio turns a checked program and its AIF plan into verified LLVM IR, how to read what it emitted, and the path through the C bridge for contributors changing it.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-16"
+lastUpdated: "2026-12-10"
 tags: [llvm, backend, codegen]
 related: [compiler/pipeline-and-driver, llvm/llvm-c-bridge, llvm/runtime-ir-and-optimization]
 ---
@@ -104,7 +104,7 @@ prismio build add.psm --target not-a-triple -o x.ll
 error[P1043]: unknown target triple `not-a-triple`
 ```
 
-LLVM validates the triple and answers with the pointer width and data layout, so there is no list of supported targets in Prismio to fall out of date.
+LLVM validates the triple, but Prismio links only the AArch64, X86 and WebAssembly backends (`PRISMIO_LLVM_TARGET_LIST` in `runtime/prismio_llvm.h`), so a triple of another family is refused with `P1043` even when LLVM knows it.
 
 The other backend failure is one you should never see from valid source. Before writing any output, the bridge runs `LLVMVerifyModule`, which rejects malformed control flow, type mismatches, invalid calls, and broken PHI edges. If it fails, the bridge prints `error: generated module failed verification` followed by LLVM's own message, and the build stops. **Verification failure is a compiler bug, not a user diagnostic** — semantic analysis was supposed to reject anything that could cause one. Reduce the program, then look at the lowering for the construct the verifier names.
 
@@ -162,6 +162,6 @@ Verification runs twice in `ir_write_file`: once before the pass pipeline, becau
 - Add a reusable typed LLVM operation to `bridge.psm` and `llvm-api-backend.c` together.
 - Add or change a representation in `types.psm`, then audit fields, calls, debug types, releases, target sizing, and FFI conversion.
 - Change allocation policy in AIF; code generation should consume the selected tier rather than infer it again.
-- Add an LLVM pass only in `run_optimization`, with IR and performance evidence.
+- Add an LLVM pass only to the pipeline that `ir_write_output_file` runs (`runtime/llvm-api-backend.c`), with IR and performance evidence.
 
 Every backend change should pass a focused source test, a textual IR or symbol assertion when shape matters, `LLVMVerifyModule`, native execution, the fixed-point compiler build, and the relevant AIF and runtime verification.

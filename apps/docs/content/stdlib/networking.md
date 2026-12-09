@@ -3,7 +3,7 @@ title: Networking API
 description: Planned sockets and networking modules for Prismio; not included in 0.1.
 status: planned
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [standard-library, networking, sockets, coming-soon]
 related: [stdlib, language/ffi, language/concurrency]
 ---

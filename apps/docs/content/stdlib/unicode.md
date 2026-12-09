@@ -3,7 +3,7 @@ title: Unicode
 description: Terminal width, grapheme clusters and NFC/NFD normalization for Prismio strings.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-26"
+lastUpdated: "2026-12-10"
 tags: [standard-library, unicode, text, normalization, width]
 related: [stdlib/strings, language/operators]
 ---
@@ -17,7 +17,7 @@ from the Unicode Character Database — and a program that lays out no columns a
 compares no user-entered text should not build them.
 
 The module implements **Unicode 18.0.0**. `unicodeVersion()`, from
-`std._unicode.properties`, returns that string.
+`std.unicode`, returns that string.
 
 ## Three counts, all correct
 

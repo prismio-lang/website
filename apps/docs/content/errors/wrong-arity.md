@@ -3,7 +3,7 @@ title: Wrong number of arguments
 description: Fix Prismio calls whose argument count does not match a builtin, function, or overload.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-10"
+lastUpdated: "2026-12-10"
 tags: [error, functions, arguments, arity]
 related: [language/functions, errors/duplicate-overload, specification/name-resolution]
 ---
@@ -18,7 +18,7 @@ An overload is applicable only when both its arity and exact parameter types mat
 
 ## Why it happens
 
-The caller may be using an outdated signature, combining two output calls into one, omitting a required value, or assuming default/variadic arguments from another language.
+The caller may be using an outdated signature, combining two output calls into one, omitting a required value, or assuming another language's calling convention.
 
 ## Invalid code
 
@@ -54,6 +54,6 @@ fn main() -> Int {
 
 ## Common fixes
 
-Add or remove arguments, check the signature, or call the intended overload. Prismio has no default or variadic arguments in 0.1.
+Add or remove arguments, check the signature, or call the intended overload. A parameter may have a default, and a function may end in a [variadic pack](/language/variadics); the call still needs a candidate that accepts its count.
 
 After the count matches, the compiler may report exact type differences. Fix those separately rather than adding casts while the signature is still wrong. For output, `print` and `println` do take several values — see [Console I/O](/stdlib/io) — but that is a compiler rewrite over the one-value overloads, not a variadic formatting API, and it applies to those four names only.

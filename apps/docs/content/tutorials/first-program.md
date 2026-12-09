@@ -3,7 +3,7 @@ title: "Tutorial: your first complete program"
 description: Build a small Prismio program with a function, loop, mutable binding, and output.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-23"
+lastUpdated: "2026-12-10"
 tags: [tutorial, functions, loops, variables]
 related: [language/variables, language/functions, language/control-flow]
 ---
@@ -77,7 +77,7 @@ A value-returning function must explicitly return on every reachable path. Prism
 
 `main` calls the helper with an exact `Int` argument, selects the `Int` overload of `println`, and returns zero to the operating system.
 
-`println` is an ordinary overloaded function declared in the auto-loaded `std/io.psm` source module. Its `Int` overload formats this value without exposing an integer-specific function name.
+`println` is an ordinary overloaded function declared in the `std.io` module, which the program imports with `import std.io`. Its `Int` overload formats this value without exposing an integer-specific function name.
 
 `let mut` permits direct reassignment. Parameters are immutable local bindings. The compiler checks that every reachable path in a non-`Void` function returns a value and rejects code after an unconditional return.
 
@@ -119,6 +119,6 @@ The condition is parenthesized and has type `Bool`. `describe` omits a return ty
 
 ## Try an intentional error
 
-Remove `mut` from `total` and run the compiler again. The compound assignment is rejected because immutable bindings cannot be reassigned. Restore `mut`, then change `limit: Int` to `limit: U8` without changing the call. Exact-type call resolution will report that the argument and parameter types do not match.
+Remove `mut` from `total` and run the compiler again. The compound assignment is rejected because immutable bindings cannot be reassigned. Restore `mut`, then change `limit: Int` to `limit: U8` without changing the call. The call still compiles, because `6` takes the type `U8`, but the loop now yields `U8` values and `total += value` is rejected with `operator `+`: expected Int, found U8`, reported at the operator.
 
 These failures demonstrate two important Prismio rules: mutation is explicit, and numeric conversion is never silently inserted. Continue with [model owned data](/tutorials/data-model) to learn how strings and structs add move/borrow behavior.

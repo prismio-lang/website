@@ -3,7 +3,7 @@ title: Arrays, vectors, and slices
 description: Fixed stack arrays, the growable Vec<T>, and bounds-checked slices in Prismio 0.3 — which to choose, how each is owned, and how to view part of one.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [arrays, vec, slices, collections, indexing]
 related: [language/types, language/ownership-and-borrowing, stdlib/vec]
 ---
@@ -71,7 +71,7 @@ fn main() -> Int {
 }
 ```
 
-Arrays may be nested. Indexing proceeds one dimension at a time, and the index expression must be `Int` — Prismio does not silently convert `Usize` or another width for indexing.
+Arrays may be nested. Indexing proceeds one dimension at a time, and each index may be any integer type, as [above](#constant-lengths).
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -472,7 +472,7 @@ A Slice is not a C buffer. An `extern fn` taking or returning `Slice<T>` is reje
 
 ## Bounds and iteration
 
-Indices are `Int`.
+Indices may be any integer type (see [Constant lengths](#constant-lengths)).
 
 - **A Slice checks every access** and stops the program on an out-of-range index.
 - **So does a Vec.** `values[i]` outside `[0, length)` stops the program with the index and the length; a loop whose indices the compiler proves in range drops the check. Use `values.get(i)` for an element that may not be there: it answers `none`.
@@ -508,7 +508,7 @@ fn main() -> Int {
 | In a struct field | in place, declared `Array<T, N>` | yes, as a pointer to the Vec |
 | `for x in …` | yes | yes |
 | `.length` | yes | yes |
-| Index type | `Int` | `Int` |
+| Index type | any integer type | any integer type |
 
 ## DataView
 

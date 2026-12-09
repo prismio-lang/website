@@ -3,7 +3,7 @@ title: Add a language feature
 description: A complete contributor path for changing Prismio syntax or semantics across tokens, parsing, types, ownership, AIF, LLVM, tests, and docs.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-17"
+lastUpdated: "2026-12-10"
 tags: [cookbook, compiler, language]
 related: [compiler/frontend, compiler/semantic-analysis-and-types, testing/regression-suite, compiler/overview, aif/overview]
 ---
@@ -39,7 +39,7 @@ prismio dump-ast small.psm
 ```
 
 ```text
-{"format":"aif-ast","version":1,"source":"small.psm","compiler":"0.1.0","files":[{"id":0,"path":"small.psm"},{"id":1,"path":"./std/io.psm"}],"decls":[{"k":"EXTERN_FUNCTION","s1":"prismio_rt_print_float","s2":"prismio_rt_print_float","i1":0,"i2":1,"ln":30,"co":19,"le":22,"fi":1,"ty":"","c1":[{"k":"FUNCTION_PARAMETER","s1":"value","s2":"","i1":0,"i2":0,"ln":30,"co":42,"le":5,"fi":1,"ty":"","c1":[{"k":"TYPE_ANNOTATION","s1":"Float", ...
+{"format":"aif-ast","version":1,"source":"small.psm","compiler":"0.3.0","files":[{"id":0,"path":"small.psm"},{"id":1,"path":"stdlib/io/output.plib"}],"decls":[{"k":"EXTERN_FUNCTION","s1":"prismio_rt_print_float","s2":"prismio_rt_print_float","i1":0,"i2":1,"ln":30,"co":19,"le":22,"fi":1,"ty":"","c1":[{"k":"FUNCTION_PARAMETER","s1":"value","s2":"","i1":0,"i2":0,"ln":30,"co":42,"le":5,"fi":1,"ty":"","c1":[{"k":"TYPE_ANNOTATION","s1":"Float", ...
 ```
 (excerpt — the full dump covers every flattened declaration, including everything `import std.io` pulled in)
 
@@ -96,7 +96,7 @@ prismio aif owned.psm --why=concat__String_String#0
 concat__String_String#0           T2
 
 Allocation 1
-  Location   std.string:76:35
+  Location   std.string.methods:76:35
   Type       String
   Storage    unique heap
   Reason     returned to the caller
@@ -128,7 +128,7 @@ A feature is not complete while `dump-ast`, `check`, a native build, and the rel
 
 ## Why new syntax lands in two steps
 
-The bootstrap seed is LLVM IR for an earlier compiler, pinned by hash in `bootstrap/zstage.json`: the compiler that exists before any compiler does, because a self-hosted compiler needs *something* to build its first generation from. That seed has to be able to parse everything under `src/`. If you teach the frontend a new construct and use it in `src/` in the same change, the seed can no longer parse the compiler's own source, and bootstrapping from scratch breaks — a failure mode nothing in `tests/` or `aif/corpus/` exercises, because both assume a working compiler already exists.
+The bootstrap seed is LLVM IR for an earlier compiler, pinned by hash in `bootstrap/zstage.json`: the compiler that exists before any compiler does, because a self-hosted compiler needs *something* to build its first generation from. That seed has to be able to parse everything under `src/`. If you teach the frontend a new construct and use it in `src/` in the same change, the seed can no longer parse the compiler's own source, and bootstrapping from scratch breaks — a failure mode nothing in `tests/` or the benchmark workloads exercises, because both assume a working compiler already exists.
 
 Land it in two steps: teach the frontend and commit it, cut and publish a seed and commit the new pin, *then* use the new syntax in `src/`. Publishing needs the maintainer's accounts.
 
@@ -167,7 +167,7 @@ The earliest stage that can see the new information owns the change, and every l
 
 ### Where each step actually lives
 
-New punctuation or keywords begin in `src/lexer/token.psm`. The dispatcher is `lexerNextToken()` in `scanner.psm`, which reads the current character and calls the matching `lex*` function (`lexIdentifier()`, `lexOperator()`, and so on); each of those calls `lexerToken()` to stamp the result with file, line, column, and length before returning it.
+New punctuation or keywords begin in `src/lexer/token.psm`. The dispatcher is `Lexer.nextToken()` in `scanner.psm`, which reads the current character and calls the matching method (`identifier()`, `operator()`, and so on); each of those calls `token()` to stamp the result with file, line, column, and length before returning it.
 
 Route new grammar through `parseDeclaration()`, `parseStatement()`, or Pratt-style `parseExpression()`. Use `parserNodeFrom()` to preserve the opening token's span, and the existing parser helpers for expected-token diagnostics and synchronization.
 

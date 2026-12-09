@@ -3,7 +3,7 @@ title: Stride tiling and square bounds
 description: How Prismio turns a plain sieve into a segmented one, why reordering its stores is legal, what LLVM needed to make the result fast, and what was measured and rejected on the way.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-10-14"
+lastUpdated: "2026-12-10"
 tags: [compiler, loops, performance, codegen, vectorization, cache]
 related: [compiler/loop-guards, performance/decisions-and-rejected-experiments, performance/wrapping-integers-and-tight-loops]
 ---
@@ -79,8 +79,8 @@ is memory-bound, and tiling removes that case.
 
 Packing would also have changed the layout of every `Vec<Bool>` a function can receive, undone the
 byte representation that lets `memset` and vectorised scans work on it, and made the address of an
-element impossible. A packed bitset is a type a program asks for (`BitSet`), not a layout the
-compiler picks silently.
+element impossible. A packed bitset would be a type a program asks for, not a layout the
+compiler picks silently. (The standard library has no `BitSet` today.)
 
 ## Square bounds
 

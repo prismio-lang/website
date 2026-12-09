@@ -2,8 +2,8 @@
 title: Traits, impl blocks, and dispatch
 description: How a trait method resolves at compile time when the receiver's type is known, and through a runtime table when it isn't — plus coherence, impl Trait and trait objects.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-09-17"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [traits, impl, dispatch]
 related: [compiler/generics-and-monomorphization, compiler/closures-and-captures, llvm/functions-and-calls, compiler/semantic-analysis-and-types, aif/overview]
 ---
@@ -163,7 +163,7 @@ For a statically known receiver, LLVM emits a direct call (`ir_call_end`) — ge
 
 `semaTraitIsObjectSafe` rejects methods that require an unavailable concrete `Self`, unsupported generic-method behavior, or another shape the dynamic path cannot represent — this is what produced the `dyn Show` rejection above, and also covers an associated-type trait, a `dyn` struct field, and a `dyn` return position. `semaBuildDynIfNeeded` coerces an eligible concrete value into a synthesized dynamic record, and `semaEnsureDynStruct` creates that record's data and vtable fields.
 
-`semaDynDispatch` finds a method's stable index through `semaTraitMethodIndex` and rewrites the call for indirect lowering. In `module.psm`, `generateVtableDeclarations` reserves each table; `generateOneVtable` finds the applicable implementation with `irFindImplForVtable`, resolves each function through `irImplMethodSymbol`, and emits the entries shown above. `generateDynCall` loads the function pointer with `ir_ptr_slot` and finishes the call with `ir_call_end_indirect` — the `call i32 %7(ptr %3)` line in the IR excerpt.
+`semaDynDispatch` finds a method's stable index through `semaTraitMethodIndex` and rewrites the call for indirect lowering. In `module.psm`, `generateVtableDeclarations` reserves each table; `generateOneVtable` finds the applicable implementation with `vtableImpl` (`src/ast/vtables.psm`), resolves each entry through `vtableMethodSymbol`, and emits the entries shown above. `generateDynCall` loads the function pointer with `ir_ptr_slot` and finishes the call with `ir_call_end_indirect` — the `call i32 %7(ptr %3)` line in the IR excerpt.
 
 ### What is deliberately not implemented yet
 

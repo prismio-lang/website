@@ -3,7 +3,7 @@ title: Assignment to an immutable binding
 description: Fix Prismio assignment where the target was declared with let rather than let mut.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [error, mutability, assignment, let]
 related: [language/variables, language/operators, errors/type-mismatch]
 ---

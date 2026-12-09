@@ -3,7 +3,7 @@ title: Cross-language benchmark contract
 description: The equivalence, checksum, compiler, sampling, and unsupported-workload rules for Prismio's maintained benchmark suite.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-10-01"
+lastUpdated: "2026-12-10"
 tags: [benchmarks, performance, methodology]
 related: [performance/freestanding-benchmarks, performance/telling-a-difference-from-noise, performance/running-adding-and-reading-results, performance/investigation-method, testing/overview]
 ---
@@ -14,8 +14,8 @@ There are two suites, run by one harness. This page is the contract of the **hos
 guest instructions; it keeps the equivalence rule below and replaces the sampling rules, and has
 its own page, [The freestanding benchmark suite](/performance/freestanding-benchmarks).
 
-`benchmarks/hosted/benchmarks.json` is the maintained hosted catalog: 78 workloads, of which 62
-have Prismio, C++, and Rust arms and 16 are explicitly unsupported by Prismio. `benchmarks/run.py`
+`benchmarks/hosted/benchmarks.json` is the maintained hosted catalog: 88 workloads, of which 73
+have Prismio, C++, and Rust arms and 15 are explicitly unsupported by Prismio. `benchmarks/run.py`
 is the only timing harness used for checked-in results. Together they define the benchmark
 contract; an individual language dispatcher is not allowed to redefine it.
 

@@ -3,7 +3,7 @@ title: "Example: optional linked nodes"
 description: A complete Prismio program constructing and checking an optional struct field.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [example, optional, none, struct]
 related: [language/optionals, language/structs, errors/optional-needs-unwrap]
 ---

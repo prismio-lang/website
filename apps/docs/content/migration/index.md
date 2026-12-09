@@ -4,7 +4,7 @@ description: Version-aware migration policy, the 0.1 to 0.2 and 0.2 to 0.3 guide
 status: stable
 draft: false
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [migration, compatibility, versions]
 related: [migration/0.2-to-0.3, migration/0.1-to-0.2, releases/0.3.0, releases/0.1.0, specification/conformance, roadmap]
 ---

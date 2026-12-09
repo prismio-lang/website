@@ -3,7 +3,7 @@ title: Choose memory intent with AIF
 description: Guide to Prismio ownership, allocation inference, regions, unique values, pinning, and verification.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-08-27"
+lastUpdated: "2026-12-10"
 tags: [guide, memory, aif, ownership]
 related: [language/ownership-and-borrowing, language/annotations, compiler/aif, specification/memory-model]
 ---
@@ -26,7 +26,7 @@ Prefer the least powerful contract that matches the operation. A function that o
 
 ## Step 2: inspect inferred allocations
 
-The analysis assigns allocation sites to tiers: stack (`T0`), region/arena (`T1`), unique escaping ownership (`T2`), reference counting (`T3`), or cycle-aware collection (`T4b`). Tier names and inference policy are experimental in 0.1.
+The analysis assigns allocation sites to tiers: stack (`T0`), region/arena (`T1`), unique escaping ownership (`T2`), reference counting (`T3`), or cycle-aware collection (`T4b`). Tier names and inference policy are experimental in 0.3.
 
 Use the analysis command before changing code:
 
@@ -93,9 +93,10 @@ The current analysis vocabulary describes:
 | `T1` | region/arena lifetime |
 | `T2` | uniquely owned escaping allocation |
 | `T3` | reference-counted sharing |
+| `T4a` | cross-thread ownership, atomic reference counts |
 | `T4b` | cycle-aware collection |
 
-These names and inference policy are experimental. Treat the table as documentation of the 0.1 compiler, not a permanent language ABI.
+These names and inference policy are experimental. Treat the table as documentation of the 0.3 compiler, not a permanent language ABI.
 
 ## Foreign calls
 

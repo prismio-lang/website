@@ -3,7 +3,7 @@ title: How the standard library is built
 description: What the compiler knows about std, the module header and sealed folders, the lang-item table, the lazy prelude, and the tool that packages a toolchain.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-25"
+lastUpdated: "2026-12-10"
 tags: [runtime, stdlib, packaging, compiler]
 related: [runtime/library-artifacts, runtime/platform-and-packaging, compiler/imports-and-symbols, tooling/compiler-host-and-promotion, cookbook/add-a-runtime-or-stdlib-api]
 ---

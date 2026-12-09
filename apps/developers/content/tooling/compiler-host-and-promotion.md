@@ -3,7 +3,7 @@ title: Project compiler host and promotion
 description: How an installed Prismio compiler delegates to a repository-local host, checks its generation, repairs a stale one, and atomically promotes successful self-builds.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [ums, self-hosting, compiler]
 related: [start/local-compiler-loop, compiler/bootstrap, testing/fixed-point-verification]
 ---

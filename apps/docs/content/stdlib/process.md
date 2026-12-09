@@ -3,7 +3,7 @@ title: Process and arguments
 description: The std.process module — command-line arguments, environment variables, the process id, starting other programs and talking to them through pipes.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [standard-library, process, arguments, ffi]
 related: [stdlib, stdlib/platform, stdlib/filesystem, cookbook/cli-arguments, language/ffi]
 ---
@@ -50,6 +50,7 @@ This replaced five functions — `argCount`, `arg`, `argBorrowed`, `argAt` and `
 | `process.env(name)` | `String?`: the value, or `none` when the variable is not set. A variable set to the empty string is `""`, not `none`. |
 | `process.setEnv(name, value)` | `Bool`: sets it for this process and for every child started afterwards; `false` for an empty name or one containing `=` |
 | `process.removeEnv(name)` | `Bool`: `true` when the variable is unset afterwards, whether or not it was set before |
+| `process.allEnv()` | `String`: every variable as `NAME=value`, one per line, in the order the operating system lists them |
 | `process.pid` | `Int`: this process's id, as the operating system numbers it |
 
 <!-- prismio-check: pass -->
@@ -284,4 +285,4 @@ done
 
 ## Still missing
 
-Listing every environment variable at once, a working directory or environment of its own for a child (a child inherits this process's), and redirecting a stream to a file. The Windows half has not been exercised yet — it is written, and its first build is on Windows CI.
+A working directory or environment of its own for a child (a child inherits this process's), and redirecting a stream to a file. The Windows half has not been exercised yet — it is written, and its first build is on Windows CI.

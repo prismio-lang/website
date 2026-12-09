@@ -3,9 +3,9 @@ title: Develop the self-hosted compiler
 description: Work on Prismio's self-hosted compiler with generation builds, fixed-point checks, and the regression suite.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-28"
+lastUpdated: "2026-12-10"
 tags: [guide, compiler, self-hosting, testing]
-related: [compiler/overview, compiler/bootstrap, specification/conformance]
+related: [compiler/overview, compiler/bootstrap, start/local-compiler-loop, start/repository-tour]
 ---
 
 Compiler changes are written in Prismio under `src/`. A trusted seed or previous compiler generation builds the next compiler. Since every generation can affect the next, compiler work needs both behavioral tests and a self-host/fixed-point check.
@@ -28,7 +28,7 @@ Once a compiler exists, the repository is itself a Prismio project, and `build.u
 
 | Command | What it does |
 |---|---|
-| `prismio build` | builds the compiler this checkout runs, `.prismio/build/debug/prismio` |
+| `prismio build` | builds the compiler this checkout runs, `.prismio/build/release/prismio` |
 | `prismio suite` | every test, skipping what a cache key proves unchanged; `prismio suite smoke` is a quick cross-section and `prismio suite full` skips nothing |
 | `prismio verify` | every test on a packaged toolchain, source lists, externs, both differentials and the benchmark checksums |
 | `prismio gate` | lint, `verify` and the self-hosting checks on a packaged candidate; run it before every push |
@@ -38,7 +38,7 @@ The suite tests a copy of the compiler, so building while it runs is safe, but d
 Name generation outputs explicitly for bootstrap and fixed-point checks. A stale
 compiler on `PATH` can make those failures look nondeterministic.
 
-The sequence starts from the seed (`bootstrap/seed.ll`, committed in the repository and also attached to each release), builds `gen0`, then asks each
+The sequence starts from the seed (the LLVM IR that `bootstrap/zstage.json` pins by hash; it is not committed to git, and its bytes are downloaded and cached), builds `gen0`, then asks each
 generation to compile the same source into `gen1` and `gen2`. The test command
 exercises `gen2` explicitly, never a globally installed compiler.
 
@@ -53,7 +53,7 @@ The first block of this repository's manifest is the stable bootstrap boundary:
 
 ```ums
 toolchain {
-    host = ".prismio/build/debug/prismio"
+    host = ".prismio/build/release/prismio"
 }
 ```
 
@@ -66,13 +66,13 @@ hosted command failure is returned without replaying the command globally.
 
 The manifest's `executable("prismio")` target is an ordinary executable whose
 C runtime and backend are listed as `native` sources, with
-`runtime = "none"` (it carries this checkout's runtime) and LLVM linked through
+`runtime = none` (it carries this checkout's runtime) and LLVM linked through
 `third_party/llvm-link.rsp`, which `python3 tools/setup_llvm.py` writes. Nothing
 about the compiler is built into the toolchain. A self-build leaves a checked
 `.next` sibling, which the global parent atomically promotes after the hosted
 process exits, and records the promoted host as built on this machine: the
 launcher runs no other. Do not invoke project mode directly through
-`.prismio/build/debug/prismio`: without its global parent it cannot safely
+`.prismio/build/release/prismio`: without its global parent it cannot safely
 replace itself on every supported platform. To make a named generation the
 project's compiler, run it from the checkout -- `build/gen2 build` -- which
 builds the host with that generation and promotes it. Copying a binary over the host does not work, because the launcher runs only a host it promoted (`P1077`), and `prismio clean` removes the whole profile directory, the host and its stamp included.
@@ -162,7 +162,7 @@ prismio bench
 cd ../website/apps/docs && PRISMIO_INTERNAL_HOSTED=1 PRISMIO=../../../prismio/build/dist/bin/prismio node scripts/verify-doc-examples.mjs
 ```
 
-`prismio bench` runs both benchmark suites: the hosted one (time, against C++ and Rust) and the freestanding one (guest instructions under QEMU, against C and Rust; see [freestanding benchmarks](/guides/freestanding-benchmarks)). `--suite hosted` keeps a run to the first, which is the one to repeat when a change might move timings, since it is sensitive to machine load.
+`prismio bench` runs both benchmark suites: the hosted one (time, against C++ and Rust) and the freestanding one (guest instructions under QEMU, against C and Rust; see [freestanding benchmarks](https://docs.prismio.org/guides/freestanding-benchmarks)). `--suite hosted` keeps a run to the first, which is the one to repeat when a change might move timings, since it is sensitive to machine load.
 
 Allocation-inference changes should additionally run the AIF oracle
 differential. Include the exact seed generation and host toolchain in any

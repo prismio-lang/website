@@ -5,7 +5,7 @@ status: experimental
 version: "0.1.0"
 tags: [aif, layout, soa]
 related: [compiler/string-representation, runtime/collection-representations, performance/investigation-method]
-lastUpdated: "2026-09-18"
+lastUpdated: "2026-12-10"
 ---
 
 A struct's field order is free to change, because nothing in ordinary Prismio source names an
@@ -88,7 +88,7 @@ prismio run test_81_data_view_drop.psm --verify
 ```text
 Built test_81_data_view_drop
 aif-verify: 6 allocated, 6 released, 0 leaked, 0 violation(s)
-aif-memory: 204 allocated bytes, 204 released bytes, 0 live bytes, 204 peak live bytes
+aif-memory: 212 allocated bytes, 212 released bytes, 0 live bytes, 212 peak live bytes
 aif-memory-sizes: <=16:2 <=32:1 <=64:3 <=128:0 <=256:0 <=512:0 <=1024:0 <=4096:0 >4096:0
 aif-arena: 0 object(s), 0 byte(s), 0 region(s) on reporting thread
 ```
@@ -107,8 +107,8 @@ structure-of-arrays view when a field itself needs its own release:
 struct OwnedRow { name: String }
 
 fn main() -> Int {
-    let mut rows: Vec<OwnedRow> = list_new()
-    list_push(rows, OwnedRow { name: "owned" })
+    let mut rows: Vec<OwnedRow> = []
+    rows.push(OwnedRow { name: "owned" })
     let view = soa(rows)
     return 0
 }
@@ -222,8 +222,8 @@ has never sized an array, and a cold block would be a second place its bytes cou
 access patterns.
 
 `aif_layout_select` evaluates candidate orders — this is the search that produced the table above.
-The report API exposes `aif_layout_candidates`, `aif_layout_best`, `aif_layout_cand_at_rank`,
-`aif_layout_cand_field_hot`, `aif_layout_cand_bytes`, and `aif_layout_cand_ratio`. The selected
+The report API exposes `aif_layout_rank`, `aif_layout_best`, `aif_layout_cand_hot`,
+`aif_layout_cand_bytes`, and `aif_layout_cand_ratio`. The selected
 field order is read with `aif_layout_field` and `aif_layout_field_bytes`; `aif_layout_reordered`
 reports whether it differs from source order.
 

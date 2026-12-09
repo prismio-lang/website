@@ -3,7 +3,7 @@ title: PIR, the middle IR
 description: What PIR is in 0.3, the plan every build follows, the flags that dump, measure and interpret it, and the differential.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-12-04"
+lastUpdated: "2026-12-10"
 tags: [compiler, pir, ownership, drops, interpreter]
 related: [compiler/ownership-and-drop-lowering, compiler/pipeline-and-driver, aif/overview, testing/fixed-point-verification]
 ---

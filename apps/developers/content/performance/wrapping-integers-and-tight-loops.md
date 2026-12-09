@@ -3,7 +3,7 @@ title: Wrapping integers and tight loops
 description: Why a language whose Int wraps fell 5–12% behind C on tight integer loops, the shapes behind it, what was built to close the gap without making overflow undefined, every alternative that was measured, and the prior art and references.
 status: stable
 version: "0.1.0"
-lastUpdated: "2026-10-08"
+lastUpdated: "2026-12-10"
 tags: [performance, llvm, nsw, overflow, loops, freestanding, research]
 related: [compiler/loop-guards, performance/freestanding-benchmarks, performance/decisions-and-rejected-experiments, llvm/runtime-ir-and-optimization]
 ---
@@ -164,8 +164,7 @@ analysis is in the tree.
 Heapsort's recipe is known and measured, but not built. The guard `start >= 0 and end >= -1` plus
 `root >= 0` carried inductively through `root = pick` makes `root * 2 + 1` provably unable to wrap.
 The guard folds away once `sift` is inlined, and the row reaches 10,555,648. It is a fifth analysis
-for a row already inside the suite's ±2% band, and the one row still behind C. It is tracked in
-`docs/KNOWN_ISSUES.md`.
+for a row already inside the suite's ±2% band, and the one row still behind C. It is not built, and `docs/KNOWN_ISSUES.md` does not list it.
 
 ## Method
 

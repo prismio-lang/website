@@ -3,7 +3,7 @@ title: Unknown identifier
 description: Fix Prismio names that are misspelled, undeclared, outside their lexical scope, or absent from imports.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [error, identifier, scope, imports]
 related: [language/variables, language/modules, specification/name-resolution]
 ---

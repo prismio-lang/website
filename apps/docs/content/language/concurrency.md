@@ -3,7 +3,7 @@ title: Concurrency
 description: Tasks, blocking typed channels, how AIF models thread affinity, and which concurrency features are still absent.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [concurrency, tasks, threads, spawn, join, channels, aif, async, await, scope]
 related: [language/async-await, stdlib/concurrency, specification/memory-model, guides/memory-and-aif, roadmap]
 ---

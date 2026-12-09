@@ -3,7 +3,7 @@ title: Traits and bounds
 description: Prismio traits -- generic trait declarations, structural trait arguments, impl Trait for Type, and bounds checked statically at instantiation.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [traits, bounds, generics, impl, Self]
 related: [language/methods, language/generics, language/functions]
 ---
@@ -65,9 +65,8 @@ compiler knows, and stays statically dispatched.
 
 ## Declaring a trait
 
-A trait body holds `fn` signatures with no bodies. A default method body is not
-accepted -- it is a real feature a later release may want, and silently dropping one
-would be worse than rejecting it.
+A trait body holds `fn` signatures. A signature may also carry a body, which is the default
+an `impl` inherits; see [default methods](#default-methods).
 
 ```text
 trait Name {
@@ -710,8 +709,7 @@ only appear in some third program that imported both — at which point neither
 author can fix it without breaking the other.
 
 ```text
-error: this module declares neither `ScaleBy<Int>` nor `String`,
-       so it may not implement one for the other
+error[P4001]: this module declares neither `ScaleBy<Int>` nor `String`, so it may not implement one for the other
 ```
 
 A built-in type is owned by nobody, so implementing a trait for `Int` or

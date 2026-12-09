@@ -3,7 +3,7 @@ title: Runtime platforms and packaging
 description: Platform abstraction, the packaged and project-local toolchain layouts, artifact discovery, and native targets.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-25"
+lastUpdated: "2026-12-10"
 tags: [runtime, platforms, packaging]
 related: [runtime/standard-library, compiler/bootstrap, tooling/debugging-targets-and-build-tracing, start/development-setup]
 ---
@@ -64,7 +64,7 @@ are not the criterion: a `.plib` contains bitcode too. See
 The application runtime is distinct from the compiler backend, and **the backend is not in the
 package**: there is no `lib/backend.a`, because nothing a user builds could link it. A compiler is
 built from its checkout like any other UMS project: the `prismio` target in `build.ums` lists the
-runtime and backend C files as `native` sources, declares `runtime = "none"` because it carries the
+runtime and backend C files as `native` sources, declares `runtime = none` because it carries the
 checkout's runtime instead of the installed one, and links the pinned LLVM through
 `third_party/llvm-link.rsp`, which `tools/setup_llvm.py` writes with `third_party/llvm-compile.rsp`.
 That is why building a compiler (unlike building a program) still needs a checkout with
@@ -164,7 +164,7 @@ There is no curated subset and no source fallback — a missing module fails the
 
 The same function builds a target that declares `native` sources: `compile_native_sources` compiles
 each one (through the object cache) and the link takes the objects beside the program, and a target
-with `runtime = "none"` skips merging the installed runtime bitcode. That is how a new compiler
+with `runtime = none` skips merging the installed runtime bitcode. That is how a new compiler
 generation is produced. The compiler is an ordinary target whose `native` list is its runtime and
 backend C, compiled from the working tree, so a compiler's own runtime contains C changes made
 after its host was built. Its `build.ums`, like the bootstrap scripts, defines

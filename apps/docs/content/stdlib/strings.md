@@ -3,14 +3,14 @@ title: Strings
 description: The String type, its operators, and the std.string method surface -- length, indexing, comparison, concatenation, slicing, iteration, searching, and parsing.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-30"
+lastUpdated: "2026-12-10"
 tags: [standard-library, strings, operators, methods, ownership]
 related: [language/operators, language/methods, language/ownership-and-borrowing, language/control-flow]
 ---
 
 `String` is an owned, move-only runtime type carrying a pointer and a byte length.
 It has operators, properties, and methods; all of them are ordinary `std.string`
-functions underneath, and every one of them needs `import std.string`.
+functions underneath, and they need no import: `String` and its methods are part of the language.
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -540,7 +540,7 @@ for word in words { out = out + word + " " }
 
 That loop is linear. The compiler appends in place when an assignment replaces the variable it reads, and doubles the capacity when it runs out: 2,000 appends of ten bytes cost 13 allocations, not 2,000.
 
-**Through a struct field the same line is not linear, and it leaks.** `log.text = log.text + piece` copies the whole text on every append, and assigning a field does not release the value it replaces. Measured with 200 appends through an `inout` parameter, it read `201 allocated, 1 released, 200 leaked`. At 320,000 appends it was killed at 13.8 GB.
+**Through a struct field the same line is not linear, and it leaks.** `log.text = log.text + piece` copies the whole text on every append, and assigning a field does not release the value it replaces. Measured with 200 appends through an `inout` parameter, it read `196 allocated, 1 released, 195 leaked`. At 320,000 appends it was killed at 13.8 GB.
 
 Keep a `StringBuilder` in the field instead. It holds the pieces and joins them once, when you ask for the text:
 

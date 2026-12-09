@@ -3,7 +3,7 @@ title: "Tutorial: model owned data"
 description: Define a struct, pass it by borrow, and transfer it explicitly with a sink parameter.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [tutorial, structs, ownership, sink]
 related: [language/structs, language/ownership-and-borrowing, language/functions]
 ---
@@ -81,7 +81,7 @@ hello
 
 `show(message)` borrows, so the subsequent consuming call is legal. `consume(message)` moves; the caller must not access `message` afterward.
 
-Using `message` after `consume(message)` is a compile-time error. There is no user-visible reference operator in 0.1; borrowing is expressed by the parameter mode.
+Using `message` after `consume(message)` is a compile-time error. There is no user-visible reference operator in 0.3; borrowing is expressed by the parameter mode.
 
 ## Observe the compiler check
 

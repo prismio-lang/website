@@ -3,7 +3,7 @@ title: Tags
 description: The built-in @tags - deprecation and API lifecycle, warning levels, inlining and loop hints, @noalloc and @symbol - with their targets and arguments.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-11-29"
+lastUpdated: "2026-12-10"
 tags: [tags, deprecated, unroll, vectorize, noalloc, inline, nodiscard, symbol]
 related: [language/functions, language/annotations, language/ffi]
 ---
@@ -13,7 +13,7 @@ about code: a note for the reader, a hint to the optimiser, or a check the compi
 **never changes what a program computes**. Delete every tag and the program gives the same answers,
 or, if a tag was refusing something, now builds.
 
-Tags are new in the development compiler (planned for 0.3).
+Tags are new in 0.3.
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -118,7 +118,7 @@ for one release and warn with the replacement. See [inlining](/language/function
 | Tag | Where | Meaning |
 |---|---|---|
 | `@unroll(n)`, `@unroll(full)`, `@unroll(never)` | a loop | how much to unroll; `n` from 2 to 1024 |
-| `@vectorize(never)`, `@vectorize(width: n)` | a loop | whether to vectorise, and how wide |
+| `@vectorize(never)`, `@vectorize(width: n)` | a loop | whether to vectorise, and how wide; `n` is a power of two from 2 to 1024 |
 | `@interleave(n)` | a loop | how many copies of a vectorised loop to interleave |
 | `@likely`, `@unlikely` | an `if` | which way the condition usually goes |
 

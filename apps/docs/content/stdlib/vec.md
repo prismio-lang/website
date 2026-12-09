@@ -3,7 +3,7 @@ title: Vec
 description: Vec<T>, Prismio's growable vector — building one, its methods, what removing an element does to views of it, and the sorting and higher-order algorithms in std.core.vec.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-09-24"
+lastUpdated: "2026-12-10"
 tags: [standard-library, vec, collections, ownership]
 related: [language/arrays-and-lists, language/ownership-and-borrowing, errors/container-ownership, stdlib/map]
 ---
@@ -60,7 +60,7 @@ fn main() -> Int {
 }
 ```
 
-This prints `0 -1 false 255 5`. For a scalar element — every integer width, `Float`, `Bool`, `Char` — the whole Vec is one allocation filled in one pass, and needs no import. Any other element (a `String`, a struct) must implement `Copy` and needs `import std.core.vec`, because each element is its own copy of `value`: changing one changes no other. A count of zero gives an empty Vec; a negative count stops the program with a runtime error, since no Vec has that length.
+This prints `0 -1 false 255 5`. For a scalar element — every integer width, `Float`, `Bool`, `Char` — the whole Vec is one allocation filled in one pass, and needs no import. Any other element (a `String`, a struct) must implement `Copy`, because each element is its own copy of `value`: changing one changes no other. A count of zero gives an empty Vec; a negative count stops the program with a runtime error, since no Vec has that length.
 
 A literal needs its elements to implement `Copy` (every scalar, `String`, and any struct that writes the impl), because each element is duplicated into the new Vec. Past twelve elements, push them.
 

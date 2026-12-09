@@ -2,8 +2,8 @@
 title: Compiler diagnostics
 description: How Prismio reports failures — stable codes, recovery that finds several errors in one run, warnings that don't stop a build, and how to read any of it.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-09-30"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [compiler, diagnostics, errors, warnings]
 related: [testing/regression-suite, tooling/ide-protocol, compiler/cli, compiler/frontend]
 ---
@@ -108,7 +108,7 @@ warning[P4003]: `unique` has no effect on Int
   note: only owned values -- structs, strings and lists -- carry an aliasing fact
 ```
 
-The command still exits `0`. 0.1 does not promise a stable warning-control
+The command still exits `0`. Prismio 0.3 does not promise a stable warning-control
 flag set or a warn-as-error policy — a warning is informational, not a second
 severity of failure.
 
@@ -132,24 +132,24 @@ already established.
 
 ## Diagnostic codes
 
-Codes are grouped by the stage that owns them. They are not yet stable in 0.1, but
+Codes are grouped by the stage that owns them. They are not yet stable, but
 preserve an existing code when only improving prose; allocate a new one when tooling must
 distinguish a new contract.
 
 | Range | Owner |
 | --- | --- |
-| `P10xx` | driver and project commands (`P1001`–`P1089`, e.g. an unresolved import or an unknown target). Every code is listed with its message and fix in the [user reference](https://docs.prismio.org/compiler/diagnostics#driver-and-project-codes-p10xx) |
+| `P10xx` | driver and project commands (`P1001`–`P1149`, e.g. an unresolved import or an unknown target). Every code is listed with its message and fix in the [user reference](https://docs.prismio.org/compiler/diagnostics#driver-and-project-codes-p10xx) |
 | `P2001` | the lexer (one code today — the frontend's tokenizer stage) |
 | `P30xx` | parser declarations |
-| `P3101`, `P3102` | parser expressions |
+| `P3102` | parser expressions |
 | `P3201` | parser core (unexpected token, missing delimiter) |
 | `P33xx` | parser statements |
-| `P4001`, `P4002` | general semantic errors (the catch-all; most of what you will see) |
-| `P41xx` | ownership and FFI (`P4101`–`P4110`) |
-| `P50xx` | AIF, the Adaptive Inference Framework (`P5001`–`P5007`) |
+| `P4001` | general semantic errors (the catch-all; most of what you will see) |
+| `P41xx` | ownership and FFI (`P4101`–`P4140`) |
+| `P50xx` | AIF, the Adaptive Inference Framework (`P5001`–`P5008`) |
 | `UMS####` | the manifest (`build.ums`): lexer, parser, lowering, validation, dependency resolution, planning. Listed in [the manifest reference](/tooling/build-manifest#diagnostic-codes) |
 
-`P4001`/`P4002` cover most sema diagnostics because a fine-grained code per
+`P4001` covers most sema diagnostics because a fine-grained code per
 rule was not worth the churn — the code identifies the *subsystem*, and the
 message plus source span identify the rule. See [the compiler
 overview](/compiler/overview) for where each of these stages sits in the
@@ -158,18 +158,21 @@ examples from the lexer and parser specifically.
 
 ### Where each `P10xx` code is produced
 
-Every driver and project code is a call to `diag_error_code` or `diag_warning_code` (or the `_at_` forms that carry a source position), so this is the map from a code to the file to open. The highest code issued is `P1144`; allocate the next number, and never reuse one. `P1009`, `P1035`, `P1038`, `P1057`, `P1060`, `P1063` and `P1074` are not issued today and stay unused.
+Every driver and project code is a call to `diag_error_code` or `diag_warning_code` (or the `_at_` forms that carry a source position), so this is the map from a code to the file to open. The highest code in the registry is `P1149`; allocate the next number, and never reuse one. `P1009`, `P1034`, `P1035`, `P1038`, `P1047`, `P1057`, `P1060`, `P1063`, `P1067` and `P1074` are not issued today and stay unused.
 
 | File | Codes |
 |---|---|
-| `src/driver/imports.psm` | `P1001`, `P1002`, `P1068`–`P1072`, `P1094`, `P1117`, `P1118` |
-| `src/driver/library_source.psm` | `P1119`, `P1120` |
-| `src/driver/compile.psm` | `P1003`–`P1005`, `P1008`, `P1010`–`P1012`, `P1075` |
-| `src/driver/workload.psm` | `P1006`, `P1007` |
-| `src/main.psm` | `P1024`–`P1034`, `P1036`, `P1037`, `P1039`–`P1050`, `P1073`, `P1076`, `P1079`, `P1090`–`P1093`, `P1095`, `P1096`, `P1144` |
-| `src/project/ums_cli.psm` | `P1013`–`P1023`, `P1058`, `P1078`, `P1080`–`P1082`, `P1084`–`P1088` |
-| `src/project/commands.psm` | `P1059`, `P1061`, `P1062`, `P1089` |
-| `src/project/host.psm` | `P1051`–`P1056`, `P1064`–`P1067`, `P1077`, `P1083` |
+| `src/driver/imports.psm` | P1001, P1002, P1068–P1072, P1094, P1098, P1117, P1118, P1121, P1122, P1124, P1125, P1130, P1135, P1137, P1138 |
+| `src/driver/library_source.psm` | P1119, P1120 |
+| `src/driver/compile.psm` | P1003–P1005, P1008, P1010–P1012, P1075, P1114, P1142, P1147 |
+| `src/driver/plib.psm` | P1128, P1133, P1136 |
+| `src/driver/workload.psm` | P1006, P1007 |
+| `src/pir/run.psm` | P1139, P1140 |
+| `src/fmt/command.psm` | P1105–P1113 |
+| `src/main.psm` | P1024–P1033, P1036, P1037, P1039–P1046, P1048–P1050, P1073, P1076, P1079, P1090–P1093, P1095, P1096, P1099, P1115, P1116, P1126, P1127, P1131, P1132, P1134, P1141, P1143–P1146 |
+| `src/project/ums_cli.psm` | P1013–P1023, P1058, P1078, P1080–P1082, P1084–P1088, P1097, P1148, P1149 |
+| `src/project/commands.psm` | P1059, P1061, P1062, P1089, P1129 |
+| `src/project/host.psm` | P1051–P1056, P1064–P1066, P1077, P1083 |
 
 A project command prints machine output when `--diagnostic-format=json` or `--manifest` is among its arguments. In that case the launcher (`dispatchToUmsHost`) prints neither the toolchain announcement nor `P1077`, so an editor's `check` on a project with an untrusted host gets the global compiler's answer and no launcher diagnostics. `P1052`, `P1064` and `P1065` are still printed.
 

@@ -3,7 +3,7 @@ title: Lexical structure
 description: Prismio 0.3 identifiers, comments, literals, punctuation, and reserved words.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [lexer, comments, literals, keywords]
 related: [specification/grammar, language/operators, language/types]
 ---

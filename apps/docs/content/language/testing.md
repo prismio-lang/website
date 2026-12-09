@@ -3,7 +3,7 @@ title: Testing
 description: Write tests with @test, check that code is rejected with @expect, and run them with prismio test.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-11-29"
+lastUpdated: "2026-12-10"
 tags: [test, expect, testing, assert, negative tests]
 related: [language/tags, package-manager]
 ---
@@ -36,7 +36,7 @@ running 1 test(s)
 1 passed, 0 failed
 ```
 
-Testing is new in the development compiler (planned for 0.3).
+Testing is new in 0.3.
 
 A file with tests and no `main` also builds with `prismio build`: the program runs every test in order and stops
 at the first that traps.

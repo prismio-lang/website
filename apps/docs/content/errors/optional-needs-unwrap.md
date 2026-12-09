@@ -3,7 +3,7 @@ title: Optional value needs unwrap
 description: Fix Prismio member access on T? by checking and unwrapping with expect.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-08-09"
+lastUpdated: "2026-12-10"
 tags: [error, optional, none, expect]
 related: [language/optionals, language/structs, specification/type-system]
 ---
@@ -16,7 +16,7 @@ The same principle applies to other operations that require the underlying refer
 
 ## Why it happens
 
-Comparing a value with `none` does not flow-narrow it in 0.1. Optional chaining and a postfix force unwrap are not implemented, so code copied from another language will not remove `?`. `if let h = x { ... }` and `let h = x else { return }` take the value out of an optional.
+Comparing a value with `none` does not flow-narrow it. Optional chaining and a postfix force unwrap are not implemented, so code copied from another language will not remove `?`. `if let h = x { ... }` and `let h = x else { return }` take the value out of an optional.
 
 ## Invalid code
 

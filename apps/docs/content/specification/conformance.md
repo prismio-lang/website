@@ -4,7 +4,7 @@ description: What it means to conform to the Prismio 0.3 draft specification and
 status: stable
 draft: true
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [specification, conformance, versioning, compatibility]
 related: [releases/0.1.0, migration, roadmap]
 ---
@@ -29,7 +29,7 @@ It may choose a different internal AST, allocator strategy, IR, optimizer, objec
 
 ## Reference oracle
 
-The reference implementation and its positive/negative regression suite are the executable conformance oracle for 0.1. Diagnostics must identify the source location and cause, but exact prose and stable numeric error codes are not part of 0.1 conformance.
+The reference implementation and its positive/negative regression suite are the executable conformance oracle for 0.3. Diagnostics must identify the source location and cause, but exact prose and stable numeric error codes are not part of 0.3 conformance.
 
 The suite includes positive programs that must compile and negative programs that must fail. A useful alternative-implementation harness should also test runtime output/exit behavior, import graphs, overload resolution, ownership transfers, optional failure behavior, and compiler self-host cases where applicable.
 
@@ -37,11 +37,11 @@ The reference implementation is not infallible. When a test contradicts a docume
 
 ## Diagnostics
 
-An implementation should report a path, source position, primary cause, and enough context for correction. It may recover and emit more than one independent diagnostic. Stable numeric error codes are not required in 0.1; documentation slugs such as `use-after-move` are permanent web identifiers rather than compiler protocol values.
+An implementation should report a path, source position, primary cause, and enough context for correction. It may recover and emit more than one independent diagnostic. Stable numeric error codes are not required in 0.3; documentation slugs such as `use-after-move` are permanent web identifiers rather than compiler protocol values.
 
 ## Experimental extensions
 
-An implementation can expose extensions only when they do not cause invalid 0.1 programs to be silently reinterpreted as conforming standard programs. Extensions should be gated or clearly diagnosed. AIF experimental policy and WebAssembly integration must state their version/status separately.
+An implementation can expose extensions only when they do not cause invalid 0.3 programs to be silently reinterpreted as conforming standard programs. Extensions should be gated or clearly diagnosed. AIF experimental policy and WebAssembly integration must state their version/status separately.
 
 Coming Soon pages are explicitly non-normative. A reserved lexer word, proposal, syntax highlighter rule, or documentation placeholder does not expand conformance until parser, semantics, lowering, diagnostics, and tests exist.
 
@@ -51,7 +51,7 @@ Native compiler/build workflows are exercised on Windows, macOS, and Linux. Targ
 
 ## Documentation versioning
 
-The current documentation uses unprefixed canonical URLs and places `version: 0.1.0` in every reference record. When a compatibility-breaking language version is published, the current tree can be snapshotted under `/versions/<version>/`, while unprefixed URLs continue to identify the latest release. Search indexes and `llms-full.txt` include the version and status of each record to avoid mixing versions.
+The current documentation uses unprefixed canonical URLs and places `version: 0.3.0` in every reference record. When a compatibility-breaking language version is published, the current tree can be snapshotted under `/versions/<version>/`, while unprefixed URLs continue to identify the latest release. Search indexes and `llms-full.txt` include the version and status of each record to avoid mixing versions.
 
 Older pages must remain accessible with their own canonical version identity and must not claim to describe the latest compiler. Cross-version search results and AI retrieval should surface status/version metadata with every record.
 

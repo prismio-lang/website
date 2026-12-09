@@ -3,7 +3,7 @@ title: Optionals
 description: T? is a T or none. A scalar's T? is a value that costs no allocation; a reference's is a nullable pointer. Testing, ??, expect, unwrapOr, containers and printing.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-10"
+lastUpdated: "2026-12-10"
 tags: [optional, nullable, none, coalescing, expect, unwrapOr]
 related: [language/types, language/conversions, language/structs, errors/optional-needs-unwrap, stdlib/option]
 ---

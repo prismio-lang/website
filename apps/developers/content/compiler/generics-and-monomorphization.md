@@ -2,8 +2,8 @@
 title: Generics and monomorphization
 description: How Prismio discovers generic instantiations, substitutes concrete types, validates bounds, and emits one specialized copy per combination of type arguments.
 status: stable
-version: "0.1.0"
-lastUpdated: "2026-09-27"
+version: "0.3.0"
+lastUpdated: "2026-12-10"
 tags: [generics, monomorphization, compiler]
 related: [compiler/traits-impls-and-dispatch, compiler/semantic-analysis-and-types, aif/layout-selection]
 ---
@@ -181,7 +181,7 @@ and `monoCollectTemplates` parks templates on `module.child2`, so `ir_decl_count
 `semaDeclaresFunction` answer 0 for a generic function that a call resolves perfectly well. Anything
 that must know a generic exists *before* writing a call to it asks `monoHasTemplate(module, name,
 kind)` instead, and `monoHasTemplateOfArity(module, name, count)` when the parameter count matters.
-Two rewrites learned this in 0.1.0:
+Two rewrites learned this before 0.3:
 
 - **`semaPropertyRewrite`** turns `r.isOk` into a call. A property declared on
   `impl<T, E> Result<T, E>` is a template, so the rewrite used to see no function and read the property

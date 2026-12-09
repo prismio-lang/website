@@ -3,7 +3,7 @@ title: Private or internal declaration
 description: Fix Prismio uses of a function, global, struct, enum or struct field from outside the file or package that declares it.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-10-15"
+lastUpdated: "2026-12-10"
 tags: [error, visibility, modules, private, internal]
 related: [language/modules, language/methods, specification/name-resolution]
 ---
@@ -45,7 +45,7 @@ fn main() -> Int {
 
 ```text
 error: `scale` is private to the file that declares it
-  note: drop `private` from its declaration, or mark it `internal` to share it within its package
+  note: mark it `public` to make it part of its module's surface, or `internal` to share it within its package
 ```
 
 `tripled` calls `scale` perfectly legally, because it is in the same file. That is

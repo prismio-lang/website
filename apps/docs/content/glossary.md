@@ -3,7 +3,7 @@ title: Prismio glossary
 description: Canonical definitions for Prismio compiler, type-system, ownership, module, and AIF terminology.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-13"
+lastUpdated: "2026-12-10"
 tags: [glossary, terminology, definitions]
 related: [language, specification, compiler/aif]
 ---
@@ -50,13 +50,13 @@ related: [language, specification, compiler/aif]
 
 **region** — A lexical allocation scope, optionally constrained by a byte budget.
 
-**seed compiler** — Target-neutral LLVM IR, committed in the compiler repository as `bootstrap/seed.ll` and also attached to each release as `prismio-seed-<version>.ll`, used to break the initial self-hosting cycle.
+**seed compiler** — Target-neutral LLVM IR, pinned by hash in the compiler repository's `bootstrap/zstage.json` but not committed to git, used to break the initial self-hosting cycle.
 
 **sink parameter** — A parameter that consumes a move-only argument.
 
 **inout parameter** — A mutable borrowed parameter. The caller retains ownership.
 
-**tier** — An AIF allocation strategy such as stack (`T0`), region (`T1`), unique escaping (`T2`), reference counted (`T3`), or cycle aware (`T4b`).
+**tier** — An AIF allocation strategy such as stack (`T0`), region (`T1`), unique escaping (`T2`), reference counted (`T3`), cross-thread with atomic reference counts (`T4a`), or cycle aware (`T4b`).
 
 **wildcard import** — `path.*`, which imports sorted direct `.psm` children of a directory without recursion.
 

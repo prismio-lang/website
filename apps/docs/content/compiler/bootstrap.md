@@ -1,72 +1,23 @@
 ---
 title: Bootstrapping and fixed points
-description: Build Prismio compiler generations from the target-neutral seed or a trusted previous compiler.
+description: How a machine with no Prismio gets its first compiler, and where the contributor details live.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-11-13"
+lastUpdated: "2026-12-10"
 tags: [compiler, bootstrap, self-hosting, reproducibility]
-related: [start/installation, guides/compiler-development, specification/conformance]
+no-command: a pointer page; the commands are in the developer documentation
+related: [start/installation, specification/conformance]
 ---
 
-Self-hosting creates a cycle: Prismio source needs a Prismio compiler. The project breaks it with target-neutral LLVM IR for a seed compiler. The seed is `bootstrap/seed.ll`, committed in the compiler repository, and the same seed is also attached to each release as `prismio-seed-<version>.ll`. `--seed` reads the committed file; pass a path after it to use another.
+Self-hosting creates a cycle: the Prismio compiler is written in Prismio, so building it needs a Prismio compiler. The project breaks the cycle with a **seed**, target-neutral LLVM IR for an earlier compiler.
 
-The seed is a trust anchor, not the preferred everyday implementation. Its job is to reconstruct a current compiler whose later generations can be checked against one another.
+## What you need to know as a user
 
-## Generation workflow
+- **Installing Prismio does not involve the seed.** The release archive contains a ready compiler; see [Installation](/start/installation).
+- **The seed is not stored in git.** The compiler repository holds only `bootstrap/zstage.json`, which pins the seed's SHA-256, its size, the commit it was cut from and the mirrors that serve it.
+- **A machine with no compiler** downloads the pinned seed once, checks its hash and caches it per user in `~/.cache/prismio/stage0/` (`PRISMIO_CACHE_DIR` overrides the location). It then builds a compiler from the seed and uses that compiler to rebuild itself.
+- **The seed is a trust anchor, not an everyday compiler.** Later generations are compared with one another (a fixed point) so a compiler cannot quietly depend on the generation that built it.
 
-```bash
-python3 tools/bootstrap.py --seed --out build/gen0
-python3 tools/bootstrap.py --compiler build/gen0 --out build/gen1
-python3 tools/bootstrap.py --compiler build/gen1 --out build/gen2
-```
+## For contributors
 
-Conceptually:
-
-- the committed seed produces `gen0` for the host;
-- `gen0` compiles the current Prismio compiler source into `gen1`;
-- `gen1` compiles the same source into `gen2`; and
-- fixed-point checks compare the relevant `gen1` and `gen2` outputs.
-
-Use explicit paths for every compiler generation so an unrelated `prismio` on `PATH` cannot enter the chain.
-
-`tools/bootstrap.py` is the same script on Windows. Each generation compiles `src/main.psm`, lowers the resulting IR with Clang, rebuilds runtime/backend C sources from the current tree, and links LLVM C API support.
-
-The script also coordinates the pinned LLVM line and platform-specific executable naming/link requirements. Use it instead of manually reproducing its link command when validating self-hosting.
-
-## Why the runtime and backend C sources come from the working tree
-
-The compiler is not only Prismio code. Its runtime and its LLVM backend bridge are C, and a change to either has to reach the next generation. This repository's `build.ums` lists those files as `native` sources of its `prismio` target, so `prismio build` compiles them from the working tree on every build (through a cache keyed by their content) and links them into the new compiler. Nothing about them is built into the compiler doing the building. An older generation, the installed compiler and the project's own host all produce a compiler with the current C, and `tools/bootstrap.py` does the same when no compiler exists yet.
-
-Two things are still true. The frontend source must be parseable by the compiler doing the build, which is what the committed seed has to stay able to do. And the programs a compiler builds link the runtime library installed beside it, so a runtime edit needs that library re-emitted: a compiler with a source tree beside it refuses to build with a library made from different runtime sources (`P1004`) rather than link a stale one.
-
-## Fixed-point meaning
-
-A fixed-point check compares successive compiler outputs. It detects a compiler whose behavior depends on the generation used to build it. CI also rejects duplicate symbols in generated IR and verifies that the seed contains no host-specific target triple.
-
-A fixed point does not prove the compiler implements the intended language; two generations can agree on the same bug. Positive/negative regression tests and specification conformance remain necessary. The fixed point specifically establishes generation stability for the checked artifacts.
-
-Native executable bytes can contain platform linker metadata, so the repository workflow compares the appropriate canonical outputs rather than assuming every final binary is bit-identical across hosts.
-
-## Diagnose divergence
-
-When generations disagree:
-
-1. rerun from a clean set of explicitly named build outputs;
-2. confirm Prismio and LLVM versions;
-3. emit compiler LLVM IR from both relevant generations;
-4. find the earliest differing declaration/function;
-5. reduce it to a small source program;
-6. add a regression test; and
-7. determine whether the older or newer behavior matches the intended specification.
-
-Do not update the trusted seed merely to make a divergence disappear. Seed updates should be reviewable consequences of intentional compiler/toolchain changes.
-
-## Platform neutrality
-
-Seed IR must not embed a host target triple or other machine-specific assumptions. Host LLVM/Clang supplies native lowering when the seed is instantiated. CI checks Windows, macOS, and Linux workflows so portability failures surface before a seed is trusted.
-
-## Reproducibility record
-
-For a release, record source revision, seed identity, Prismio version, LLVM version, host/target, bootstrap commands, regression result, AIF oracle result, and fixed-point comparison. This information lets another maintainer reproduce the trust chain instead of relying on an unlabeled compiler binary.
-
-Record how each generation was built, with `prismio build` or with the bootstrap scripts. Both compile the runtime and backend C from the working tree, so the record is what lets a reader tell them apart.
+Generation workflow, fixed-point checks, how to diagnose divergence, platform neutrality and the reproducibility record are compiler-internal. They are in the developer documentation: [Bootstrapping and fixed points](https://developers.prismio.org/compiler/bootstrap) and the [contributor guide](https://developers.prismio.org/start/compiler-development).
