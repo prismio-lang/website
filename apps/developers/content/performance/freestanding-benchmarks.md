@@ -137,6 +137,19 @@ Those were the proofs alone. With unrolling (above) and the bounds checks the co
 
 The suite keeps C's default, because C's default is what C is, and the README says so. When a row is behind C, run it with `-fwrapv` before treating it as code generation, and use `PRISMIO_NOWRAP=0` and `PRISMIO_RANGE_PROOFS=0` ([method](/performance/wrapping-integers-and-tight-loops#method)) to separate what the proofs buy from what the versioning around them costs.
 
+## Quicksort, checked and unchecked
+
+Since 2026-12-04 a `[T]` index is bounds-checked, and C's and Rust's arms are not. The benchmark's `quick` is
+`@unchecked` so the three arms make the same promise: **9.39 M** instructions against C's 10.10 M. Left checked it
+is 11.08 M. The check itself is about 0.25 M of the gap; the rest was one extra instruction per element in the downward
+scan. IndVarSimplify widened the counters and the compare `i <= j` after the scans to 64 bits, while the narrow
+`trunc nsw` values stayed in use, so LoopStrengthReduce kept a pointer, the wide counter and the narrow one. The
+`NarrowWidenedCompare` pass (`runtime/llvm_bridge.cpp`; with `HOT_LOOP_UNROLL`, freestanding only;
+`PRISMIO_NARROW_COMPARES=0` turns it off) makes a signed 64-bit compare on the existing truncations, which makes the
+scan four instructions an element, as the upward scan was. Switching widening off for the whole target is worse
+(knapsack 3.14 to 3.85 M). The other 19 workloads read the same with and without the pass. The checked build is
+the open part; see `docs/KNOWN_ISSUES.md`.
+
 ## Reading a disagreement
 
 A count can differ between arms for reasons that are not the compiler's code generation: a `memcpy` or `memset` call that one arm makes and another inlines, a bounds check Rust keeps and the others do not, a fixed-array initialisation that zeroes memory in one language and not another. Before filing a ratio as a code-generation loss, find where the extra instructions are. In 2026-10-08's first results, `edit_distance` was 2.0× C. Almost all of the gap was 600 rows of the harness's byte-loop `memcpy` (about 5.2M of 5.6M); the rest was one extra instruction per cell in Prismio's inner loop (15 against C's 14), 0.36M. The harness now moves words, and the row reads 1.05×. Count the inner loops yourself: this page's first version said they were identical, and they were not.
