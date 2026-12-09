@@ -2,7 +2,7 @@
 title: Collection representations
 description: The current List, HashMap, Slice, and DataView runtime forms, ownership modes, growth behavior, and compiler specialization points.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [runtime, collections, memory]
 related: [aif/layout-selection, compiler/generics-and-monomorphization, runtime/allocation-arenas-rc-and-cycles]

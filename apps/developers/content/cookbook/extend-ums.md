@@ -2,7 +2,7 @@
 title: Extend the UMS manifest
 description: Carry a new build.ums capability through tokens, syntax, lowering, validation, planning, diagnostics, tests and bootstrap, with the manifest errors you will hit on the way.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 tags: [cookbook, ums, build-system]
 related: [tooling/ums-overview, tooling/build-manifest, tooling/compiler-host-and-promotion, compiler/diagnostics]
 lastUpdated: "2026-12-10"

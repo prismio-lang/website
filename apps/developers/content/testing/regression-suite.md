@@ -2,7 +2,7 @@
 title: Positive and negative regression tests
 description: How Prismio test fixtures establish accepted behavior, rejected boundaries, diagnostics, output, and ownership correctness.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [testing, regression, diagnostics]
 related: [testing/overview, cookbook/add-a-language-feature, cookbook/add-a-diagnostic]

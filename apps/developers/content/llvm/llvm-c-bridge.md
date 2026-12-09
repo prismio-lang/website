@@ -2,7 +2,7 @@
 title: LLVM C API bridge
 description: A categorized reference to the LLVM 23 C API used by Prismio's native backend and the ir_* operations exposed to self-hosted code.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [llvm, c-api, bridge]
 related: [llvm/overview, llvm/types-and-abi, llvm/functions-and-calls]

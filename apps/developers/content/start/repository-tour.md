@@ -2,7 +2,7 @@
 title: Repository tour
 description: Where each decision lives in the compiler checkout — compiler, runtime, std, UMS, tests, evidence — and how to find what owns a behaviour.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [repository, architecture, contributing]
 related: [compiler/overview, runtime/overview, tooling/ums-overview]

@@ -11,7 +11,7 @@ import {pageMetadata} from "@/lib/seo";
 
 export const metadata = pageMetadata({
     title: "Prismio Team — Language and Compiler Developers",
-    description: "Prismio is built by its creator, Saksham Jaiswal. See what exists in 0.3, what doesn't yet, and how to contribute.",
+    description: "Prismio is built by its creator, Saksham Jaiswal. Who works on the compiler, how decisions are made, and how to contribute or sponsor.",
     path: "/team",
 });
 

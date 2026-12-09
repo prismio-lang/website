@@ -23,6 +23,7 @@ const siteConfig = {
     vscodeExtension: "https://marketplace.visualstudio.com/items?itemName=Prismio.prismio",
     playground: "https://play.prismio.org",
     fossUnitedGrant: "https://fossunited.org/grants/prismio",
+    githubSponsors: "https://github.com/sponsors/prismio-lang",
 };
 
 const PRISMIO_VERSION = "0.3.0";
@@ -42,6 +43,8 @@ function lastChanged(...sources) {
 const releaseFiles = readdirSync(join(rootDir, "content", "releases")).filter((file) => file.endsWith(".md"));
 const releaseDate = (file) => /^date:\s*"?([0-9-]+)"?/m.exec(readFileSync(join(rootDir, "content", "releases", file), "utf8"))?.[1] ?? null;
 const releaseDates = releaseFiles.map(releaseDate).filter(Boolean).sort();
+const releaseSummary = (file) => /^summary:\s*(.+)$/m.exec(readFileSync(join(rootDir, "content", "releases", file), "utf8"))?.[1]?.trim() ?? "";
+const latestRelease = { summary: releaseSummary(`${PRISMIO_VERSION}.md`) };
 
 // lastmod is the day the page's own source last changed; a page without a date states none rather than today.
 const sitePages = [
@@ -72,14 +75,24 @@ try {
 
 > ${siteConfig.description}
 
-Prismio ${PRISMIO_VERSION} was released on ${PRISMIO_RELEASE_DATE} and is pre-1.0 (0.4.0 comes next and has no date yet): the language and library can still change incompatibly, and it is not production-ready. Install it with: curl -fsSL https://prismio.org/install.sh | sh (macOS and Linux) or from a release archive on GitHub. Pages marked Coming Soon in the documentation describe unimplemented features and must not be presented as accepted syntax.
+Prismio ${PRISMIO_VERSION} was released on ${PRISMIO_RELEASE_DATE} and is pre-1.0: the language and library can still change incompatibly, and it is not production-ready. Install it with: curl -fsSL https://prismio.org/install.sh | sh (macOS and Linux) or from a release archive on GitHub. Pages marked Coming Soon in the documentation describe unimplemented features and must not be presented as accepted syntax.
+
+## Key facts
+
+- Prismio is a statically typed systems language, compiled to native code through LLVM ${LLVM_VERSION}; its compiler is written in Prismio and builds itself to a byte-identical result.
+- It has no garbage collector, no manual free() and no lifetime annotations: the compiler picks how each allocation is managed (stack, region, single owner, reference counting) and "prismio aif" reports what it chose and why.
+- Licence: Apache-2.0. Source: ${siteConfig.github}
+- Release archives: macOS (Apple silicon), Linux (x64, ARM64) and Windows (x64, ARM64). Intel Macs and musl Linux are not supported.
+- The compiler carries its own LLVM; building programs needs the platform's C linker and libraries.
+- Performance claims are measured on Apple silicon (ARM64); x86_64 ratios may differ. Method and per-workload results: ${siteConfig.url}/benchmarks
 
 ## Start here
 
-- [Install](${siteConfig.url}/install): Install the compiler with a one-line script or build from source
+- [Install](${siteConfig.url}/install): Install the compiler with a one-line script or a prebuilt archive, or build it from source
 - [About](${siteConfig.url}/about): Architecture, AIF, LLVM backend, concurrency model and C interoperability
 - [Roadmap](${siteConfig.url}/roadmap): What is implemented and what is not yet
 - [Release notes](${siteConfig.url}/releases): What each version contains, its breaking changes and known limits
+- [Prismio ${PRISMIO_VERSION} release notes](${siteConfig.url}/releases/${PRISMIO_VERSION}): ${latestRelease.summary}
 - [Benchmarks](${siteConfig.url}/benchmarks): Measured toolchain and runtime results with methodology
 
 ## Documentation
@@ -96,6 +109,7 @@ Prismio ${PRISMIO_VERSION} was released on ${PRISMIO_RELEASE_DATE} and is pre-1.
 - [Releases](${siteConfig.github}/releases): Release notes and downloads
 - [Community](${siteConfig.url}/community): Discord, issues and contribution guide
 - [Team](${siteConfig.url}/team): Creator and maintainers
+- [Sponsors](${siteConfig.url}/sponsors): Fund Prismio through GitHub Sponsors (${siteConfig.githubSponsors}) or by bank transfer
 
 ## Ecosystem & Tooling
 
@@ -145,8 +159,12 @@ Contact: ${siteConfig.email}
         description: siteConfig.description,
         type: "programming-language",
         version: PRISMIO_VERSION,
+        releaseDate: PRISMIO_RELEASE_DATE,
+        license: "Apache-2.0",
         status: "active development, not production-ready",
         backend: `LLVM ${LLVM_VERSION}`,
+        platforms: ["macOS arm64", "Linux x64", "Linux arm64", "Windows x64", "Windows arm64"],
+        install: "curl -fsSL https://prismio.org/install.sh | sh",
         links: {
             documentation: siteConfig.docsUrl,
             developers: siteConfig.developersUrl,
@@ -183,6 +201,8 @@ Contact: ${siteConfig.email}
         type: "programming-language",
         description: siteConfig.description,
         version: PRISMIO_VERSION,
+        releaseDate: PRISMIO_RELEASE_DATE,
+        license: "Apache-2.0",
         status: "active development, not production-ready",
         capabilities: [
             "Statically typed systems programming",
@@ -190,6 +210,8 @@ Contact: ${siteConfig.email}
             "Adaptive Inference Framework (AIF) memory-placement analysis",
             "Direct C interoperability",
             "Self-hosted compiler and toolchain",
+            "Structured concurrency (async, await, scope, spawn) and freestanding builds",
+            "Built-in language server and formatter (prismio lsp, prismio fmt)",
         ],
         backend: {
             name: "LLVM",
@@ -204,6 +226,8 @@ Contact: ${siteConfig.email}
             vscode: siteConfig.vscodeExtension,
             source: siteConfig.github,
             releases: `${siteConfig.github}/releases`,
+            releaseNotes: `${siteConfig.url}/releases/${PRISMIO_VERSION}`,
+            sponsors: `${siteConfig.url}/sponsors`,
             llms: `${siteConfig.url}/llms.txt`,
             summary: `${siteConfig.url}/ai/summary.json`,
             faq: `${siteConfig.url}/ai/faq.json`,

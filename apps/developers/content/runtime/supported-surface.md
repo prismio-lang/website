@@ -2,7 +2,7 @@
 title: Builtins, standard modules, and foreign code
 description: "What a Prismio program can call, where each operation lives, who owns what it returns, and how contributors decide between compiler lowering, a standard module, and C."
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [runtime, stdlib, ffi, ownership]
 related: [runtime/overview, runtime/tasks-and-channels, aif/ffi-contracts, compiler/string-representation, cookbook/add-a-runtime-or-stdlib-api]

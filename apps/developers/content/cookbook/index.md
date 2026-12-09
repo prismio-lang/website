@@ -2,7 +2,7 @@
 title: Prismio cookbook
 description: Task-oriented Prismio 0.3 recipes that combine language and compiler features, plus the check/run/verify loop every recipe on this page assumes.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [cookbook, recipes, practical]
 related: [cookbook/cli-arguments, cookbook/c-ffi, cookbook/add-a-language-feature, cookbook/debug-a-compiler-regression, cookbook/extend-ums]

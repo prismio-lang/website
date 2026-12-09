@@ -2,7 +2,7 @@
 title: UMS build graph and native linking
 description: How UMS resolves packages, local dependencies, targets, artifacts, libraries, frameworks, files, and ordered build commands.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [ums, dependencies, linking]
 related: [tooling/build-manifest, runtime/platform-and-packaging, compiler/imports-and-symbols]

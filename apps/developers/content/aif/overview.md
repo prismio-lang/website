@@ -2,7 +2,7 @@
 title: Adaptive Inference Framework overview
 description: What AIF decides, how to see its decisions on your own code, and the map of the pass for contributors changing it.
 status: experimental
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [aif, memory, architecture]
 related: [compiler/aif-internals, aif/tiers-and-analysis-domains, aif/reuse-reports-and-verification, testing/aif-differential]

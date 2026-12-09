@@ -2,7 +2,7 @@
 title: Control-flow lowering
 description: How Prismio branches, loops, matches, short-circuit operators, returns, drops, and region exits become valid LLVM basic blocks.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [llvm, control-flow, lowering]
 related: [compiler/enums-and-pattern-lowering, compiler/loop-guards, llvm/functions-and-calls]

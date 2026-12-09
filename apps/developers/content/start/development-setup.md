@@ -2,7 +2,7 @@
 title: Development environment
 description: Prepare a Prismio compiler checkout with its pinned LLVM, platform tools, Python, and a known compiler generation.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [setup, llvm, toolchain]
 related: [compiler/bootstrap, start/local-compiler-loop, tooling/debugging-targets-and-build-tracing]

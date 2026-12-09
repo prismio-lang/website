@@ -2,7 +2,7 @@
 title: Functions and calls
 description: Declaration staging, symbol selection, parameter attributes, direct and indirect calls, task thunks, vtables, and temporary ownership.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [llvm, functions, calls]
 related: [llvm/types-and-abi, compiler/traits-impls-and-dispatch, runtime/tasks-and-channels, compiler/closures-and-captures]

@@ -2,7 +2,7 @@
 title: Trace your first compiler change
 description: A practical map for carrying one Prismio behavior change through syntax, semantics, AIF, LLVM, tests, and docs.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [workflow, compiler, testing]
 related: [cookbook/add-a-language-feature, compiler/pipeline-and-driver, testing/regression-suite]

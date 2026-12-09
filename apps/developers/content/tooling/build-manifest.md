@@ -2,7 +2,7 @@
 title: build.ums manifest reference
 description: The syntax of build.ums, every block, key and call with what it accepts and its default, and every UMS diagnostic code with its message and fix.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [ums, manifest, reference, diagnostics]
 related: [tooling/ums-overview, tooling/build-graph-and-linking, tooling/compiler-host-and-promotion, compiler/diagnostics, cookbook/extend-ums]

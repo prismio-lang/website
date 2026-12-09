@@ -2,7 +2,7 @@
 title: Runtime IR and optimization
 description: Runtime-module curation, module linking, LLVM verification, optimization levels, alias metadata, object emission, and ORC JIT execution.
 status: experimental
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [llvm, runtime-ir, optimization]
 related: [llvm/llvm-c-bridge, compiler/loop-guards, performance/investigation-method]

@@ -2,7 +2,7 @@
 title: AIF reuse, reports, and verification
 description: Unique-update reuse, destination passing, human storage plans, decision explanations, manifests, and runtime verification.
 status: experimental
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [aif, reuse, verification]
 related: [aif/overview, testing/aif-differential, compiler/diagnostics]

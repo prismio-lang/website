@@ -2,7 +2,7 @@
 title: Add or change a diagnostic
 description: Implement Prismio diagnostics with accurate source spans, recovery behavior, human prose, JSON output, and negative-suite coverage.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [cookbook, diagnostics, testing]
 related: [compiler/diagnostics, tooling/ide-protocol, testing/regression-suite, start/repository-tour]

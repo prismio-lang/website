@@ -2,7 +2,7 @@
 title: AIF oracle and differential testing
 description: Why the allocation analysis is written twice, how to run the comparison, and how to read it when the two disagree.
 status: experimental
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [testing, aif, oracle]
 related: [aif/overview, aif/reuse-reports-and-verification, compiler/frontend, performance/investigation-method]

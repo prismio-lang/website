@@ -2,7 +2,7 @@
 title: Security and compatibility boundaries
 description: Prismio compiler trust, unsafe foreign code, runtime verification limits, pre-1.0 compatibility, and responsible reporting.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [security, compatibility, ffi]
 related: [aif/ffi-contracts, runtime/platform-and-packaging, releases/0.1.0]

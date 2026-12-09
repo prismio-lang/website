@@ -7,7 +7,7 @@ import {siteConfig} from "@/config/site";
 import {pageMetadata} from "@/lib/seo";
 
 export const metadata = pageMetadata({
-    title: "Sponsors · Prismio",
+    title: "Sponsor Prismio — GitHub Sponsors and Bank Transfer",
     description: "Support Prismio on GitHub Sponsors or by bank transfer. What the funding pays for, how to sponsor, and how sponsors are credited.",
     path: "/sponsors",
 });

@@ -2,7 +2,7 @@
 title: AIF tiers and analysis domains
 description: The escape, alias, thread, and cycle facts that place Prismio allocations into T0 through T4 storage tiers, and how to read a placement that surprises you.
 status: experimental
-version: "0.1.0"
+version: "0.3.0"
 tags: [aif, allocation, analysis]
 related: [aif/overview, aif/regions-views-and-provenance, runtime/allocation-arenas-rc-and-cycles]
 lastUpdated: "2026-12-10"

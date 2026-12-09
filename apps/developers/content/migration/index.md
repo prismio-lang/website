@@ -3,7 +3,7 @@ title: Migration guides
 description: Version-aware migration policy and current checks for code written against earlier Prismio prototypes or documentation.
 status: stable
 draft: true
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [migration, compatibility, versions]
 related: [releases/0.1.0, project/security-and-compatibility, roadmap]

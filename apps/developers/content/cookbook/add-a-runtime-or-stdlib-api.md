@@ -2,7 +2,7 @@
 title: Add a runtime or standard-library API
 description: Choose the correct Prismio implementation layer, specify ownership, connect native symbols, and prove behavior across targets.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [cookbook, runtime, stdlib]
 related: [runtime/supported-surface, aif/ffi-contracts, llvm/llvm-c-bridge, runtime/overview, runtime/library-artifacts, tooling/compiler-host-and-promotion]

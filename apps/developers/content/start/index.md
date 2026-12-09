@@ -2,7 +2,7 @@
 title: Contributing to the Prismio compiler
 description: The entry point for developers building, testing, debugging, and extending the self-hosted Prismio toolchain.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [contributing, compiler, onboarding]
 related: [start/repository-tour, start/development-setup, start/local-compiler-loop]

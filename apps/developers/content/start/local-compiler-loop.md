@@ -2,7 +2,7 @@
 title: Local compiler development loop
 description: Build and test Prismio through the UMS project host without losing a working compiler generation.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [workflow, self-hosting, ums]
 related: [tooling/compiler-host-and-promotion, testing/fixed-point-verification, compiler/bootstrap]

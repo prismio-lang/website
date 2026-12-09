@@ -2,7 +2,7 @@
 title: Add a language feature
 description: A complete contributor path for changing Prismio syntax or semantics across tokens, parsing, types, ownership, AIF, LLVM, tests, and docs.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [cookbook, compiler, language]
 related: [compiler/frontend, compiler/semantic-analysis-and-types, testing/regression-suite, compiler/overview, aif/overview]

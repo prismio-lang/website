@@ -2,7 +2,7 @@
 title: AIF layout selection
 description: How Prismio chooses object and container layout from access evidence, field temperature, flatness and conversion cost — and why the obvious hot/cold cut can be wrong.
 status: experimental
-version: "0.1.0"
+version: "0.3.0"
 tags: [aif, layout, soa]
 related: [compiler/string-representation, runtime/collection-representations, performance/investigation-method]
 lastUpdated: "2026-12-10"

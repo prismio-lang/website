@@ -2,7 +2,7 @@
 title: Unified Manifest System overview
 description: The UMS architecture from build.ums tokens and AST through validation, dependency resolution, build planning, and command execution.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [ums, build-system, projects]
 related: [tooling/build-manifest, tooling/build-graph-and-linking, tooling/compiler-host-and-promotion]

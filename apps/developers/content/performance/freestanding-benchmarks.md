@@ -2,7 +2,7 @@
 title: The freestanding benchmark suite
 description: How benchmarks/run.py loads the bare-metal suite, the instruction-counting method and its calibration, the harness contract, the results.json schema, how to add a workload, and the target requirements the three arms share.
 status: experimental
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [benchmarks, freestanding, qemu, harness, methodology]
 related: [performance/benchmark-contract, performance/running-adding-and-reading-results, performance/telling-a-difference-from-noise, runtime/platform-and-packaging]

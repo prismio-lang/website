@@ -1,8 +1,8 @@
 import {faqItems} from "@/config/faq";
 import {siteConfig} from "@/config/site";
-import {PRISMIO_VERSION} from "@prismio/utils";
+import {PRISMIO_RELEASE_DATE, PRISMIO_VERSION} from "@prismio/utils";
 
-/** schema.org versions are bare numbers; the shared constant is the tag name ("v0.2.0"). */
+/** schema.org versions are bare numbers; the shared constant is the tag name ("v0.3.0"). */
 const VERSION = PRISMIO_VERSION.replace(/^v/, "");
 
 export const PRISMIO_ORG_ID =
@@ -85,12 +85,18 @@ export const prismioEntityData = {
       "name": "Prismio",
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "Compiler and Systems Programming Language",
-      "operatingSystem": "macOS, Linux, Windows",
+      "operatingSystem": "macOS (Apple silicon), Linux (x64, ARM64), Windows (x64, ARM64)",
       "description": siteConfig.description,
       "url": "https://prismio.org",
       "downloadUrl": "https://prismio.org/install",
       "license": "https://www.apache.org/licenses/LICENSE-2.0",
       "softwareVersion": VERSION,
+      "datePublished": PRISMIO_RELEASE_DATE,
+      "dateModified": PRISMIO_RELEASE_DATE,
+      "releaseNotes": `https://prismio.org/releases/${VERSION}`,
+      "installUrl": "https://prismio.org/install",
+      "isAccessibleForFree": true,
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
       // The toolchain carries its own LLVM; what the machine needs is the system linker and C library.
       "softwareRequirements": "The platform's C linker and C library (Xcode Command Line Tools, a C development package, or the Visual Studio C++ workload)",
       "author": {

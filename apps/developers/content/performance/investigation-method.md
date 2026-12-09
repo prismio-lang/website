@@ -2,7 +2,7 @@
 title: Performance investigation method
 description: A repeatable path from benchmark regression through profiling, allocation evidence, LLVM IR, assembly, controlled candidates, and acceptance.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [performance, profiling, llvm]
 related: [performance/benchmark-contract, performance/decisions-and-rejected-experiments, llvm/runtime-ir-and-optimization, aif/layout-selection]

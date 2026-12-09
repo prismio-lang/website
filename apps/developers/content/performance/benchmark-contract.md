@@ -2,7 +2,7 @@
 title: Cross-language benchmark contract
 description: The equivalence, checksum, compiler, sampling, and unsupported-workload rules for Prismio's maintained benchmark suite.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [benchmarks, performance, methodology]
 related: [performance/freestanding-benchmarks, performance/telling-a-difference-from-noise, performance/running-adding-and-reading-results, performance/investigation-method, testing/overview]

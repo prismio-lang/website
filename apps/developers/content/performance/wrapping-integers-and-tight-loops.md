@@ -2,7 +2,7 @@
 title: Wrapping integers and tight loops
 description: Why a language whose Int wraps fell 5–12% behind C on tight integer loops, the shapes behind it, what was built to close the gap without making overflow undefined, every alternative that was measured, and the prior art and references.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [performance, llvm, nsw, overflow, loops, freestanding, research]
 related: [compiler/loop-guards, performance/freestanding-benchmarks, performance/decisions-and-rejected-experiments, llvm/runtime-ir-and-optimization]

@@ -2,7 +2,7 @@
 title: Run, extend, and read the benchmark suite
 description: Execute the Prismio benchmark harness, inspect its JSON, add equivalent language arms, and record unsupported capabilities honestly.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [benchmarks, harness, results]
 related: [performance/freestanding-benchmarks, performance/benchmark-contract, performance/investigation-method, performance/telling-a-difference-from-noise, roadmap]

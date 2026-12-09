@@ -2,7 +2,7 @@
 title: LLVM backend overview
 description: How Prismio turns a checked program and its AIF plan into verified LLVM IR, how to read what it emitted, and the path through the C bridge for contributors changing it.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [llvm, backend, codegen]
 related: [compiler/pipeline-and-driver, llvm/llvm-c-bridge, llvm/runtime-ir-and-optimization]

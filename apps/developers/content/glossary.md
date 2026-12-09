@@ -2,7 +2,7 @@
 title: Prismio glossary
 description: Canonical definitions for Prismio compiler, type-system, ownership, module, and AIF terminology.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [glossary, terminology, definitions]
 related: [compiler/overview, aif/overview, llvm/overview]

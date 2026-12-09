@@ -2,7 +2,7 @@
 title: Debugging, targets, and build tracing
 description: Separate frontend, AIF, LLVM, native-link, target, and runtime failures using Prismio's supported inspection commands.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [debugging, targets, tracing]
 related: [llvm/debug-information, compiler/cli, runtime/platform-and-packaging]

@@ -55,8 +55,8 @@ export const docsConfig: DocsAppConfig = {
         },
         statusFacts: [
             { status: "Stable", detail: "Native compiler, core language, traits, generics, ownership, imports, FFI" },
-            { status: "Experimental", detail: "AIF memory policy, async and tasks, freestanding builds, WebAssembly targeting" },
-            { status: "Planned", detail: "A package registry, networking, regex, mutexes, a suspending executor" },
+            { status: "Experimental", detail: "AIF memory policy, async and tasks, freestanding builds" },
+            { status: "Planned", detail: "A package registry, networking, regex, mutexes, a suspending executor, WebAssembly (blocked on a wasm32 C library)" },
         ],
         foundations: {
             sectionLabel: "Learning path",

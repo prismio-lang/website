@@ -30,7 +30,7 @@ export default function CTA() {
                             A working compiler with a deliberately unfinished ecosystem.
                         </h2>
                         <p className="mt-6 text-base leading-7 text-zinc-400">
-                            Prismio v0.1 is in active development. It self-hosts, emits native binaries, runs its project workflow,
+                            Prismio 0.3 is in active development. It self-hosts, emits native binaries, runs its project workflow,
                             and ships the core language, memory analysis, standard containers,
                             file and process APIs, native tasks, and typed channels.
                         </p>

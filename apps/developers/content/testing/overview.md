@@ -2,7 +2,7 @@
 title: Testing the compiler
 description: The Prismio validation layers, the test engine behind `prismio suite`, its profiles, its cache keys and how to add a test.
 status: stable
-version: "0.1.0"
+version: "0.3.0"
 lastUpdated: "2026-12-10"
 tags: [testing, compiler, contributing]
 related: [testing/regression-suite, testing/fixed-point-verification, testing/aif-differential]

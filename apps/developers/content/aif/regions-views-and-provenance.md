@@ -2,7 +2,7 @@
 title: Regions, views, and provenance
 description: How AIF relates lexical regions, nonlexical lifetime evidence, slices, field views, and returned aliases to an owner — and the two ways getting it wrong shows up.
 status: experimental
-version: "0.1.0"
+version: "0.3.0"
 tags: [aif, regions, views]
 related: [aif/tiers-and-analysis-domains, compiler/ownership-and-drop-lowering, aif/reuse-reports-and-verification]
 lastUpdated: "2026-12-10"
