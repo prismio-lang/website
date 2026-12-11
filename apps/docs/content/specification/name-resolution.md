@@ -1,10 +1,10 @@
 ---
 title: Name and import resolution
-description: Scope, shadowing, overload, field, variant, and source-import resolution rules for Prismio 0.3.
+description: Scope, shadowing, overload, field, variant, and source-import resolution rules for Prismio 0.4.
 status: stable
 draft: true
-version: "0.3.0"
-lastUpdated: "2026-12-10"
+version: "0.4.0"
+lastUpdated: "2026-12-11"
 tags: [specification, name-resolution, scope, imports]
 related: [language/modules, language/variables, language/functions]
 ---
@@ -33,7 +33,7 @@ Function parameters are bindings in the function body's lexical environment. Loo
 
 ## Top-level declarations
 
-Top-level structs, enums, globals, and other same-kind named declarations must be unique after import flattening. Functions with the same name form an overload set when parameter arity or exact parameter types differ. A call resolves against argument count and exact types; return type does not participate.
+Top-level struct and enum names must be unique across both kinds after import flattening; a duplicate is reported as `P1150`. Other same-kind named declarations must also be unique, except where the language permits overloads. Functions with the same name form an overload set when parameter arity or exact parameter types differ. A call resolves against argument count and exact types; return type does not participate.
 
 No implicit numeric conversion is performed merely to make an overload applicable. If candidates remain ambiguous or none matches, the call is a static error.
 
@@ -43,7 +43,7 @@ The program entry point is a top-level `main` declaration. Top-level executable 
 
 Fields resolve nominally against the receiver's struct declaration. Enum variants resolve through `EnumName.VariantName`. A method call `x.f(a)` resolves as the call `f(x, a)`, so an `impl` block is a naming construct over ordinary functions rather than a second dispatch mechanism; a trait bound is checked against the implementations in scope.
 
-Prismio 0.3 has [import aliases](/language/modules#import-aliases) (`import std.io as io`) and import groups (`import {io, string} from std`), but no selective import of an individual declaration from a module.
+Prismio supports [import aliases](/language/modules#import-aliases) (`import std.io as io`), import groups (`import {io, string} from std`), and [selective imports](/language/modules#selective-imports) such as `import std.string.trim`.
 
 A qualified call `m.f(a)` is read as a module qualifier when `m` is not a local binding and some declaration of `f` was parsed from the module whose import path is `m`. A local binding of that name takes precedence, which is what keeps `receiver.method(a)` a method call.
 

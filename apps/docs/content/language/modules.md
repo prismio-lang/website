@@ -1,9 +1,9 @@
 ---
 title: Modules and imports
-description: Resolve Prismio 0.3 dotted file imports, wildcard imports, cycles, and declaration names.
+description: Resolve Prismio 0.4 dotted file imports, wildcard imports, cycles, and declaration names.
 status: stable
-version: "0.3.0"
-lastUpdated: "2026-12-10"
+version: "0.4.0"
+lastUpdated: "2026-12-11"
 tags: [modules, imports, name-resolution]
 related: [guides/modules, specification/name-resolution, package-manager]
 ---
@@ -105,7 +105,7 @@ Suppose `syntax/token.psm` declares `struct Token`. After import, callers write 
 
 Function calls are the exception, and the only one: an import path may qualify a call. See [module qualifiers](#module-qualifiers).
 
-Flattening also means declarations from different files can conflict. Two functions with the same name and parameter types are rejected (`P4001`); functions that differ in their parameters form an overload set. Two structs, or a struct and an enum, with the same name are not refused yet (see the [known issues](https://github.com/prismio-lang/prismio/blob/main/docs/KNOWN_ISSUES.md)): treat that as an error and rename one, because which declaration a use resolves to is not defined.
+Flattening also means declarations from different files can conflict. Two functions with the same name and parameter types are rejected (`P4001`); functions that differ in their parameters form an overload set. Struct and enum names must be unique across the program, including between a struct and an enum. A duplicate is rejected with `P1150`, with a note pointing to the first declaration.
 
 ## Module qualifiers
 
@@ -407,10 +407,10 @@ import {decode, encode} from protocol
 
 ## Not implemented
 
-Prismio 0.3 has no re-exports. A module that imports another does not pass those names on to *its* importers — see [imports are not transitive](#imports-are-not-transitive) — so a composition root that only re-imports its parts gives its own importers nothing. Name the modules you use.
+Prismio has no re-exports. A module that imports another does not pass those names on to *its* importers — see [imports are not transitive](#imports-are-not-transitive) — so a composition root that only re-imports its parts gives its own importers nothing. Name the modules you use.
 
 Visibility extends to globals, structs, struct fields and enums. Qualifiers do not extend to types, enums or globals.
 
-A function with the same name and parameter types as another is an error (`P4001`); functions with different parameters form an overload set. A duplicate struct or enum name is not yet diagnosed: avoid it.
+A function with the same name and parameter types as another is an error (`P4001`); functions with different parameters form an overload set. A duplicate struct or enum name is an error (`P1150`).
 
 The [package manager](/package-manager) has a manifest and a lockfile but no registry, and a resolved path dependency is not yet on the import search — so vendor source below the entry root. External C-compatible libraries are linked through compiler options and declared with `extern fn`; that mechanism is independent of source imports.

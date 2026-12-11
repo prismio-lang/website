@@ -1,9 +1,9 @@
 ---
 title: Compiler command-line reference
-description: Complete Prismio 0.3 build, run, AST, AIF, target, optimization, and verification command reference.
+description: Complete Prismio 0.4 build, run, AST, AIF, target, optimization, and verification command reference.
 status: stable
-version: "0.3.0"
-lastUpdated: "2026-12-10"
+version: "0.4.0"
+lastUpdated: "2026-12-11"
 tags: [compiler, cli, flags, commands]
 related: [start/build-and-run, compiler/aif, compiler/targets]
 ---
@@ -97,6 +97,8 @@ There is no `bootstrap` built-in. The Prismio compiler is built from its reposit
 ## Editor commands
 
 These exist for editors and for CI; [Set up your editor](/guides/editors) shows them working.
+
+For a manifest, `prismio fmt build.ums --fix` prints the migrated text; add `--write` to save it to the file. The formatter's manifest options are also listed in `prismio --help-all`.
 
 - **`prismio lsp`** is the language server, over standard input and output. It is started by the editor, takes no arguments, and is a program of its own installed beside `prismio` (`P1099` if it is missing).
 - **`prismio fmt <file|folder>...`** formats Prismio source. Name any number of files and folders; a folder stands for every `.psm` file under it, searched recursively in order, and a hidden folder inside it (`.git`, `.prismio`) is skipped. With no flag it prints the formatted text of one file to standard output; several files need a flag. `--check` writes nothing, prints `would reformat <file>` for each file that is not formatted and exits 1, which is the CI form; `--write` rewrites those files in place; `--range <from>:<to>` formats only those 1-based lines of one file. `--stdin` formats what is piped in (how an editor formats an unsaved buffer) and takes no file. Only whitespace moves; the one line it splits is an `if` that has an `else`, whose branches are each written on lines of their own (an `if` with no `else` stays as you wrote it). A `build.ums` is formatted by the manifest formatter ([the package manager](/package-manager#formatting-a-manifest)): a folder also stands for the `build.ums` files in it, `--stdin --ums` formats a manifest buffer, and `--fix` rewrites a string where a built-in word goes (`runtime = "none"` becomes `runtime = none`).
