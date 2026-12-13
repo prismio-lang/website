@@ -65,7 +65,9 @@ A code is `P` and four digits, and the leading digits say which stage reported i
 | `P10xx` | the driver and the project commands: reading sources, resolving imports, building, running, `prismio init`, the project's own compiler. Listed in full below |
 | `P2001` | the lexer |
 | `P30xx`–`P33xx` | the parser |
-| `P4001`, `P41xx` | semantic analysis; `P41xx` is ownership and foreign functions |
+| `P4001`, `P41xx` | semantic analysis |
+| `P4141` | a function is unavailable in the build mode, or two definitions overlap |
+| `P4142` | a function uses a dependency forbidden by its freestanding build |
 | `P50xx` | AIF, the Adaptive Inference Framework |
 | `UMS####` | the manifest: `build.ums` itself, printed as `build.ums:11:20: error[UMS2324]: ...`. See the [build manifest reference](https://developers.prismio.org/tooling/build-manifest#diagnostic-codes) |
 
@@ -110,7 +112,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1070` | error | `as` names a module, and `x` is not one | `as` renames a whole module. Drop it from a selective import, or alias the module the declaration comes from |
 | `P1071` | error | `x` is already the name of a module, so it cannot also be an alias | `x.f(y)` would mean two things. Pick an alias no module in the project has |
 | `P1072` | error | an import group names modules, and `x` is a declaration inside `y` | A `{ ... }` group lists modules. Import a single declaration with its own `import y.x` |
-| `P1094` | error | `std.x` cannot be imported by a `--freestanding` program | The module needs an operating system or a C library: its header does not say `freestanding`. These include `std.io`, `std.task`, `std.task.poll`, `std.json`, `std.fs`, `std.process`, `std.time`, `std.term`, `std.random` and `std.math`; see [Freestanding programs](/guides/freestanding) |
+| `P1094` | error | `std.x` cannot be imported by a `--freestanding` program | The module needs an operating system or a C library: its header does not say `freestanding`. These include `std.io`, `std.task`, `std.task.poll`, `std.json`, `std.fs`, `std.process`, `std.time`, `std.term` and `std.random`; see [Freestanding programs](/guides/freestanding) |
 
 ### Building and running one file
 

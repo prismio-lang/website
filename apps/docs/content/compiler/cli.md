@@ -13,7 +13,7 @@ related: [start/build-and-run, compiler/aif, compiler/targets]
 ```text
 prismio build <source.psm> [-o output] [options]
 prismio run <source.psm> [options] [-- program-args...]
-prismio check <source.psm|build.ums> [--diagnostic-format=json] [--partial] [--overlay <file> <text>]... [--module <name>]
+prismio check <source.psm|build.ums> [--diagnostic-format=json] [--partial] [--freestanding] [--target <triple>] [--overlay <file> <text>]... [--module <name>]
 prismio fmt <source.psm|build.ums|folder>... [--check] [--write] [--fix] [--range <from>:<to>]
 prismio fmt --stdin [--ums] [--range <from>:<to>]
 prismio dump-tokens
@@ -151,7 +151,7 @@ For a program with no operating system under it. See [freestanding programs](/gu
 | `--code-model <model>` | `small`, `kernel`, `medium` or `large` |
 | `--no-red-zone` | Mark every function `noredzone` |
 
-`--freestanding` is for a bare-metal `--target` such as `aarch64-unknown-none-elf` or `i686-unknown-none-elf`, and needs `ld.lld` on `PATH`. It refuses a `std` module whose header does not admit freestanding code, with `P1094`: `std.io`, `std.fs`, `std.random`, `std.json`, `std.process`, `std.time`, `std.term`, `std.math`, `std.task` and `std.task.poll` are refused, while `std.iter`, `std.mem`, `std.platform`, `std.string`, `std.map`, `std.set`, `std.unicode`, `std.sys`, `std.core.option`, `std.core.iterator` and `std.core.number` build.
+`--freestanding` is for a bare-metal `--target` such as `aarch64-unknown-none-elf` or `i686-unknown-none-elf`, and needs `ld.lld` on `PATH`. It refuses a `std` module whose header does not admit freestanding code, with `P1094`: `std.io`, `std.fs`, `std.random`, `std.json`, `std.process`, `std.time`, `std.term`, `std.task` and `std.task.poll` are refused, while `std.math`, `std.iter`, `std.mem`, `std.platform`, `std.string`, `std.map`, `std.set`, `std.unicode`, `std.sys`, `std.core.option`, `std.core.iterator` and `std.core.number` build.
 
 ## AIF options
 

@@ -72,6 +72,10 @@ import std.sys
 
 A module can import only modules that need no more than it does, so a `module freestanding` file that imports a hosted one is refused where the import is written (`P1130`). This is how the standard library says which of its modules a [freestanding program](/guides/freestanding) may use, and a module of your own can make the same promise.
 
+In a freestanding module, untagged functions are available in both modes. The
+[build-mode tags](/language/tags#build-mode) restrict individual functions while keeping
+the module importable in both modes.
+
 ## Sealed folders
 
 A folder whose name begins with `_` is private to its parent. Only modules under the folder that contains it can import what is inside, so `app.net._wire.frame` is importable from `app.net.*` and from nowhere else:

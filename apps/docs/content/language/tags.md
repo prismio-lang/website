@@ -9,9 +9,8 @@ related: [language/functions, language/annotations, language/ffi]
 ---
 
 A **tag** is `@name` written above a declaration, or in front of a loop or an `if`. It is information
-about code: a note for the reader, a hint to the optimiser, or a check the compiler makes. A tag
-**never changes what a program computes**. Delete every tag and the program gives the same answers,
-or, if a tag was refusing something, now builds.
+about code: a note for the reader, a hint to the optimiser, or a check the compiler makes. Most tags leave what a program computes unchanged. The build-mode tags below select which function
+definitions a build includes.
 
 Tags are new in 0.3.
 
@@ -49,6 +48,33 @@ fn main() -> Int {
 - Every tag is built in. An unknown name, a tag on the wrong thing, a wrong argument, a tag written
   twice and two tags that contradict each other are all errors. There are no user-defined tags.
 - `@` followed by a name is a tag. A name followed by `@` is a [loop label](/language/control-flow).
+
+## Build mode
+
+In a module headed `module freestanding` or `module freestanding(runtime)`, an untagged function
+is available in both hosted and freestanding builds. Put `@hosted` or `@freestanding` on a
+top-level function or inherent method to restrict it to that build mode.
+
+Two definitions with the same signature can use opposite tags:
+
+```prismio
+module freestanding
+
+@hosted
+public fn batchSize() -> Int { return 64 }
+
+@freestanding
+public fn batchSize() -> Int { return 16 }
+```
+
+The compiler chooses the active declaration before overload resolution. An untagged definition
+conflicts with a tagged definition of the same signature in the mode both support. The compiler
+points to both definitions and suggests a tag if each build should use a different one.
+
+The module header still governs imports and the freestanding allocator tier. The freestanding
+build checks shared function bodies for dependencies such as libm. Use `@hosted` when the function
+needs such a dependency. A call to that function in a freestanding build then gives an
+availability error at the call.
 
 ## API lifecycle
 

@@ -33,6 +33,12 @@ fn main() -> Int {
 }
 ```
 
+
+`std.math` is importable in both hosted and freestanding builds. Integer operations,
+numeric constants and the portable floating-point helpers are shared. The rounding,
+root, transcendental and fused operations that can lower to libm are marked `@hosted`.
+Integer `isqrt` uses integer arithmetic in a freestanding build.
+
 ## One function, three spellings
 
 Every function here is a method, and a method is also a free function whose first argument is the receiver. So these three lines are the same call, and none costs more than another:

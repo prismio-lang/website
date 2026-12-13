@@ -20,7 +20,8 @@ On top of that, [low-level programming](/language/low-level) gives it what hardw
 
 `Vec`, `String`, `HashMap` and [`std.mem`](/stdlib/mem) work too, once the program says where memory comes from: it defines `prismio_alloc`, `prismio_realloc` and `prismio_free`, and the build compiles Prismio's runtime for the program's target with no C library under it. [Memory and buffers](/stdlib/mem#in-a-freestanding-program) has the three functions and a bump allocator to start from. A program that imports none of these links no runtime at all.
 
-What talks to the system is out. A freestanding program may import every `std` module whose [header](/language/modules#module-headers) says `module freestanding`, which is every one but `std.io`, `std.task.poll`, `std.json`, `std.fs`, `std.process`, `std.time`, `std.term`, `std.random` and `std.math`.
+What talks to the system is out. A freestanding program may import every `std` module whose [header](/language/modules#module-headers) says `module freestanding`, which is every one but `std.io`, `std.task.poll`, `std.json`, `std.fs`, `std.process`, `std.time`, `std.term` and `std.random`. The integer operations in `std.math` are available in both modes. Operations
+such as `sin` that may need libm are marked `@hosted`. See [build-mode tags](/language/tags#build-mode).
 
 ```text
 error[P1094]: `std.io` cannot be imported by a `--freestanding` program
