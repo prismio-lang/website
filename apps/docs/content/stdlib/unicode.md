@@ -166,7 +166,7 @@ Normalize once, where text enters the program, and compare afterwards.
 
 ## Where the tables come from
 
-`tools/generate_unicode_tables.py` writes `std/_unicode/properties.psm` from the
+`tools/generate_unicode_tables.py` writes `std/internal/unicode/properties.psm` from the
 official Unicode Character Database. **The version is pinned in the generator**,
 along with the SHA-256 of every source file it reads, and every generated file
 records the version, the sources, their hashes and the generator's own hash. The

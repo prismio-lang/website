@@ -84,9 +84,13 @@ A folder whose name begins with `_` is private to its parent. Only modules under
 error[P1122]: `app.net._wire.frame` is sealed inside `app.net`
 ```
 
-The rule is read off the path, so the import line itself shows which side of the boundary it is on. The standard library uses it for `std._unicode` and `std._fmt`.
+The rule is read off the path, so the import line itself shows which side of the boundary it is on.
 
 ## Library packages
+
+The toolchain provides `std` as an implicit package. Its `build.ums` declares the public modules, and
+the same export list drives imports and editor suggestions. Implementation modules outside that
+list are private to the standard library (`P1160`).
 
 A standard-library import names a domain, `import std.io` or `import std.task.poll`. Only the parts of
 it the file uses are read. Naming a part is refused, with the import to write:

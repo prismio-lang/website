@@ -253,5 +253,5 @@ python3 tools/package.py --compiler <compiler> --out <dir> \
 - Take an address of a local or a field. Addresses come from numbers and `Ptr` parameters.
 - Define an interrupt handler with the platform's interrupt calling convention. A `naked` function with `asm` can do it by hand.
 - Run on x86_64 under QEMU with `-kernel`: the flags and code generation are there, but QEMU does not load a 64-bit x86 ELF directly, so that needs a 32-bit stub that enters long mode.
-- Rely on a runtime for `Float` text: formatting a `Float` compiles (the formatter is Prismio's own, in `std/_fmt/float.psm`), but like every freestanding program it needs `memset` and `memcpy` from your program, and parsing a `Float` from text is not covered here.
+- Rely on a runtime for `Float` text: formatting a `Float` compiles (the formatter is Prismio's own, in `std/internal/format/float.psm`), but like every freestanding program it needs `memset` and `memcpy` from your program, and parsing a `Float` from text is not covered here.
 - RISC-V. The backend links AArch64, x86 and WebAssembly.

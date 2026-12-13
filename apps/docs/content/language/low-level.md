@@ -14,7 +14,8 @@ Most programs never need anything on this page. It is for code that reads and wr
 
 It is **experimental**: the spellings may change before 1.0. A mistake in any of this is the same mistake it is in C. The `unsafe { }` block exists, but it only leaves the bounds check off an array or `[T]` index (see [unchecked indexing](/language/unchecked-indexing)); it does not unlock anything on this page.
 
-None of it is a language keyword. It lives in the standard-library module `std.sys`, which calls nothing in the C runtime, so a [freestanding](/guides/freestanding) kernel can import it. It covers [memory, volatile and atomic access and addresses](/stdlib/raw), [x86 port I/O](/stdlib/port) and [inline assembly](/stdlib/asm). (The `__builtin_*` names these wrap are the standard library's own and are refused in a program.)
+None of it is a language keyword. It lives in the standard-library module `std.sys`, which calls nothing in the C runtime, so a [freestanding](/guides/freestanding) kernel can import it. It covers [memory, volatile and atomic access and addresses](/stdlib/raw), [x86 port I/O](/stdlib/port) and [inline assembly](/stdlib/asm). The `__builtin_*` names these APIs wrap are reserved for verified toolchain source. A module name or
+package manifest cannot grant access to them.
 
 To **allocate** memory to point at, rather than reach memory that is already there, use [`std.mem`](/stdlib/mem): `alloc` and `free` for blocks you manage yourself, a bounds-checked `Buffer` for binary data, and an `Arena`. Its `a.loadU32()` and `a.storeU32(v)` methods are the plain loads and stores below under a shorter name.
 

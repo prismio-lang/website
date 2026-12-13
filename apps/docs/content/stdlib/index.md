@@ -44,8 +44,9 @@ What the language's syntax uses is [always there](/language/prelude):
 - **Only what a file uses is read**, so an import costs nothing for the parts it does not name.
 - **`std.sys`** reaches into the machine. Importing it is a decision, so the compiler never suggests
   it for an unknown name.
-- **A folder beginning with `_`** is sealed: `std._unicode` and `std._fmt` are the library's own and a
-  program cannot import them.
+- **The toolchain manifest defines public imports.** Modules outside the export list,
+  including the Unicode and formatting implementations under `std.internal`, are private
+  to the standard library.
 - **Each module's [header](/language/modules#module-headers)** says whether it runs with no operating
   system. A `--freestanding` program may import the modules that do.
 
