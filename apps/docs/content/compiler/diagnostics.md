@@ -152,7 +152,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1120` | error | cannot read the interface of file.plib: x | The file is missing, is not a PLIB v4 artifact, or holds another module than the one named. The message says which |
 | `P1121` | error | this program reads more than N source files; `build` was not read | The program is over the source-file limit. Split it, or import fewer modules |
 | `P1122` | error | `x` is sealed inside `y` | A module whose path has a segment beginning with `_` can be imported only from the modules under that segment's parent |
-| `P1124` | error | the standard library declares no `lang("id")` item, which this needs | The library beside the compiler lacks a declaration the language needs. Reinstall Prismio |
+| `P1124` | error | the standard library declares no `@lang("id")` item, which this needs | The library beside the compiler lacks a declaration the language needs. Reinstall Prismio |
 | `P1125` | error | this syntax needs `import std.x` | The syntax is a call to a library declaration the toolchain's library did not supply. Add the import the note names, or reinstall |
 | `P1126` | error | `--emit` takes `plib`, not x | `--emit plib` is the only kind |
 | `P1127` | error | `--emit plib` needs `--module <name>` and `-o <out.plib>` | Give both |

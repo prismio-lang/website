@@ -16,7 +16,7 @@ describe:
 | --- | --- |
 | Where is `std.map.hash`? | Its path: `std/map/hash.psm`, or `stdlib/map/hash.plib` beside the running compiler |
 | May a freestanding program import it? | The module's own header line |
-| Which function does `??` call? | The `lang("...")` marker on the declaration |
+| Which function does `??` call? | The `@lang("...")` marker on the declaration |
 
 ## Where `std` comes from
 
@@ -69,15 +69,17 @@ The language needs some declarations from the library: `==` needs the equality t
 needs a constructor. The compiler asks for each by an id, never by a module or a name:
 
 ```prismio
-lang("eq") trait Eq {
-    lang("eq.eq") fn eq(self, other: Self) -> Bool
+@lang("eq")
+trait Eq {
+    @lang("eq.eq")
+    fn eq(self, other: Self) -> Bool
 }
 ```
 
-The ids are the `LangItem` enum in `src/common/lang_items.psm`. Only a module of the toolchain
-library may carry the marker. An id is resolved when a program needs it, from the PLIB metadata, so
-only that module is merged; an item the library does not declare is reported by the use that needed
-it.
+The ids are listed in the `LangItem` enum in `src/common/lang_items.psm`. The `@lang` tag takes one
+nonempty string and is reserved for verified toolchain library source. When a program needs an item,
+the compiler uses the PLIB metadata to load its module. If the library lacks the item, the compiler
+reports the error where the program needs it.
 
 | Id | Declared in | What needs it |
 | --- | --- | --- |

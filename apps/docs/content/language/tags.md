@@ -76,6 +76,12 @@ build checks shared function bodies for dependencies such as libm. Use `@hosted`
 needs such a dependency. A call to that function in a freestanding build then gives an
 availability error at the call.
 
+## Toolchain library tags
+
+Starting in 0.4, `@lang("id")` identifies a toolchain library declaration the compiler
+uses for a language feature. For example, `@lang("eq")` marks the trait used by `==`.
+The tag is reserved for toolchain library source. See the [language-item reference](https://developers.prismio.org/runtime/standard-library#lang-items).
+
 ## API lifecycle
 
 These go on a declaration other code can name: a function (also generic and `export`), method,
