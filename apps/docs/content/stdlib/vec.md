@@ -359,13 +359,16 @@ import std.iter
 
 fn main() -> Int {
     let v: Vec<Int> = [1, 2, 3, 4, 5, 6]
-    let total = v.iter().filter(|x| x % 2 == 0).map(|x| x * 10).sum()
-    return total - 120
+    let total = v.iter().filter(|x| x % 2 == 0).take(2).map(|x| x * 10).sum()
+    return total - 60
 }
 ```
 
 Each adapter takes ownership of the iterator it wraps, so after `let m = it.map(f)` use `m`, not `it`.
 
-Adapters: `map`, `filter`. Terminals: `sum` (of `Int`), `count`, `collect` (into a `Vec`), `any`, `all`.
+Adapters: `map`, `filter`, `take`. Terminals: `sum` (of `Int`), `count`, `collect` (into a `Vec`), `any`, `all`.
+`take(n)` yields at most the first `n` items and does not pull from its source when constructed. A zero or
+negative count yields nothing, and an exhausted source stops the adapter even if the count is larger.
+
 `iter()` copies the vector (an iterator cannot hold a borrow), so elements are `Copy`. `filter` reads one item
-ahead, because `hasNext` cannot advance. Not yet: `take`, `zip`, `enumerate`, `fold` over an iterator.
+ahead, because `hasNext` cannot advance. Not yet: `zip`, `enumerate`, `fold` over an iterator.
