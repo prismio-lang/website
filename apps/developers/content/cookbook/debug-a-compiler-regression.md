@@ -28,7 +28,7 @@ stdlib ~/prismio/.prismio/build/release/stdlib
 **The trap:** inside the compiler checkout, a bare `prismio` is not the compiler you built. `prismio init`/`build`/`run` at the repository root are project commands, and the checkout's own `build.ums` names `.prismio/build/release/prismio` as its `toolchain.host` — so global `prismio` silently forwards to that project host and prints a line saying so before anything else:
 
 ```text
-Using local toolchain: ~/prismio/.prismio/build/release/prismio
+Using local toolchain: .prismio/build/release/prismio
 prismio 0.3.0
 ...
 ```

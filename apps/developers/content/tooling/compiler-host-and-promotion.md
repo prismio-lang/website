@@ -30,9 +30,14 @@ that compiler is missing, unrunnable or too old is how a project ends up built b
 not choose:
 
 ```text
-Using local toolchain: /repo/.prismio/build/release/prismio
-Using global toolchain: /opt/homebrew/opt/prismio/bin/prismio
+Using local toolchain: .prismio/build/release/prismio
+Using global toolchain: ~/.prismio/bin/prismio
 ```
+
+On a terminal, this and the other status lines (`Built`, `Checked`, `promoted project compiler:`)
+show a path relative to the current directory when it is inside it, `~/...` when it is elsewhere
+under the home directory, and in full otherwise (`diag_display_path`). Piped output keeps the path
+as given, so scripts and editors can match on it.
 
 A manifest with no `toolchain` block has made no such choice and is told nothing. Forwarded stdout
 and stderr retain their command contracts, and `cliWantsMachineOutput` suppresses the banner

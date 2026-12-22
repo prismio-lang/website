@@ -27,7 +27,7 @@ prismio --version
 ```
 
 ```text
-Using local toolchain: ~/prismio/.prismio/build/release/prismio
+Using local toolchain: .prismio/build/release/prismio
 prismio 0.3.0
 llvm 23.1.5
 compiler ~/prismio/.prismio/build/release
