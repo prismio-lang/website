@@ -1,6 +1,6 @@
 ---
 title: The VS Code extension
-description: How the Prismio extension for VS Code is built, why it stays a thin client of the language server, how its grammars are generated or held to the compiler, and how to test it in a real VS Code.
+description: How the VS Code extension is built as a thin client of the language server, where its grammars come from, and how to test it.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-12-10"

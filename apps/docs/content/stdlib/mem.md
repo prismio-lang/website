@@ -1,6 +1,6 @@
 ---
 title: Memory and buffers
-description: The std.mem module — Buffer, a bounds-checked byte buffer with typed little- and big-endian reads and writes; owning blocks of typed values; alloc, realloc and free for memory a program manages itself; and Arena, a bump allocator you reset in one step.
+description: "std.mem: Buffer for bounds-checked bytes in either byte order, blocks of typed values, manual alloc and free, and a resettable Arena."
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-12-10"

@@ -1,6 +1,6 @@
 ---
 title: The IntelliJ plugin
-description: How the Prismio plugin for JetBrains IDEs finds a compiler, talks to its language server, builds run configurations and creates projects, and the little that must change with the compiler.
+description: How the JetBrains plugin finds a compiler, talks to its language server and builds run configurations, and what must change with it.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-12-10"

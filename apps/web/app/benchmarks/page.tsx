@@ -15,7 +15,7 @@ import {pageMetadata} from "@/lib/seo";
 
 export const metadata = pageMetadata({
     title: 'Prismio Benchmarks — C++, C and Rust Performance Comparison',
-    description: 'Reproducible Prismio compiler and runtime benchmarks compared with C++ and Rust on the operating system, and with C and Rust on bare metal with none, using identical workloads and checksum verification.',
+    description: 'Reproducible Prismio benchmarks against C++, C and Rust: the same workloads, checked results, the method, and the ones Prismio loses.',
     path: "/benchmarks",
 });
 

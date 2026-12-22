@@ -64,7 +64,7 @@ try {
             const title = section.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
             const list = items
                 .sort((a, b) => a.title.localeCompare(b.title))
-                .map((item) => `- [${item.title}](${site.siteUrl}/${item.slug}): ${item.description}`)
+                .map((item) => `- [${item.title}](${site.siteUrl}/${item.slug}.md): ${item.description}`)
                 .join("\n");
             return `## ${title}\n\n${list}`;
         })
@@ -101,6 +101,16 @@ try {
             ].join("\n")
         )
         .join("\n\n---\n\n");
+
+    // Each page as Markdown at its own address plus `.md`: what an assistant asks for when it needs
+    // one page and not the whole corpus.
+    for (const doc of docs) {
+        const file = join(publicDir, `${doc.slug}.md`);
+        mkdirSync(dirname(file), { recursive: true });
+        const notes = `Canonical: ${site.siteUrl}/${doc.slug}\nStatus: ${doc.status}. Version: ${doc.version}. Last verified: ${String(doc.lastUpdated).slice(0, 10)}.`;
+        writeFileSync(file, `# ${doc.title}\n\n> ${doc.description}\n\n${notes}\n\n${doc.raw.trim()}\n`);
+    }
+    console.log(`[static-assets] Generated ${docs.length} Markdown pages`);
 
     const headerNote = `full documentation corpus\n\nThis Markdown-first export is generated from the same content records as docs.prismio.org. “experimental” means implemented but changeable; “planned” means the feature is not accepted by compiler ${site.currentVersion}.`;
     const llmsFullTxt = `# Prismio ${site.currentVersion} ${headerNote}\n\n${records}\n`;

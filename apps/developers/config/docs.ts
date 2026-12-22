@@ -150,6 +150,7 @@ export const docsConfig: DocsAppConfig = {
             items: [
                 { label: "Runtime architecture", href: "/runtime/overview" },
                 { label: "String representation", href: "/compiler/string-representation" },
+                { label: "Variadics and packs", href: "/compiler/variadics-and-packs" },
                 { label: "Collection representations", href: "/runtime/collection-representations" },
                 { label: "Allocation, arenas, RC, and cycles", href: "/runtime/allocation-arenas-rc-and-cycles" },
                 { label: "Tasks and channels", href: "/runtime/tasks-and-channels" },

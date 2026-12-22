@@ -195,5 +195,5 @@ The error is ``argument 2 has type `Opaque`, which is not in `Printable` ``. For
 
 ## Not available yet
 
-- Keyword arguments and a keyword pack: the language has no named arguments.
+- A keyword pack: [named arguments](/language/functions#named-and-default-arguments) match declared parameters only.
 - A closure with a pack of its own. A closure can capture a pack function's pack (`args.length` inside `|k| ...` works), but closures take no type parameters, so one cannot be variadic.

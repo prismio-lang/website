@@ -1,9 +1,9 @@
 ---
 title: Filesystem API
-description: The std.fs module — reading, writing and appending files, reading one a line at a time, listing and removing directories, renaming, and asking what a path is.
+description: The std.fs module — reading, writing and appending files, reading one a line at a time, reading and writing bytes with `File`, listing and removing directories, renaming, and asking what a path is.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-12-10"
+lastUpdated: "2026-12-22"
 tags: [standard-library, filesystem, paths]
 related: [stdlib, stdlib/io, stdlib/time, stdlib/process, stdlib/strings, language/ffi]
 ---
@@ -184,6 +184,66 @@ Lines follow the same rules as [standard input](/stdlib/io#standard-input): `\n`
 
 `readLines` of a file that cannot be opened has no lines, as `readFile` gives `""` for one. `tryReadLines` tells the two apart: it is `None` when the file cannot be opened.
 
+## Bytes, a piece at a time
+
+Everything above moves text. `File` is an open file or standard stream that reads, writes and seeks raw bytes, a block at a time, so it is not stopped by a NUL and does not hold the whole file in memory. It is not in a released compiler yet.
+
+### Copying a file
+
+<!-- prismio-check: pass -->
+```prismio
+import std.fs
+import std.mem
+
+fn main() -> Int {
+    if let source = File.open("in.bin") {
+        let mut block = Buffer.new(65536)
+        loop {
+            let count = source.read(block) ?? 0
+            if (count == 0) { break }
+            File.stdout().write(block, 0, count)
+        }
+        source.close()
+    }
+    return 0
+}
+```
+
+### Opening
+
+| Spelling | Answers |
+|---|---|
+| `File.open(path)` | `File?`, for reading |
+| `File.create(path)` | `File?`, for writing from empty |
+| `File.append(path)` | `File?`, for writing at the end |
+| `File.openWith(path, options)` | `File?`, as `options` says |
+| `File.stdin()`, `File.stdout()`, `File.stderr()` | the standard streams |
+
+`OpenOptions()` starts read-only. Its fields are `read`, `write`, `append`, `create`, `truncate`, `exclusive` (with `create`, fail if the file exists) and `permissions` (of a file the call creates, before the umask; `438`, which is `rw-rw-rw-`).
+
+### Reading and writing
+
+| Spelling | Answers |
+|---|---|
+| `file.read(buffer)` | `Int?`: bytes read into the start of the [`Buffer`](/stdlib/mem); `0` is the end. It may be fewer than the buffer holds |
+| `file.read(buffer, offset, count)` | the same, into that range |
+| `file.write(buffer)` | `Bool`: `true` when every byte was written |
+| `file.write(buffer, offset, count)` | the same, for that range |
+| `file.writeText(text)` | `Bool`: the whole `String` |
+| `file.seek(offset, SeekFrom.Start)` | `I64?`: the new position; `SeekFrom.Current` and `SeekFrom.End` too; `none` for a pipe |
+| `file.sync()` | `Bool`: waits until the data is on the device |
+| `file.close()` | `Bool` |
+
+A range outside the buffer panics.
+
+### Things to know
+
+**Nothing closes a `File` for you.** It is a descriptor number; copying it copies the number, and `close` ends it for every copy.
+
+**Failure is `none` or `false`.** `File.lastError()` gives the system's error number and `File.errorMessage(code)` its words. Ask straight after the call that failed. An interrupted call is retried and never reported.
+
+**Do not mix `File.stdin()` with `std.io`'s readers.** They keep a buffer of their own, and bytes already in it are not seen here.
+
 ## Still missing
 
 | Missing | Use today |
@@ -191,7 +251,6 @@ Lines follow the same rules as [standard input](/stdlib/io#standard-input): `\n`
 | Copying a file | `readFile`, then `writeFile` |
 | Removing a directory that is not empty, and recursive walks | `listDirectory`, recurse on each name `metadata` says is a directory, delete, then `removeDirectory` |
 | Permissions and owners | not available; `createSymbolicLink(target, linkPath)` makes a link and `readLink(path)` reads one, and `metadata` follows a link |
-| Reading bytes rather than text, and seeking | `readFile` for text; foreign code for binary formats |
 | Path helpers: file name, extension, parent, normalising | `directoryOf` and `joinPath`, and `String` methods for the rest |
 | A path type distinct from `String`, and a structured error | `Bool` and optional results; check `fileExists` or `metadata` for the reason |
 

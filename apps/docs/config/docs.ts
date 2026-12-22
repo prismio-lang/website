@@ -92,6 +92,7 @@ export const docsConfig: DocsAppConfig = {
             label: "Getting started",
             items: [
                 { label: "Prismio 0.3 overview", href: "/start/overview" },
+                { label: "When to use Prismio", href: "/start/when-to-use" },
                 { label: "Installation", href: "/start/installation" },
                 { label: "Hello, Prismio", href: "/start/hello-world" },
                 { label: "Build and run", href: "/start/build-and-run" },
@@ -110,12 +111,14 @@ export const docsConfig: DocsAppConfig = {
             items: [
                 { label: "Guide index", href: "/guides" },
                 { label: "Organize source", href: "/guides/modules" },
+                { label: "Speed up Python with Prismio", href: "/guides/python" },
                 { label: "Calling C from Prismio", href: "/guides/calling-c" },
                 { label: "Freestanding programs · Experimental", href: "/guides/freestanding" },
                 { label: "Freestanding benchmarks · Experimental", href: "/guides/freestanding-benchmarks" },
                 { label: "IntelliJ plugin", href: "/guides/intellij" },
                 { label: "C ownership contracts", href: "/guides/ffi" },
                 { label: "Memory and AIF", href: "/guides/memory-and-aif" },
+                { label: "Write Prismio with an AI agent", href: "/guides/ai-agents" },
             ],
         },
         {

@@ -1,6 +1,6 @@
 ---
 title: Pointers
-description: "Ptr<T>, the typed pointer: never null, read through by default, written only through Ptr<mut T>, made with & from a program's own variables, with volatile and atomic access and explicit stepping."
+description: "Ptr<T>, the typed pointer: never null, written only through Ptr<mut T>, made with &, with volatile and atomic access."
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-12-10"

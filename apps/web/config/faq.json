@@ -8,12 +8,16 @@
     "answer": "No. Version 0.3 is active compiler development. Implemented features are tested, but syntax, runtime contracts, AIF policy and ABI details may change. Use it for compiler and language development and controlled experiments."
   },
   {
+    "question": "How is Prismio different from Rust, Go and Zig?",
+    "answer": "Prismio has no lifetime annotations as in Rust, no tracing garbage collector as in Go, and no manual free as in Zig or C. Its compiler chooses where each value lives and can explain the choice. It is much younger than those languages, has a small library ecosystem, and still accepts a few programs that read freed memory, so it is not a replacement for safe Rust."
+  },
+  {
     "question": "Is the Prismio compiler written in Prismio?",
     "answer": "Yes. A target-neutral LLVM IR seed breaks the initial bootstrapping cycle. Git holds only bootstrap/zstage.json, which pins the seed by SHA-256 and size; the seed itself is downloaded from a mirror and checked against that hash. Later generations compile the Prismio compiler source. The repository checks multiple generations and fixed points."
   },
   {
     "question": "Does Prismio use garbage collection?",
-    "answer": "There is no single implicit tracing-GC model. The compiler enforces moves and borrows for move-only values, while the experimental AIF classifies allocations across stack, region, unique, reference-counted and cycle-aware tiers."
+    "answer": "No tracing garbage collector runs. The compiler decides how each allocation is managed: on the stack, in a region, by a single owner, or by reference counting where a value is really shared. A cycle collector exists only for types that can form cycles. The prismio aif command shows what was chosen and why."
   },
   {
     "question": "How do I install Prismio?",

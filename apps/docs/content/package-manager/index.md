@@ -115,17 +115,18 @@ cd hello
 prismio run
 ```
 
-That writes three files and nothing else:
+That writes four files and nothing else:
 
 ```
 hello/
 ├── build.ums
 ├── .gitignore          # .prismio/
+├── AGENTS.md           # what a coding assistant should know (0.4)
 └── src/
     └── main.psm
 ```
 
-`init` refuses if `build.ums` already exists, and never rewrites a `.gitignore`
+`init` refuses if `build.ums` already exists, and never rewrites a `.gitignore`, `AGENTS.md`
 or `src/main.psm` it did not create.
 
 ### Targets that are already built
@@ -143,6 +144,8 @@ a directory it imports from, a native source or a header one includes, a respons
 steps run either way. A target is always built when the build printed a warning (so the warning is not lost), when the
 project has dependencies, and when the program declares a workload to measure. `PRISMIO_BUILD_CACHE=0` builds every
 target, and `PRISMIO_BUILD_CACHE_TRACE=1` prints why each one was or was not built.
+
+A project with several targets builds them at the same time, one per processor, when the targets are independent executables: no dependencies, no library targets and no `after` steps. `PRISMIO_BUILD_JOBS=1` builds one at a time, and any other number sets the limit. A failure stops further targets from starting. This is not in a released compiler yet.
 
 ## Tests
 

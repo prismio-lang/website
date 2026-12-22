@@ -1,6 +1,6 @@
 ---
 title: Freestanding programs
-description: Build a Prismio kernel that runs with no operating system and no C library, write its boot code, serial output and panic hook in Prismio, declare it in build.ums, and boot it under QEMU.
+description: "Build a kernel in Prismio with no operating system or C library: boot code, serial output, a panic hook, and booting it in QEMU."
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-12-10"

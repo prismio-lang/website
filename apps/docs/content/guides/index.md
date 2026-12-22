@@ -13,7 +13,9 @@ Guides connect multiple reference rules into a maintainable workflow. They assum
 ## Application development
 
 - [Use Prismio in IntelliJ](/guides/intellij) installs the plugin, points it at a compiler, starts a project, and runs and checks code from the editor.
+- [Write Prismio with an AI agent](/guides/ai-agents) is a compact, compiler-checked page to put in a coding agent's context.
 - [Organize source with modules](/guides/modules) explains entry-rooted dotted imports, wildcard imports, flattened names, and project layout.
+- [Speed up Python with Prismio](/guides/python) imports a Prismio file from Python as a native module.
 - [Calling C from Prismio](/guides/calling-c) compiles your own C into a program with a `native` block, calls it through `extern fn`, and shows when the build recompiles it.
 - [Call C with ownership contracts](/guides/ffi) covers exact ABI declarations, borrow/consume/retain contracts, and wrapper design.
 - [Freestanding programs](/guides/freestanding) builds a program with no operating system under it, boots it under QEMU, and lists what it cannot use yet.

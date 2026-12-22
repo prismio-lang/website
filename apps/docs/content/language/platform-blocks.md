@@ -48,10 +48,22 @@ windows {
 
 Blocks nest. `linux { macos { ... } }` is never true, so what is inside is never compiled anywhere.
 
+## Architecture blocks
+
+`arm64 { }` and `x86_64 { }` work the same way for the processor being compiled for. They are what [inline assembly](/stdlib/asm) needs, since its instructions do not exist on the other one. Nest them inside an operating system block when both matter. They are not in a released compiler yet.
+
+```prismio
+fn first() -> Int {
+    arm64 { return 1 }
+    x86_64 { return 2 }
+    return 0
+}
+```
+
 ## Contextual words
 
-`linux`, `macos` and `windows` are not reserved. A word begins a block only at the start of a statement or declaration and only when `{` follows, so a variable called `linux` keeps compiling.
+`linux`, `macos`, `windows`, `arm64` and `x86_64` are not reserved. A word begins a block only at the start of a statement or declaration and only when `{` follows, so a variable called `linux` keeps compiling.
 
 ## What a block is not
 
-It decides by operating system only. For the architecture or the environment use [`platform.architecture`](/stdlib/platform), which is a compile-time constant and so costs nothing, but whose branches are all still checked. A platform block removes code before it is checked; `if (platform.isLinux)` does not.
+It decides by operating system or architecture only. For anything else, or when every branch should still be checked, use [`platform.architecture`](/stdlib/platform), a compile-time constant that costs nothing. A platform block removes code before it is checked; `if (platform.isLinux)` does not.

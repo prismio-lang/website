@@ -1,6 +1,6 @@
 ---
 title: Low-level programming
-description: Memory through an integer address, volatile and atomic access, inline assembly, x86 port I/O, export, naked and section on functions, and repr(C) and packed on structs, for code that talks to hardware.
+description: Raw memory, volatile and atomic access, inline assembly, port I/O, function sections and struct layout, for code that talks to hardware.
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-12-10"

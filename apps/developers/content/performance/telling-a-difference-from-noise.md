@@ -1,6 +1,6 @@
 ---
 title: Telling a real difference from noise
-description: How the benchmark harness decides that Prismio is faster, slower or level with C++ and Rust on one workload, why a flat percentage cannot, and where that decision is computed and read.
+description: How the benchmark harness decides that Prismio is faster, slower or level on a workload, and why a flat percentage cannot.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-12-10"

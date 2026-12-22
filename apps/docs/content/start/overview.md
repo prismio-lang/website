@@ -18,17 +18,17 @@ Prismio 0.3.0 makes ordinary code shorter to write. Structs nest, `let` destruct
 
 ## Design at a glance
 
-Prismio combines explicit static types and predictable native compilation with ownership-aware handling of runtime data. Its source is intentionally small and statement-oriented in 0.3: declarations and control flow are conventional, while memory behavior is expressed at function boundaries with default borrows, `sink`, `inout`, and experimental allocation inference.
+Prismio combines explicit static types and predictable native compilation with ownership-aware handling of runtime data. Declarations and control flow are conventional, while memory behavior is expressed at function boundaries with default borrows, `sink`, `inout`, and experimental allocation inference.
 
 The compiler pipeline is self-hosted. A trusted seed builds the Prismio source into a new compiler generation, and later generations are compared to establish a fixed point. This makes the compiler source an important part of the language's executable definition.
 
 ## What works today
 
 - Native compilation on Windows, macOS, and Linux
-- Primitive numeric types, strings, characters, arrays, vectors, structs, and fieldless enums
-- Functions, exact-type overloads, lexical scopes, loops, and statement-oriented pattern matching
+- Primitive numeric types, strings, characters, arrays, vectors, maps, tuples, structs, and enums whose variants carry values
+- Functions, overloads, methods, traits, generics, closures, and pattern matching
 - Move checking for strings, vectors, and structs; borrowed parameters; `sink` and `inout` parameters
-- Nullable reference-shaped types with `T?`, `none`, and checked `expect`
+- Optionals of any type with `T?`, `none`, `??` and checked `expect`, and `Result` with the `?` operator
 - Relative dotted imports and direct wildcard package imports
 - C ABI declarations with explicit ownership contracts
 - Adaptive Inference Framework (AIF) analysis and verification

@@ -80,7 +80,7 @@ Prismio ${PRISMIO_VERSION} was released on ${PRISMIO_RELEASE_DATE} and is pre-1.
 ## Key facts
 
 - Prismio is a statically typed systems language, compiled to native code through LLVM ${LLVM_VERSION}; its compiler is written in Prismio and builds itself to a byte-identical result.
-- It has no garbage collector, no manual free() and no lifetime annotations: the compiler picks how each allocation is managed (stack, region, single owner, reference counting) and "prismio aif" reports what it chose and why.
+- It has no tracing garbage collector, no manual free() and no lifetime annotations: the compiler picks how each allocation is managed (stack, region, single owner, reference counting, with a cycle collector only for types it flags as able to form cycles) and "prismio aif" reports what it chose and why.
 - Licence: Apache-2.0. Source: ${siteConfig.github}
 - Release archives: macOS (Apple silicon), Linux (x64, ARM64) and Windows (x64, ARM64). Intel Macs and musl Linux are not supported.
 - The compiler carries its own LLVM; building programs needs the platform's C linker and libraries.

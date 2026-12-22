@@ -86,7 +86,7 @@ export function generateDocMetadata(
         title: doc.title,
         description: doc.description,
         keywords: [...doc.tags, "Prismio", `Prismio ${doc.version}`],
-        alternates: { canonical },
+        alternates: { canonical, types: { "text/markdown": `${canonical}.md` } },
         openGraph: {
             type: "article",
             url: canonical,

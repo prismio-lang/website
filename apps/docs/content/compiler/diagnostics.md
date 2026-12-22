@@ -222,6 +222,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1016` | error | could not write `path/build.ums` | Check that the directory is writable |
 | `P1017` | error | could not write `path/src/main.psm` | Check that the directory is writable |
 | `P1018` | error | could not write `path/.gitignore` | Check that the directory is writable |
+| `P1168` | error | could not write `path/AGENTS.md` | Check that the directory is writable |
 | `P1036` | error | `init` takes at most one name | Pass one name, or none to use the directory's |
 
 ### Project commands

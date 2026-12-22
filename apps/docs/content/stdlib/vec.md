@@ -1,6 +1,6 @@
 ---
 title: Vec
-description: Vec<T>, Prismio's growable vector — building one, its methods, what removing an element does to views of it, and the sorting and higher-order algorithms in std.core.vec.
+description: "Vec<T>, Prismio's growable vector: building one, its methods, removal and views, sorting, and higher-order algorithms."
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-12-10"

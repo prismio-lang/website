@@ -115,7 +115,7 @@ Every style is an escape sequence starting with the ESC character, which a strin
 println("\e[1;35mbold magenta\e[0m")
 ```
 
-Anything a terminal understands can be written that way — cursor movement, clearing the screen (`"\e[2J\e[H"`), hyperlinks. See [lexical structure](/language/lexical-structure#string-and-character-literals) for every escape.
+Anything a terminal understands can be written that way — cursor movement, clearing the screen (`"\e[2J\e[H"`), hyperlinks. See [lexical structure](/language/lexical-structure#strings-and-characters) for every escape.
 
 ## Not available yet
 

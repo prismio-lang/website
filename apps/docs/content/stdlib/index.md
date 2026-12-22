@@ -24,7 +24,7 @@ What the language's syntax uses is [always there](/language/prelude):
 | --- | --- |
 | [`std.io`](/stdlib/io) | printing, and standard input: `println`, `readLine()`, `readInt()`, `tokens()`, `readBytes()` |
 | [`std.task.poll`](/stdlib/poll) | waiting on standard input and a child's pipes at once, with a timeout |
-| [`std.fs`](/stdlib/filesystem) | files, directories, paths, `readLines`, `metadata` |
+| [`std.fs`](/stdlib/filesystem) | files, directories, paths, `readLines`, `metadata`, and `File` for bytes |
 | [`std.process`](/stdlib/process) | arguments, environment variables, the process id, starting other programs |
 | [`std.math`](/stdlib/math) | Float and integer math, and every numeric type's limits |
 | [`std.random`](/stdlib/math#random-numbers) | seeded random numbers: `Rng.seeded(42)`, `range`, `nextFloat` |

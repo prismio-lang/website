@@ -1,6 +1,6 @@
 ---
 title: Imports, modules, and symbols
-description: How the compiler turns several .psm files into one flattened program, resolves std.* from the library beside the compiler, and enforces public/private/internal visibility during lookup.
+description: How the compiler joins several .psm files into one program, resolves std.*, and enforces visibility during lookup.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-12-10"

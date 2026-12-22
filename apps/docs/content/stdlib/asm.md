@@ -1,6 +1,6 @@
 ---
 title: Inline assembly
-description: The std.sys module — asm, asmRead and asmWrite, which run instructions where they are written, for boot stubs, system registers and barriers the language has no word for.
+description: asm, asmRead and asmWrite in std.sys run machine instructions where they are written, for boot stubs, system registers and barriers.
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-12-10"

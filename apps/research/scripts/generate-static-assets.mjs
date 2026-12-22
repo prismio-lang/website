@@ -15,7 +15,7 @@ const site = {
     version: "0.3.0",
     email: "saksham6975@gmail.com",
     license: "https://www.apache.org/licenses/LICENSE-2.0",
-    entity: "Prismio is a modern systems programming language and LLVM-based compiler designed for performance, memory ergonomics, and zero-cost safety.",
+    entity: "Prismio is a modern systems programming language and LLVM-based compiler designed for performance, memory ergonomics, and inspectable memory management.",
 };
 const kinds = { papers: "Papers", notes: "Notes" };
 

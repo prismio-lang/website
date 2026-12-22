@@ -52,6 +52,8 @@ This replaced five functions — `argCount`, `arg`, `argBorrowed`, `argAt` and `
 | `process.removeEnv(name)` | `Bool`: `true` when the variable is unset afterwards, whether or not it was set before |
 | `process.allEnv()` | `String`: every variable as `NAME=value`, one per line, in the order the operating system lists them |
 | `process.pid` | `Int`: this process's id, as the operating system numbers it |
+| `process.cpuCount` | `Int`: processors available, at least 1 (not yet released) |
+| `process.userName(id)` | `String?`: the name of the user with that id, or `none`; always `none` on Windows (not yet released) |
 
 <!-- prismio-check: pass -->
 ```prismio

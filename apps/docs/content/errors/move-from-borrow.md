@@ -68,7 +68,7 @@ When the caller goes on owning it and the struct only needs it for a while, decl
 
 An element of a borrowed `Vec` is the caller's too where it goes into a struct literal, a field or a module-level value. Adding it to another `Vec`, as in `out.push(values[0])`, is allowed: both then count it.
 
-The check follows names, not results. A value that comes back from a call, or through `??`, is not seen.
+From 0.4 the check also follows `??` and a function that hands its argument back: storing `same(values)` is refused where storing `values` would be. A value handed back through a function value or a trait object is still not seen.
 
 ## A field of a Vec element (`P4140`)
 
@@ -98,7 +98,7 @@ fn first() -> Vec<Int> {
 fn main() -> Int { return first()[0] - 1 }
 ```
 
-Reading the field, passing it to an ordinary or `inout` parameter, and returning it from a `Vec` the caller owns are all allowed. A `String` field is copied, and so is a struct of plain data or a `Copy` type. A field that a function hands back is not followed.
+Reading the field, passing it to an ordinary or `inout` parameter, and returning it from a `Vec` the caller owns are all allowed. A `String` field is copied, and so is a struct of plain data or a `Copy` type. From 0.4 a field that a named function hands back is followed too: storing `same(old.edges)` is refused as storing `old.edges` is.
 
 ## A plain struct held inside something else (`P4116`)
 

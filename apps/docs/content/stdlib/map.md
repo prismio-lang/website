@@ -1,6 +1,6 @@
 ---
 title: HashMap and HashSet
-description: The hash map in std.map and the hash set in std.set — creating one, map literals, its methods, O(1) removal, the Key bound its keys satisfy, and how a map owns its values.
+description: "HashMap in std.map and HashSet in std.set: map literals, methods, O(1) removal, which types can be keys, and who owns the values."
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-12-10"

@@ -1,6 +1,6 @@
 ---
 title: Raw memory and hardware access
-description: The std.sys module — volatile loads and stores, atomics on 8- to 64-bit words, a memory barrier, unaligned access, byte order, the conversions between a pointer and its address, and a Float's bits, with no C runtime under it.
+description: "std.sys below the C runtime: volatile and atomic access, memory barriers, unaligned reads, byte order, addresses and Float bits."
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-12-10"

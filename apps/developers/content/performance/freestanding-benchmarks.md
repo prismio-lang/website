@@ -1,6 +1,6 @@
 ---
 title: The freestanding benchmark suite
-description: How benchmarks/run.py loads the bare-metal suite, the instruction-counting method and its calibration, the harness contract, the results.json schema, how to add a workload, and the target requirements the three arms share.
+description: How the bare-metal benchmark suite counts instructions, how it is calibrated, its results format, and how to add a workload.
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-12-10"

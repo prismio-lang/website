@@ -16,8 +16,10 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-    title: 'Prismio Playground · Interactive Compiler Workspace',
-    description: 'Write, run, and inspect Prismio code online. Analyze Adaptive Inference Framework (AIF) storage placement, examine LLVM IR, and explore AST diagnostics in real-time.',
+    metadataBase: new URL('https://play.prismio.org'),
+    title: 'Prismio Playground (coming soon)',
+    description: 'A browser playground for the Prismio programming language is in development. Until it opens, install the compiler to run Prismio programs on your own machine.',
+    alternates: { canonical: '/' },
     keywords: [
         'Prismio',
         'Playground',

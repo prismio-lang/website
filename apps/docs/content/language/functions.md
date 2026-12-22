@@ -480,7 +480,7 @@ Two functions may each declare a `helper`, a method may declare one, and a neste
 
 ## Named and default arguments
 
-A parameter may have a default, and a call may name its arguments:
+A parameter may have a default, and a call may name its arguments. From 0.4 a named argument uses `=`; in 0.3 it used `:`.
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -491,8 +491,8 @@ fn text(value: Int, size: Int = 14, bold: Bool = false) -> Int {
 
 fn main() -> Int {
     let a = text(1)                       // size and bold take their defaults
-    let b = text(1, bold: true)
-    let c = text(size: 5, value: 1)       // any order once named
+    let b = text(1, bold = true)
+    let c = text(size = 5, value = 1)       // any order once named
     return a + b + c - 1036
 }
 ```

@@ -54,6 +54,14 @@ Lexer or editor vocabulary can precede parser and semantic support. Only feature
 
 Not for move-only values. An ordinary string, Vec, or struct parameter borrows by default. Use `sink` to consume ownership and `inout` for caller-visible mutable borrowing. Scalars and fieldless enums copy.
 
+## Is Prismio memory-safe?
+
+Not completely, so do not rely on it as you would on safe Rust. The compiler refuses use after a move, storing what a function only borrowed, and views that outlive what they view, and an index out of range stops the program. A few programs it should refuse still compile and read freed memory; the [known issues](https://github.com/prismio-lang/prismio/blob/main/docs/KNOWN_ISSUES.md) list them.
+
+## How is Prismio different from Rust, Go or Zig?
+
+There are no lifetime annotations as in Rust, no tracing garbage collector as in Go, and no manual `free` as in Zig or C. The compiler chooses where each value lives and `prismio aif` shows what it chose and why. It is also far younger than any of them: see [when to use Prismio](/start/when-to-use).
+
 ## Does Prismio have references and lifetime syntax?
 
 No general source-level `&` reference or user-written lifetime parameter exists in 0.3. The compiler still enforces call-scoped borrow modes, moves, scope, loop restrictions, and local-array escape checks.

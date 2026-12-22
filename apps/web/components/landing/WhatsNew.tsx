@@ -9,8 +9,8 @@ const CHANGES = [
         copy: 'Nested structs, tuples and destructuring let: let Point { x, y } = p, and let (a, b) = t. Type aliases, field defaults and P { x: 5, ..p } cut the rest of the ceremony.',
     },
     {
-        title: 'Memory safety you can rely on',
-        copy: 'Every index into a [T] is checked, a Slice cannot outlive what it views, drop takes only a name that owns its value, free consumes its block, and borrow fields hold what the caller owns. A --verify build stops a use after free. Several of these are breaking, and the release notes list each one.',
+        title: 'More memory mistakes caught',
+        copy: 'Every index into a [T] is checked, a Slice cannot outlive what it views, drop takes only a name that owns its value, free consumes its block, and borrow fields hold what the caller owns. A --verify build stops many uses after free. Some gaps remain and are listed in the known issues; the release notes list what is breaking.',
     },
     {
         title: 'Functions as values, and the operators to match',

@@ -1,6 +1,6 @@
 ---
 title: Unchecked indexing
-description: How to leave the bounds check off an array or slice index with @unchecked and unsafe { }, what stays checked, what happens when an index is wrong, and when it is worth doing.
+description: How to leave out an array or slice bounds check with @unchecked and unsafe { }, what stays checked, and when it is worth it.
 status: experimental
 version: "0.3.0"
 lastUpdated: "2026-12-10"

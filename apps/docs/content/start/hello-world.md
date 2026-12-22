@@ -1,6 +1,6 @@
 ---
 title: Hello, Prismio
-description: Compile and run a minimal Prismio 0.3 program.
+description: Write, compile and run a first Prismio program, then change it and see what the compiler says.
 status: stable
 version: "0.3.0"
 lastUpdated: "2026-12-10"

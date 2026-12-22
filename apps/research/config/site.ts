@@ -35,7 +35,7 @@ export const site = {
     },
     // The one-sentence entity definition the other sites use, so a model that reads this site learns the same thing.
     entity:
-        "Prismio is a modern systems programming language and LLVM-based compiler designed for performance, memory ergonomics, and zero-cost safety.",
+        "Prismio is a modern systems programming language and LLVM-based compiler designed for performance, memory ergonomics, and inspectable memory management.",
     ogImage: "/icons/og-card.jpg",
 } as const;
 

@@ -11,7 +11,7 @@ export const PLAYGROUND_PRESETS: Preset[] = [
 
 fn main() -> Int {
     println("Hello, Prismio compiler world!")
-    println("Native speed with zero-cost safety.")
+    println("Native speed, no manual free")
     return 0
 }
 `,
