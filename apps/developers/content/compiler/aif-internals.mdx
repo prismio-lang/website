@@ -69,7 +69,7 @@ placement pins cannot be checked until arenas exist.
 | Area | Primary implementation | Responsibility |
 | --- | --- | --- |
 | Model construction | [`src/aif/model.psm`](https://github.com/prismio-lang/prismio/blob/43107cff86c140fbf130c27211379d775d25c727/src/aif/model.psm) | Declarations, scopes, sites, constraints, orchestration |
-| AST abstract evaluation | [`src/aif/walk.psm`](https://github.com/prismio-lang/prismio/blob/43107cff86c140fbf130c27211379d775d25c727/src/aif/walk.psm) | Value sets, points-to edges, calls, stores, returns, tasks, views |
+| Evidence from PIR | [`src/aif/pir_emit.psm`](https://github.com/prismio-lang/prismio/blob/main/src/aif/pir_emit.psm), [`rules.psm`](https://github.com/prismio-lang/prismio/blob/main/src/aif/rules.psm) | Value sets, points-to edges, calls, stores, returns, tasks, views |
 | FFI policy | [`src/aif/contracts.psm`](https://github.com/prismio-lang/prismio/blob/43107cff86c140fbf130c27211379d775d25c727/src/aif/contracts.psm) | Declared, builtin, runtime, and fallback ownership contracts |
 | Size and layout | [`src/aif/layout.psm`](https://github.com/prismio-lang/prismio/blob/43107cff86c140fbf130c27211379d775d25c727/src/aif/layout.psm) | Type graph, target sizes, split vetoes, exact struct size |
 | Reports and diagnostics | [`src/aif/report.psm`](https://github.com/prismio-lang/prismio/blob/43107cff86c140fbf130c27211379d775d25c727/src/aif/report.psm) | Human report, summary, manifest, explanations, pin and budget checks |
@@ -117,9 +117,9 @@ interns keys for variables, struct fields, function returns, parameters, extern
 contracts, and container elements. A value set may contain a direct site or a
 key that must be resolved through points-to edges.
 
-The AST walker evaluates each expression abstractly into one of these value
-sets. Arguments are placed on an explicit stack so every argument is evaluated
-exactly once, even when multiple contracts refer to it. Assignments, parameter
+The emitter reads each function's [PIR](/compiler/pir) graph and gives every value
+one of these sets. A call's arguments are placed on an explicit stack, so several
+contracts can refer to one argument. Assignments, parameter
 binding, returns, field stores, and container operations then connect sets to
 keys.
 

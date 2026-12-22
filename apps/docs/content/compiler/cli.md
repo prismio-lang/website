@@ -167,7 +167,6 @@ For a program with no operating system under it. See [freestanding programs](/gu
 | `--layout` | Print the ranked field-layout candidates and the one chosen |
 | `--force-layout=<Type>:<hot>` | Force one layout candidate, for measurement |
 | `--target <triple>` | Evaluate target-dependent sizes for the report |
-| `--pir=off` | Leave the PIR move/drop plan out, to compare against |
 
 Unknown commands and malformed flags exit nonzero. The default AIF report is an interactive interface and may evolve; use `aif --manifest` when automation needs the stable line-oriented protocol.
 

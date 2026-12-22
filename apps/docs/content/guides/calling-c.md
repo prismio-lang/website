@@ -131,6 +131,8 @@ Each `native` call takes one or more strings, in order: `source("a.c", "b.c")` a
 
 A C++ source needs two things more. A function Prismio calls must be declared `extern "C"`, because Prismio cannot spell a C++ mangled name. And the build links no C++ runtime of its own, so name it in `link`: `library("c++")` on macOS, and your platform's C++ library elsewhere. Without it the link fails with undefined C++ symbols.
 
+Structs, types only C knows and callbacks have their own forms: see [structs](/language/ffi#structs) and [function pointers](/language/ffi#function-pointers).
+
 A C function that ends in `...`, such as `printf`, is declared with a bare `...` after its named parameters: see [variadic externs](/language/ffi#variadic-and-overloaded-externs).
 
 Native sources are compiled at `-O2` in both profiles. `debug` adds `-g`. Your own `flag` and `responseFile` entries come after, so a later `-O` option in them wins.
@@ -239,8 +241,8 @@ Two target properties go with native code. `runtime = none` leaves out the Prism
 |---|---|
 | Bindings generated from a C header | Coming soon. Every `extern fn` is written by hand from the header |
 | A package that ships its own C, or a native library fetched by name | Coming soon. There is no registry, so the C and the library have to be in your project or on your system |
-| Importing Prismio modules from a path dependency | Coming soon. A declared dependency is recorded in `prismio.lock` but is not yet on the import search path |
-| Building a static or shared library from Prismio | Coming soon. A `library(...)` target is validated, and emitting the artifact is not implemented yet |
+| A library that carries its C to the programs using it | Coming soon. A `library(...)` target may declare `extern fn`s, and each program that depends on it lists the C sources and link flags itself |
+| Building a static or shared library for C from Prismio | Coming soon. A `library(...)` target writes a package other Prismio programs import |
 
 ## If you are changing how native code is built
 

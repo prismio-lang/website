@@ -109,7 +109,8 @@ A tier is a proof obligation, not a preference. Where the evidence is incomplete
 The rest is the map you need if you are changing the pass itself.
 
 - `src/aif/model.psm` — allocation sites, facts, tiers, the analysis model.
-- `src/aif/walk.psm` — collects evidence from the checked program.
+- `src/aif/pir_emit.psm` — collects evidence from each function's PIR.
+- `src/aif/rules.psm` — what it reads off declarations.
 - `src/aif/contracts.psm` — what foreign code does to ownership.
 - `src/aif/layout.psm` — field order and hot/cold splitting.
 - `src/aif/report.psm` — the human, `--why` and manifest forms.

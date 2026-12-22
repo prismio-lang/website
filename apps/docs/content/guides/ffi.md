@@ -95,4 +95,4 @@ Compile a test build with `--verify` where applicable. Verification can observe 
 
 The linker must still be able to resolve every external symbol. Prismio 0.3 has no registry or fetch step for native dependencies: a `link` block names a library that is already built or installed.
 
-Automatic header generation, callbacks, source-level C variadics, dynamic library manifests, Rust/Python binding generation, and a stable Prismio ABI are Coming Soon or unspecified—not hidden capabilities.
+Declarations generated from a C header, headers for exports, dynamic library manifests, and a stable Prismio ABI are Coming Soon or unspecified—not hidden capabilities.

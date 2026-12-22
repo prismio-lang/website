@@ -35,7 +35,7 @@ ownership and region summaries as foundational directions.
 These are proposals with acceptance criteria, not promised speedups. Most require new measurements
 before a performance claim is possible.
 
-Implementation would span `src/aif/model.psm` and `walk.psm` for facts, the solver for propagation,
+Implementation would span `src/aif/model.psm` and `pir_emit.psm` for facts, the solver for propagation,
 `report.psm` for explanations and machine evidence, `src/ir` for mechanism selection, and
 `runtime/lang_runtime.c` for any new counter or allocator path. A proposal does not become active
 because a report can name it; codegen, the runtime, differential oracle, and verifier must consume

@@ -25,11 +25,8 @@ code**: LLVM IR is still emitted from the syntax tree.
 | `--emit-pir[=<file>]` | Writes the verified PIR as text, to standard output or to a file |
 | `--pir-coverage` | Reports which functions PIR can build, why it refuses the others, and what the plan moves and drops |
 | `--pir-run` | Interprets `main` over PIR instead of producing a binary |
-| `--pir=off` | Leaves the plan out, to compare against. Also taken by `prismio aif` and `prismio dump-ast` |
-| `--pir=plan` | Names the default; accepted so that older scripts keep working |
 
-The `--pir` flags go with a source file (`prismio build x.psm --pir=off`); a project build always
-follows the plan.
+Every build follows the plan; there is no switch that leaves it out.
 
 ## A program to try them on
 
@@ -86,7 +83,7 @@ fn pick__Bool(%0 %early: copy Bool) -> String {
 ```
 
 `%5` is the value on the path that did not return it. `drop path` is the plan consuming it there;
-under `--pir=off` that line is absent, and the string leaks.
+without the plan the string would leak.
 
 The verifier runs over every function PIR builds. A finding is a compiler bug, and the build fails.
 
@@ -151,7 +148,7 @@ struct read out of a field into a second holder is pinned and never released. A 
 call ends with `pir ineligible:` and status 125.
 
 It is not a leak checker for the compiled program. Its list of objects that never ended counts
-only the ends PIR itself writes (`--pir=off` writes none and prints no list), so use `--verify`
+only the ends PIR itself writes so use `--verify`
 for what the binary releases.
 
 ## The differential
@@ -164,7 +161,7 @@ python3 tools/pir_differential.py --compiler <toolchain>/bin/<name>
 ```
 
 With no paths it runs `tests/` and the hosted benchmarks. On 2026-11-28, 329 of 330 eligible test
-programs agreed, with the plan and under `--pir=off`. The one disagreement is
+programs agreed. The one disagreement is
 `test_287_multi_statement_fill`, which asks about capacity a loop reserved ahead of its pushes.
 `prismio verify` and `prismio gate` run the differential and fail on any other disagreement.
 
@@ -175,8 +172,7 @@ prismio build pir.psm --verify
 ./pir
 ```
 
-For the program above, `--verify` reports none of 651 blocks leaked, and 350 when built with
-`--pir=off`, with no violation either way.
+For the program above, `--verify` reports none of 651 blocks leaked, with no violation.
 
 The plan lets PIR decide *where* a value ends in cases the code generator alone cannot, while the
 ownership analysis ([AIF](/aif/overview)) still decides whether it may be released:
@@ -242,31 +238,19 @@ fn main() -> Int {
 Apart from that store, the plan only adds releases where there were none; it never moves one.
 Releasing at the end of a block is declined where the block is left from further in (a `return`,
 `break` or `continue` nested inside it, after the store) and for a bare `{ }` block. Where PIR
-did not look, the code generator keeps every value of such a local, so `--pir=off` leaks more there. The interpreter ends the
+makes no plan, the code generator keeps every value of such a local. The interpreter ends the
 object at each of these points and stops with `pir violation` if it is used afterwards. A planned
 move that code generation did not emit fails the build as a compiler bug.
-
-Measured on 2026-12-08 over `tests/` and the PIR probes: 9,249 leaked blocks with the plan and 13,355
-under `--pir=off`, 0 violations in both. The compiler's own IR and the hosted benchmarks' IR are
-the same either way.
-
-**What it costs.** Building the compiler with the plan takes 7.9% more instructions than under
-`--pir=off`, 13.0% more wall time and 15.4% more peak memory (`build src/main.psm -o x.ll`, median
-of 5, 2026-12-08). That is above the 5% budget set for it, and was accepted so that PIR runs on
-every build; bringing the cost down is the last item of `docs/PIR_PLAN.md` §20.5.
-
-To compare the two, run the tools with `--build-flag=--pir=off`
-(`pir_differential.py`, `sanitizer_smoke.py`, `docs/pir_impact/audit.py`), or
-`aif_differential.py --pir-off`.
 
 ## What it does not do yet
 
 0.3 ships the plan above. Witnesses, `delegate`, a reader for the parameter signatures that
-`--pir-coverage` prints, AIF over PIR, the fact engine and the cost cut are planned for 0.4
+`--pir-coverage` prints, the fact engine and the cost cut are planned for 0.4
 (`docs/PIR_PLAN.md` §20.5).
 
 - It generates no code, and nothing optimises over it.
-- Trait objects, tasks, `async`, `region`, `scope` and functions that take an address are refused. In a refused function, and under `--pir=off`, a local that a field or
+- Tasks, `async`, `scope`, functions that take an address, an `inout` argument named twice and
+  `DataView` rows are read by the analysis and get no plan. In such a function a local that a field or
   element is read out of before an assignment releases none of its values.
 - Most values it can see die and today's code does not release are left. In the compiler's own
   source the analysis answers that another holder may exist, and PIR cannot disprove it; the plan

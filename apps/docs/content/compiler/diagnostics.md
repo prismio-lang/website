@@ -184,7 +184,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1048` | error | `--force-layout=` takes `<Type>:<hot-field-count>` | As `P1029`, for `build` and `run` |
 | `P1049` | error | use either `build` or `run`, not both | Name one verb |
 | `P1050` | error | unknown argument `x` | `build` and `run` do not take it. For `run`, the note shows that the program's own arguments go after `--` |
-| `P1143` | error | unknown argument `x` | `prismio dump-ast` takes `--pir=off` and no other flag |
+| `P1143` | error | unknown argument `x` | `prismio dump-ast` takes a source file and no flag |
 | `P1079` | error | `--` passes arguments to the program `run` starts, and `build` starts none | Use `--` only with `run` |
 | `P1039` | error | unknown command `x` | Not a built-in and not declared in `build.ums`. The note lists the built-ins, and the project's own commands follow |
 
@@ -211,6 +211,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1140` | error | PIR verification failed (a compiler bug) | Report it with the program that triggers it |
 | `P1141` | error | `--emit-pir=` takes a file to write | Give a path after `=` |
 | `P1142` | error | PIR planned N move(s) codegen did not emit (a compiler bug) | Report it with the program that triggers it |
+| `P1169` | error | PIR cannot build a function (a compiler bug) | Report it with the program that triggers it |
 
 ### Creating a project
 

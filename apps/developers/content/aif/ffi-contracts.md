@@ -201,7 +201,7 @@ served nothing:
 `aifFfiAllocatesThroughArenaHint`: the `__builtin_string_*` family, `str_concat`, `str_substring`,
 `str_slice`, `str_with_capacity`, `str_clone`, `str_clone_n`, `str_own`, `str_from_double`,
 `str_from_double_fixed`, `int_to_str`, `list_new`, `list_new_with_capacity`, `soa` and `aos`. When
-it is true, the walk (`src/aif/walk.psm`) applies `aif_con_foreign` to the return's site. A
+it is true, the analysis (`src/aif/pir_emit.psm`) applies `aif_con_foreign` to the return's site. A
 `foreign` site is refused by `arenaWouldServe`, gets no frame slot (T0), and the bracket gate and
 its cost model report it under the `no-stack` blocker, since the reason a reader needs is the same:
 this site's storage is not this frame's.

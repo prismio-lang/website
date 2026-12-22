@@ -27,9 +27,8 @@ entry source
 The frontend must reject an invalid program before intermediate representation (IR) generation ever runs. AIF is allowed to pick a more conservative allocation tier than the fastest legal one, but it must never make an invalid source program valid. LLVM module verification, further down, checks backend structure — not language semantics.
 
 [PIR](/compiler/pir) decides which values are moved at last use and which are dropped on exit
-edges, before AIF reads the tree. `build`, `run`, `test`, `aif` and `dump-ast` all follow that
-plan, so the report and the dump describe the binary; `check` does not make one. `--pir=off`
-leaves it out, for comparisons.
+edges, and AIF reads each function from it. `build`, `run`, `test`, `aif` and `dump-ast` all follow that
+plan, so the report and the dump describe the binary; `check` does not make one.
 
 ## See where a build spends its time
 

@@ -145,7 +145,7 @@ distinguish a new contract.
 | `P3201` | parser core (unexpected token, missing delimiter) |
 | `P33xx` | parser statements |
 | `P4001` | general semantic errors (the catch-all; most of what you will see) |
-| `P41xx` | ownership and FFI (`P4101`–`P4140`) |
+| `P41xx` | ownership and FFI (`P4101`–`P4151`; `P4145`–`P4151` are the C boundary, `sema/c_structs.psm` and `sema/c_functions.psm`) |
 | `P50xx` | AIF, the Adaptive Inference Framework (`P5001`–`P5008`) |
 | `UMS####` | the manifest (`build.ums`): lexer, parser, lowering, validation, dependency resolution, planning. Listed in [the manifest reference](/tooling/build-manifest#diagnostic-codes) |
 

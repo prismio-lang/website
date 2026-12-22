@@ -1,9 +1,9 @@
 ---
 title: Foreign function declarations
-description: Prismio 0.3 extern fn and extern let syntax, C ABI types, ownership contracts, and globals defined in C.
+description: Prismio 0.4 extern fn, extern struct and extern let syntax, structs by value, C function pointers, ownership contracts, and globals defined in C.
 status: stable
-version: "0.3.0"
-lastUpdated: "2026-12-10"
+version: "0.4.0"
+lastUpdated: "2026-12-22"
 tags: [ffi, extern, c-abi, ownership-contracts, globals]
 related: [guides/calling-c, guides/ffi, cookbook/c-ffi, specification/behavior]
 ---
@@ -29,6 +29,113 @@ Every declared parameter and return type must match the actual foreign function'
 Use exact-width integer types for C interfaces where the header uses fixed widths. `Isize` and `Usize` follow the selected target's pointer width. `Char` is byte-sized. `String` is Prismio runtime-managed data, not automatically interchangeable with every C string convention.
 
 Raw `Ptr` is available for opaque foreign addresses. A raw `Ptr` cannot be read through. To read or write the memory behind an address, use the typed [`Ptr<T>`](/language/pointers); Prismio has no general unsafe block, so keep that code behind small extern declarations.
+
+## Structs
+
+A struct C reads has to be laid out the way C lays it out. Write `repr(C)` before it, or `packed` for a C struct with no
+padding. Without either, Prismio is free to reorder the fields, and the compiler refuses to pass the struct (`P4145`).
+
+How the parameter is written says what C receives:
+
+| Prismio | C |
+|---|---|
+| `a: Vec2` | `struct Vec2 a`, a copy |
+| `borrow a: Vec2` | `const struct Vec2 *a` |
+| `inout a: Vec2` | `struct Vec2 *a`, which the function may write to |
+| `sink a: Vec2` | `struct Vec2 *a`, which the function now owns |
+| `-> Vec2` | returns `struct Vec2` by value |
+
+The C library's `div` returns a struct of two ints by value:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+
+repr(C) struct Division { quotient: Int, remainder: Int }
+
+extern fn div(numerator: Int, denominator: Int) -> Division
+
+fn main() {
+    let d = div(17, 5)
+    println(d.quotient)
+    println(d.remainder)
+}
+```
+
+```text
+3
+2
+```
+
+A struct passed by value may hold numbers, `Bool`, `Char`, `Ptr`, enums with no payload, `Array<T, N>` and other `repr(C)`
+structs. A `String` or a `Vec` has no C type (`P4146`). A struct with `align(n)`, and any struct in a function that ends in
+`...`, has to go by address for now (`P4147`).
+
+Before 0.4 every struct crossed as an address. If the C function takes a pointer, add `borrow` or `inout`.
+
+## Types only C knows
+
+Many C libraries hand out a pointer to a struct and never say what is in it: `FILE`, `sqlite3`. Declare one with
+`extern struct` and no body, and use it behind a pointer:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+
+extern struct FILE
+
+extern fn tmpfile() -> Ptr<mut FILE>?
+extern fn fclose(file: Ptr<mut FILE>) -> Int
+
+fn main() {
+    if let file = tmpfile() {
+        println(fclose(file))
+    }
+}
+```
+
+A `Ptr<sqlite3>` is then a different type from a `Ptr<FILE>`, so passing one for the other is a compile error. There is no
+value of such a type, and nothing to read through the pointer (`P4151`).
+
+## Function pointers
+
+`extern fn(A) -> R` is the type of a C function pointer. Give it the name of a function, or a closure:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+
+repr(C) struct Row { a: Int, b: Int, c: Int }
+
+extern fn qsort(base: Ptr<mut Int>, count: Usize, size: Usize,
+                compare: extern fn(Ptr<Int>, Ptr<Int>) -> Int)
+
+fn ascending(a: Ptr<Int>, b: Ptr<Int>) -> Int {
+    return a.load() - b.load()
+}
+
+fn main() {
+    let row = Row { a: 9, b: 3, c: 7 }
+    qsort(&mut row.a, 3, 4, ascending)
+    println(row.a)
+    qsort(&mut row.a, 3, 4, |a, b| b.load() - a.load())
+    println(row.a)
+}
+```
+
+```text
+3
+9
+```
+
+The type can also be a field of a `repr(C)` struct, for a table of operations, and a result. Calling the value calls the C
+function: `ops.open(3)`. One that may be null is `(extern fn(Int) -> Int)?`, and has to be unwrapped before it is called.
+
+A C function pointer is only an address, so a closure that captures a variable cannot become one (`P4149`). C libraries
+take a `void *` beside the callback for this; pass your state through it. The signature takes numbers, `Bool`, `Char`,
+enums and pointers (`P4150`). For C text, take a `Ptr` and read it with `stringFromCString`.
+
+`fn(A) -> R`, without `extern`, is a Prismio function value. It can capture, and C cannot call it.
 
 ## Parameter ownership contracts
 
@@ -206,9 +313,13 @@ An incorrect foreign declaration can cause memory corruption, leaks, double dest
 
 Keep foreign calls narrow, validate values before crossing the boundary, translate foreign error codes into explicit Prismio states, and avoid exposing raw pointers throughout application code.
 
-Foreign callbacks, C variadics, platform structure packing, and concurrency require additional ABI rules that are not defined as a stable language feature in 0.1.
+### Not available yet
 
-C++ name mangling, automatic header generation, Rust/Python bindings, dynamic library manifests, and a stable cross-version Prismio ABI are not implemented.
+- Declarations generated from a C header.
+- C unions and bit-fields.
+- A struct by value in an `export fn`: it crosses as an address.
+- A static or shared library built from Prismio for C to link, and a header for it.
+- C++ names: reach a C++ function through an `extern "C"` wrapper.
 
 ## Variadic and overloaded externs
 
