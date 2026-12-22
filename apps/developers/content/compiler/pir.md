@@ -249,8 +249,7 @@ move that code generation did not emit fails the build as a compiler bug.
 (`docs/PIR_PLAN.md` §20.5).
 
 - It generates no code, and nothing optimises over it.
-- Tasks, `async` and `scope` are read by the analysis and get no plan. In such a function a local that a
-  field or element is read out of before an assignment releases none of its values.
+- What a task or a future holds is never released: the analysis takes it to have escaped.
 - A local handed to `spawn`, or one whose address is taken, keeps what each assignment replaces: a task or a
   pointer may still be reading it.
 - Most values it can see die and today's code does not release are left. In the compiler's own
