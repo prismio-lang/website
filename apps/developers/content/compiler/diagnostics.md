@@ -162,7 +162,7 @@ Every driver and project code is a call to `diag_error_code` or `diag_warning_co
 
 | File | Codes |
 |---|---|
-| `src/driver/imports.psm` | P1001, P1002, P1068–P1072, P1094, P1098, P1117, P1118, P1121, P1122, P1124, P1125, P1130, P1135, P1137, P1138 |
+| `src/driver/imports.psm` | P1001, P1002, P1068–P1072, P1094, P1098, P1117, P1118, P1121, P1122, P1124, P1125, P1130, P1135, P1137, P1138, P1170, P1171, P1172 |
 | `src/driver/library_source.psm` | P1119, P1120 |
 | `src/driver/compile.psm` | P1003–P1005, P1008, P1010–P1012, P1075, P1114, P1142, P1147 |
 | `src/driver/plib.psm` | P1128, P1133, P1136 |

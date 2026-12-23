@@ -306,6 +306,8 @@ The name is a string, unique among targets (`UMS2105`), and follows the name rul
 | `features` | string | none | an LLVM feature list for code generation, such as `-neon,-fp-armv8` |
 | `codeModel` | `small`, `kernel`, `medium` or `large` | the target's | the code model (`UMS2116` for an unknown string, `UMS2715` for another word) |
 | `noRedZone` | `true` or `false` | `false` | mark every function `noredzone` (`UMS2115`) |
+| `builtins` | `true` or `false` | `false` | the package's files may `import __builtin` and call the compiler's `__builtin_*` functions. One target is enough. Builtins have no compatibility promise (`UMS2115`, `P1170`) |
+| `stdlib` | `true` or `false` | `true` | `false` builds with no standard library: `import std.*` is refused (`P1172`) and the target may declare the `@lang` items itself. A library named `std` with it is the standard library being written: `prismio build` checks every module |
 | `native { }` | block | none | C and C++ sources this target compiles and links. At most once (`UMS2110`) |
 | `link { }` | block | none | linker inputs, in order. At most once (`UMS2110`) |
 | `after { }` | block | none | [steps run once the target is built](#after-steps) |
@@ -461,8 +463,8 @@ A name or value that fails here keeps its raw text, so lowering may report the s
 
 | Code | Message | What to do |
 |---|---|---|
-| `UMS2101` | unknown target property 'x'; expected entry, runtime, exportDynamic, freestanding, triple, features, codeModel, noRedZone, native, link or after | Use one of those |
-| `UMS2102` | a target property (entry, runtime, exportDynamic, freestanding, triple, features, codeModel or noRedZone) is declared more than once | Keep one |
+| `UMS2101` | unknown target property 'x'; expected entry, runtime, exportDynamic, freestanding, triple, features, codeModel, noRedZone, builtins, stdlib, native, link or after | Use one of those |
+| `UMS2102` | a target property (entry, runtime, exportDynamic, freestanding, triple, features, codeModel, noRedZone, builtins or stdlib) is declared more than once | Keep one |
 | `UMS2103` | unknown target kind 'x' | The kinds are `executable`, `library` and `test` |
 | `UMS2104` | X requires exactly one string name | Write `executable("name") { ... }` |
 | `UMS2105` | target 'x' is declared more than once | Target names are unique |
@@ -475,7 +477,7 @@ A name or value that fails here keeps its raw text, so lowering may report the s
 | `UMS2112` | unknown native declaration 'x'; expected source, include, define, flag or responseFile | Use one of those five |
 | `UMS2113` | X requires at least one string argument, or X takes strings | Give each `native` call one or more string literals |
 | `UMS2114` | target runtime is installed, none, not "x" | Use one of the two |
-| `UMS2115` | target exportDynamic, freestanding or noRedZone must be true or false | Write `true` or `false`, unquoted |
+| `UMS2115` | target exportDynamic, freestanding, noRedZone, builtins or stdlib must be true or false | Write `true` or `false`, unquoted |
 | `UMS2116` | target codeModel is small, kernel, medium, large, not "x" | Use one of the four |
 | `UMS2117` | after takes no arguments, or after contains run(...) and shell(...) steps | Write `after { run(...) shell(...) }` |
 | `UMS2118` | an after step runs an executable target with no after steps of its own, which 'x' is not | Name such a target, or a `.py` or `.psm` file |

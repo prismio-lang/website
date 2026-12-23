@@ -166,6 +166,9 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1137` | error | there is no module `a.b`, and `a` declares no `b` | Fix the spelling of the import |
 | `P1138` | error | `std.io.input` is part of `std.io` | Import the package the message names |
 | `P1160` | error | a standard-library module is private | Import a module exported by the standard library |
+| `P1170` | error | `import __builtin` needs a package that enables builtins | Use `std.*`. A package that needs builtins sets `builtins = true` on a target in its `build.ums` |
+| `P1171` | error | `__builtin` is imported whole, or a project module has that name | Write `import __builtin`, or rename the module |
+| `P1172` | error | this target has no standard library | Its `build.ums` says `stdlib = false`: remove the `std` import or the setting |
 | `P1135` | warning | `std.old` is now `std.new` | The module [moved in 0.3](/migration/0.2-to-0.3). The old path is removed in the next release |
 | `P1136` | error | cannot write out.plib | The output file cannot be written |
 | `P1144` | error | `--emit-deps=` or `--emit-link-key=` takes a file to write | The flag was given with nothing after the `=` |
@@ -224,6 +227,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1017` | error | could not write `path/src/main.psm` | Check that the directory is writable |
 | `P1018` | error | could not write `path/.gitignore` | Check that the directory is writable |
 | `P1168` | error | could not write `path/AGENTS.md` | Check that the directory is writable |
+| `P1173` | error | the standard library has errors in N of M modules | Fix the errors printed above it |
 | `P1036` | error | `init` takes at most one name | Pass one name, or none to use the directory's |
 
 ### Project commands
