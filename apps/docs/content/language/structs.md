@@ -26,7 +26,7 @@ fn main() -> Int {
 
 ## Declaration syntax
 
-Fields are written as `name: Type` entries inside braces and separated by commas.
+Fields are written as `name: Type` entries inside braces, separated by commas or line breaks.
 
 ```prismio
 struct Request {

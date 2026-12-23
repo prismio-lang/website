@@ -27,7 +27,7 @@ fn main() -> Int {
 
 ## Declaration and construction
 
-An enum declaration contains variant names separated by commas:
+An enum declaration contains variant names, separated by commas or line breaks:
 
 ```prismio
 enum ConnectionState {

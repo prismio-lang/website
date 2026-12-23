@@ -30,10 +30,12 @@ externFnDecl   = "extern" "fn" identifier "(" externParameters? ")" returnType? 
 externLetDecl  = "extern" "let" "mut"? identifier ":" type ;
 returnType     = "->" type ;
 structDecl     = "struct" identifier typeParams? "{" fields? "}" ;
+fields         = field (separator field)* ","? ;
+separator      = "," | newline ;
 field          = ("public" | "internal")? ("borrow" "mut"?)?
                  identifier ":" type ("=" expression)? ;
 enumDecl       = "enum" identifier typeParams? "{" variants? "}" ;
-variants       = variant ("," variant)* ","? ;
+variants       = variant (separator variant)* ","? ;
 variant        = identifier ("(" type ("," type)* ")")? ;
 letDecl        = "let" "mut"? "unique"? pin? identifier
                  (":" type)? ("=" expression)? ;
@@ -70,6 +72,8 @@ block          = "{" statement* "}" ;
 Function parameters take an optional leading `sink` or `inout` mode and an optional contextual `unique`, followed by `name: Type`. Expressions include literals, names, calls, struct and array literals, field/index access, unary and binary operations, assignments, and `as` casts.
 
 A type name followed by `<` is a type-argument list wherever a type is expected. In expression position the same shape appears before `{` (a generic struct literal), before `(` (a call with written type arguments), and before `.` (a qualified enum variant); these are told apart from a comparison by scanning to the closing `>` and looking at the token after it.
+
+In the body of a `struct`, `enum`, `codeset` or struct variant, each item ends at a comma or a line break. Two items on one line need the comma (`P3028`).
 
 Block comments are `/* ... */` and nest; see [lexical structure](/language/lexical-structure). Semicolons and `try` forms are not in the 0.1 grammar.
 
