@@ -17,6 +17,7 @@ Local types are inferred from initializers when no annotation is present. Infere
 | `Int`, `I32` | Signed 32-bit integer — two names for one type |
 | `I8`, `I16`, `I64`, `Isize` | Other signed integers |
 | `U8`, `U16`, `U32`, `U64`, `Usize` | Unsigned integers |
+| `I128`, `U128` | 128-bit signed and unsigned integers |
 | `Int<N>`, `UInt<N>` | A signed or unsigned integer of any width from 1 to 8,388,608 bits — [see below](#integers-of-any-width) |
 | `Float`, `F64` | 64-bit floating point — two names for one type |
 | `F16`, `F32`, `F128`, `BF16` | The other [float types](#floating-point) |
@@ -99,7 +100,7 @@ Beyond wrapping, integer overflow behavior is not yet frozen as a portable sourc
 
 `Int<N>` is a signed integer of exactly `N` bits and `UInt<N>` an unsigned one, for any `N` from 1 to 8,388,608 (LLVM's own limit). `N` is a whole-number literal.
 
-A width that already has a name *is* that name, with one type behind both spellings: `Int<8>` is `I8`, `Int<16>` is `I16`, `Int<32>` is `Int`, `Int<64>` is `I64`, and `UInt<8>` to `UInt<64>` are `U8` to `U64`. They share overloads and mix without a cast. Every other width is a type of its own.
+A width that already has a name *is* that name, with one type behind both spellings: `Int<8>` is `I8`, `Int<16>` is `I16`, `Int<32>` is `Int`, `Int<64>` is `I64`, `Int<128>` is `I128`, `UInt<8>` to `UInt<64>` are `U8` to `U64`, and `UInt<128>` is `U128`. They share overloads and mix without a cast. Every other width is a type of its own.
 
 <!-- prismio-check: pass -->
 ```prismio

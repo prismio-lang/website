@@ -16,7 +16,9 @@ This page distinguishes shipped compiler behavior from intent. It assigns no dat
 | Native Windows, macOS, and Linux CI | Implemented |
 | Ownership checks and AIF | Experimental |
 | Cross-compilation (`--target`, `--sysroot`) | Implemented |
-| WebAssembly past IR | Blocked |
+| WebAssembly modules (`--freestanding --target wasm32-unknown-unknown`) | Experimental |
+| WASI 0.3 programs (`--target wasm32-wasip3`) | Experimental |
+| `print` or files in a browser | Coming Soon |
 | Importable standard-library modules | Implemented |
 | Terminal colours and styles (`std.term`), `\e` / `\xHH` / `\u{…}` escapes | Implemented |
 | Math (`std.math`): Float roots, rounding, logarithms, trigonometry, IEEE 754 constants; integer `pow`, `gcd`, `floorMod`, limits | Implemented |
@@ -113,11 +115,7 @@ Consequently, an eligible concrete `Vec<Flat>` instantiation may use inline stor
 instantiation of the same template remains boxed; there is no erased generic body that guesses the
 element representation at runtime.
 
-**WebAssembly is blocked, not in progress.** Prismio emits wasm32 IR, but there is no C library for
-`wasm32-unknown-unknown`, so the runtime cannot be built for it from this repository — what `print`
-resolves to on the web is an embedder's decision. A cross build with no runtime bitcode for the
-requested triple says so and names the file it looked for. Cross-compilation to other targets works and has been
-built and run against `x86_64-apple-macos`.
+**WebAssembly modules run without an operating system.** [`--freestanding --target wasm32-unknown-unknown`](/guides/freestanding#webassembly) builds one; a program that needs `print` or files builds for [WASI](/compiler/targets#webassembly) and runs in a host such as `wasmtime`. Cross-compilation to other targets works and has been built and run against `x86_64-apple-macos`.
 
 `impl` is parsed and implemented: concrete specializations and generic inherent blocks such as
 `impl<T> Box<T>` attach methods, and `x.f(a)` is rewritten to `f(x, a)` before overload resolution.

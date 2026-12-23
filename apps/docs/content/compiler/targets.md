@@ -74,9 +74,47 @@ The compiler contains three LLVM backends: **AArch64**, **X86** (32- and 64-bit)
 
 ## WebAssembly
 
-`--target wasm32` changes the LLVM module target and pointer width, and the runtime contains a WebAssembly branch. End-to-end packaging, browser/WASI integration, and a dedicated CI matrix are incomplete, so WebAssembly remains **Experimental**.
+There are two WebAssembly targets, for two different hosts. Both are **Experimental**, and a release carries everything they need: no `clang`, LLVM or SDK has to be installed.
 
-The flag proves a compiler target path exists; it does not by itself provide JavaScript glue, WASI imports, a web deployment bundle, browser DOM APIs, or parity with native runtime functions. Test the emitted module in the intended host environment and document its imports explicitly.
+| Target | Runs in | Standard library | Build with |
+|---|---|---|---|
+| `wasm32-unknown-unknown` | a browser or Node | what needs no operating system: `Vec`, `String`, `HashMap`, maths | `--freestanding` |
+| `wasm32-wasip3` | a WASI 0.3 host such as `wasmtime` | files, printing, arguments, the clock and tasks | a normal build |
+
+**For the web**, `export fn` is what JavaScript calls and your own `extern fn` is what it supplies. See [WebAssembly](/guides/freestanding#webassembly).
+
+```bash
+prismio build sum.psm --freestanding --target wasm32-unknown-unknown -o sum.wasm
+```
+
+**For WASI**, an ordinary program builds as it is:
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+import std.platform
+
+fn main() -> Int {
+    if (platform.isWASI) { println("hello from WebAssembly") }
+    return 0
+}
+```
+
+```bash
+prismio build hello.psm --target wasm32-wasip3 -o hello.wasm
+wasmtime run -W component-model-threading=y --dir . hello.wasm
+```
+
+`wasmtime` is not part of Prismio. The `-W component-model-threading=y` flag is needed because tasks switch cooperatively, and `--dir .` lets the program open files in the current directory.
+
+Limits:
+
+- A WASI program cannot start other processes.
+- A browser module has no `print`, files, clock or tasks, and no generated JavaScript.
+- `F128` does not link on either target, and a `Vec` cannot hold `I128` or `U128` on any target.
+- A C file of your own (`--native`) needs a `clang` that can target WebAssembly. Apple's cannot.
+
+`platform.current` answers [`Platform.Web` or `Platform.WASI`](/stdlib/platform).
 
 ## Cross-compilation
 
@@ -90,5 +128,5 @@ Android, iOS, and polished cross-compilation toolchains are **Coming Soon**. LLV
 - Keep FFI declarations target-specific where headers differ.
 - Do not assume struct or enum ABI stability across versions.
 - Run generation and regression tests on every claimed native platform.
-- Treat WebAssembly behavior and packaging as experimental.
+- Treat WebAssembly behavior as experimental.
 - Record host, target, compiler, LLVM version, and link command in bug reports.

@@ -240,6 +240,54 @@ python3 tools/package.py --compiler <compiler> --out <dir> \
     --freestanding-target i686-unknown-none-elf
 ```
 
+## WebAssembly
+
+The same flag builds a WebAssembly module. No allocator, linker script or boot code is needed: the toolchain supplies the allocator, and the host calls your functions.
+
+<!-- prismio-check: skip -->
+```prismio
+extern fn log(value: Int)
+
+export fn sum(n: Int) -> Int {
+    let mut values: Vec<Int> = []
+    for i in 0..<n { values.push(i) }
+    let mut total = 0
+    for i in 0..<values.length { total = total + values[i] }
+    log(total)
+    return total
+}
+```
+
+```bash
+prismio build sum.psm --freestanding --target wasm32-unknown-unknown -o sum.wasm
+```
+
+```javascript
+const bytes = await (await fetch('sum.wasm')).arrayBuffer()
+const env = { log: value => console.log(value) }
+const { instance } = await WebAssembly.instantiate(bytes, { env })
+instance.exports.sum(100) // 4950
+```
+
+A program needs no `main`; if it has one, it is exported too. The toolchain carries its own `wasm-ld`. `platform.isWeb` from [`std.platform`](/stdlib/platform) is `true` here. For a program that prints or reads files outside a browser, build for [WASI](/compiler/targets#webassembly) instead.
+
+**Across the boundary.** `Int`, `Bool`, `U8` and the other narrow integers arrive as numbers, `I64` as a `BigInt`, `Float` as a number. A `String` passed to an `extern fn` arrives as the address of NUL-terminated bytes in `instance.exports.memory`, valid only during the call:
+
+```javascript
+const text = at => {
+    const bytes = new Uint8Array(instance.exports.memory.buffer)
+    return new TextDecoder().decode(bytes.subarray(at, bytes.indexOf(0, at)))
+}
+```
+
+Your `extern fn`s are imported from the module `env`. One defined by a `--native` C file is linked instead.
+
+**Failures trap.** An index out of range, a failed `assert`, `panic` and, with `--overflow-checks`, an overflow end the call with `WebAssembly.RuntimeError`. To report it first, define `prismio_panic_hook`.
+
+**Memory** is the module's own linear memory, grown as needed. The stack is 1 MiB; change it with `--link-arg -Wl,-z,stack-size=<bytes>`. To use your own allocator, define `prismio_alloc`, `prismio_realloc` and `prismio_free`.
+
+In `build.ums`, a target takes `freestanding = true` and `triple = "wasm32-unknown-unknown"`.
+
 ## Pitfalls
 
 - **A kernel that hangs with no output usually took an exception.** At the exception level QEMU starts in, the first floating-point or SIMD instruction traps, and nothing has installed a vector table, so the CPU stops silently. Build with `-mgeneral-regs-only` for C stubs and `--target-features -neon,-fp-armv8` for the program, or enable the FP unit in your entry code.
