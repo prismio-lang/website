@@ -36,7 +36,7 @@ Native support does not yet imply a stable binary distribution, cross-compilatio
 
 `String`, `Vec`, `HashMap`, optionals, tuples and the core traits are part of the language and need no import. The library's capabilities are [one import each](/stdlib): among them `std.io` for printing and input, `std.fs` for files, `std.process`, `std.time` and `std.math`. `std.*` resolves against the compiler's own library, so a local `std/` directory cannot shadow it.
 
-Concurrency is not one of them, and that is not an omission: `spawn`, `join`, `Task<R>`, `async fn`, `await`, `scope { }` and `Channel<T>` are language features rather than libraries. Networking still requires local FFI integration; its page is marked Coming Soon.
+Concurrency is not one of them, and that is not an omission: `spawn`, `join`, `Task<R>`, `async fn`, `await`, `scope { }` and `Channel<T>` are language features rather than libraries. [Networking](/stdlib/networking) is experimental TCP; anything above it, TLS and HTTP included, still needs local FFI integration.
 
 ## Does Prismio have Cargo, npm, or Go modules?
 

@@ -164,6 +164,7 @@ leaks or violations.
 | Module | Covers |
 | --- | --- |
 | `std.io` | `print` / `println` overloads, several values in one call, `eprint` / `eprintln`, and standard input over one cursor: lines (`inputLines()`, `readLine()`, `readLines()`, `prompt()`, `readInt()`, `readFloat()`, `readIntResult()`, `readFloatResult()`), tokens (`tokens()`, `readToken()`, `readTokens()`), bytes (`readByte()`, `readBytes(count)`, `readAllBytes()`), `readText(count)`, `readAll()` and `waitForInput()` |
+| `std.net` | `TcpListener` and `TcpStream`: non-blocking TCP with timeouts, awaited in a task or `join`ed. Experimental; numeric addresses, macOS and Linux (`prismio_net_*`; kqueue and epoll). Windows and WebAssembly answer `Unsupported` |
 | `std.task.poll` | `waitReadable` on one, two or up to 64 descriptors with a timeout |
 | `std.time` | `Instant.now()` and `elapsed()` on the monotonic clock, `Duration`, `unixTime()`, `sleep(duration)` |
 | `std.string` | Strings, characters, parsing, `StringBuilder`, **and the `String` operators** |
@@ -248,8 +249,8 @@ verify all three layers:
 2. the runtime symbol exists for every claimed platform; and
 3. the packaged runtime includes that symbol.
 
-The presence of a C function alone does not make networking, JSON, regex,
-atomics, mutexes, or async I/O supported. Conversely, tasks and channels are
+The presence of a C function alone does not make JSON, regex,
+atomics or mutexes supported. Conversely, tasks and channels are
 language builtins backed by runtime symbols, not modules in `std.*`.
 
 ## Ownership at the runtime boundary
@@ -510,6 +511,9 @@ until a seed that does not reference them is published.
 | `proc_wait` `proc_kill` | `Child.wait` `Child.kill` | → `Int` |
 | `proc_try_wait` | `Child.tryWait` → `Int?` | → `Int`; `PRISMIO_STILL_RUNNING` (−2) while the child runs, mapped to `none`. `waitpid(WNOHANG)`; Windows `WaitForSingleObject(h, 0)` |
 | `proc_read_some` | `Stream.readSome` | `produce(rt_free)`; `""` (allocated, never a literal) at end of file |
+| `prismio_net_listen` `accept` `connect` `connected` `read` `write` `port` | `TcpListener`, `TcpStream` (std.net) | None blocks: `-1` means it would, other negatives are errors. Addresses are numeric. Buffers are passed as an address and a count and not kept |
+| `prismio_net_close` `prismio_net_stamp` | `close`, and std.net after a wait | `close` wakes what waits on the descriptor, from any thread. `stamp` counts the closes of a number, so a woken operation can tell its socket is gone |
+| `prismio_aio_ready` `prismio_aio_should_yield` | `prismio_aio_readiness` (std.task.runtime), std.net | Wait for a change on a descriptor or a time limit; only after an operation said it would block. `should_yield` is 1 once a task has used its budget of operations that did not wait |
 | `poll_clear` `poll_add` `poll_wait` | `waitReadable` (std.task.poll) | Built a descriptor at a time like `proc_spawn_arg`, process-global and unlocked, ≤ 64. `poll(2)`; Windows polls pipes with `PeekNamedPipe` about once a millisecond. Descriptor 0 is ready when the stdin line reader holds bytes or has ended |
 | `stdio_binary` | `useBinaryStdio` | Windows `_setmode(_O_BINARY)` on descriptors 0 and 1; a no-op elsewhere |
 | `proc_read_all` | `Stream.readAll` | `produce(rt_free)` |

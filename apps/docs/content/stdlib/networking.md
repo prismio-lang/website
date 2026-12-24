@@ -1,13 +1,82 @@
 ---
-title: Networking API
-description: Planned sockets and networking modules for Prismio; not included in 0.1.
-status: planned
-version: "0.3.0"
-lastUpdated: "2026-12-10"
-tags: [standard-library, networking, sockets, coming-soon]
-related: [stdlib, language/ffi, language/concurrency]
+title: Networking
+description: The std.net module — TCP listeners and streams that wait without holding the thread inside a task, with timeouts and explicit close.
+status: experimental
+version: "0.4.0"
+lastUpdated: "2026-12-24"
+tags: [standard-library, networking, sockets, tcp, async, tasks]
+related: [stdlib, stdlib/poll, language/concurrency]
 ---
 
-Prismio 0.3 has **no importable networking library**. Sockets, DNS, HTTP, TLS, and asynchronous I/O are not standardized.
+`import std.net`. TCP over IPv4 and IPv6. `accept`, `connect`, `read` and `writeAll` are `async fn`s: inside a task, one that has to wait lets the other tasks of the runtime run. In plain code, `join` calls one and blocks the thread.
 
-FFI can reach host networking APIs, but portability, cleanup, blocking semantics, and thread safety remain the application's responsibility.
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+import std.mem
+import std.net
+import std.task.runtime
+
+async fn echo(sink conn: TcpStream) {
+    let mut buffer = Buffer(1024)
+    while let Result.Ok(n) = await conn.read(buffer) {
+        if (n == 0) { break }
+        if let Result.Err(_) = await conn.writeAll(buffer, n) { break }
+    }
+    conn.close()
+}
+
+async fn ask(port: Int) {
+    if let Result.Ok(conn) = await TcpStream.connect("127.0.0.1", port) {
+        let question = Buffer.fromString("hello")
+        if let Result.Ok(sent) = await conn.writeAll(question, question.length) {
+            let mut answer = Buffer(16)
+            if let Result.Ok(n) = await conn.read(answer) {
+                println("sent ".concat(sent.toString()).concat(", heard ").concat(n.toString()))
+            }
+        }
+        conn.close()
+    }
+}
+
+fn main() {
+    if let Result.Ok(server) = TcpListener.bind("127.0.0.1", 0) {
+        let runtime = Runtime()
+        scope(runtime) {
+            spawn ask(server.port())
+            if let Result.Ok(conn) = join server.accept() { spawn echo(conn.clone()) }
+        }
+        server.close()
+    }
+}
+```
+
+```text
+sent 5, heard 5
+```
+
+## Reference
+
+| Call | Returns |
+|---|---|
+| `TcpListener.bind(address, port, backlog = 1024)` | `Result<TcpListener, NetError>`; port `0` asks the system for a free one |
+| `listener.port()` | `Int`: the port it listens on |
+| `listener.accept(timeout = ...)` | `Result<TcpStream, NetError>` |
+| `TcpStream.connect(address, port, timeout = ...)` | `Result<TcpStream, NetError>` |
+| `stream.read(buffer, timeout = ...)` | `Result<Int, NetError>`: how many bytes are at the start of `buffer`, `0` once the peer has closed. The buffer needs a length |
+| `stream.writeAll(buffer, count, timeout = ...)` | `Result<Int, NetError>`: writes all `count` bytes or fails |
+| `stream.clone()` | A second handle to the same socket |
+| `listener.close()`, `stream.close()` | Nothing. Closing is explicit: dropping a handle does not close its socket |
+
+A `timeout` is a [`Duration`](/stdlib/time) and covers the whole operation. `NetError` is `TimedOut`, `Refused`, `Reset`, `AddressInUse`, `BadAddress`, `PermissionDenied`, `TooManyOpen`, `Unsupported` or `Other(code)`, with the system's own error number.
+
+**`clone()` hands a stream to a task.** A value bound by `if let`, `while let` or `match` cannot be given to `spawn`, so pass `conn.clone()` and close one of the two.
+
+**Closing wakes a waiter.** If a stream is closed through one handle while a task waits on it through another, the waiting call fails with `NetError.Other`. Do not use any handle of a stream after closing it.
+
+## Not available yet
+
+- Names: addresses are numeric, so `"localhost"` is `BadAddress`. There is no DNS.
+- UDP, Unix sockets, TLS and HTTP.
+- Windows and WebAssembly: every call answers `Unsupported`.
+- More than one runtime thread. All tasks share one.

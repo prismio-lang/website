@@ -66,8 +66,8 @@ Chunked vectors (`Vec<T, N>`, `Vec<T, Chunk>`) are designed in the compiler repo
 open are array fields in generic structs and enum
 payloads (refused in `semaCheckArrayLengthPositions`), and copies of nested or owning arrays.
 `Slice<T>` layouts and slices of arrays are step 5. The benchmark catalog records missing deques and ordered containers, priority queues,
-regex, generic serialization, locks and safe synchronization types, work stealing, async I/O,
-sockets, memory-mapped files, explicit SIMD types, and custom collection allocators.
+regex, generic serialization, locks and safe synchronization types, work stealing, async file I/O,
+UDP and DNS, memory-mapped files, explicit SIMD types, and custom collection allocators.
 
 Missing does not mean scheduled. A feature becomes a roadmap commitment only when its semantics,
 owner, implementation plan, tests, and acceptance evidence are defined.

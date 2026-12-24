@@ -55,8 +55,8 @@ export const docsConfig: DocsAppConfig = {
         },
         statusFacts: [
             { status: "Stable", detail: "Native compiler, core language, traits, generics, ownership, imports, FFI" },
-            { status: "Experimental", detail: "AIF memory policy, async and tasks, freestanding builds" },
-            { status: "Planned", detail: "A package registry, networking, regex, mutexes, a suspending executor, WebAssembly (blocked on a wasm32 C library)" },
+            { status: "Experimental", detail: "AIF memory policy, async and tasks, TCP networking, freestanding builds" },
+            { status: "Planned", detail: "A package registry, DNS, UDP, TLS and HTTP, regex, mutexes, a suspending executor, WebAssembly (blocked on a wasm32 C library)" },
         ],
         foundations: {
             sectionLabel: "Learning path",
@@ -231,7 +231,7 @@ export const docsConfig: DocsAppConfig = {
                 {
                     label: "Planned modules",
                     items: [
-                        { label: "Networking · Coming Soon", href: "/stdlib/networking" },
+                        { label: "Networking", href: "/stdlib/networking" },
                         { label: "Concurrency · Coming Soon", href: "/stdlib/concurrency" },
                     ],
                 },
