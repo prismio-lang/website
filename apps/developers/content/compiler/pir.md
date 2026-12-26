@@ -1,9 +1,9 @@
 ---
 title: PIR, the middle IR
-description: What PIR is in 0.3, the plan every build follows, the flags that dump, measure and interpret it, and the differential.
+description: What PIR is, the code generation that now emits from it, the plan every build follows, the flags that dump, measure and interpret it, and the differential.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-12-10"
+lastUpdated: "2026-12-26"
 tags: [compiler, pir, ownership, drops, interpreter]
 related: [compiler/ownership-and-drop-lowering, compiler/pipeline-and-driver, aif/overview, testing/fixed-point-verification]
 ---
@@ -17,13 +17,19 @@ compiler repository, and the code is `src/pir/`.
 **PIR is a stage of every build.** After type checking, the compiler builds PIR, verifies it and
 writes a [plan](#the-plan): which values are moved at last use, which are dropped on exit edges, and
 what each assignment to a local may release.
-The ownership analysis and code generation follow that plan. **In 0.3, PIR does not generate
-code**: LLVM IR is still emitted from the syntax tree.
+The ownership analysis and code generation follow that plan.
+
+**Code generation emits from PIR** (the default since 2026-12-26, after 0.3; in 0.3, LLVM IR was emitted from the
+syntax tree). Each function lowering covers is turned into flat steps (`src/pir/lower*.psm`) that
+`src/ir/pir_body.psm` runs, handing values to the statement walk's expression emitters. A function lowering refuses is
+emitted by the walk, one function at a time. In a function that keeps names, the walk still emits each loop and takes
+its body from PIR's steps.
 
 | Flag | What it does |
 |---|---|
 | `--emit-pir[=<file>]` | Writes the verified PIR as text, to standard output or to a file |
-| `--pir-coverage` | Reports which functions PIR can build, why it refuses the others, and what the plan moves and drops |
+| `--pir-coverage` | Reports which functions PIR can build and emit, why it refuses the others, and what the plan moves and drops |
+| `--no-pir-emit` | Emits every function from the syntax tree, to compare the two. Single-file builds only |
 | `--pir-run` | Interprets `main` over PIR instead of producing a binary |
 
 Every build follows the plan; there is no switch that leaves it out.
@@ -248,7 +254,9 @@ move that code generation did not emit fails the build as a compiler bug.
 `--pir-coverage` prints, the fact engine and the cost cut are planned for 0.4
 (`docs/PIR_PLAN.md` §20.5).
 
-- It generates no code, and nothing optimises over it.
+- It does not emit every function. On 2026-12-26 the compiler had 18 it refused (`--pir-coverage` says why), and
+  `tests/`, the benchmarks and the probes had more, so the statement walk stays.
+- Nothing optimises over it beyond the range facts that drop checks.
 - What a task or a future holds is never released: the analysis takes it to have escaped.
 - A local handed to `spawn`, or one whose address is taken, keeps what each assignment replaces: a task or a
   pointer may still be reading it.
