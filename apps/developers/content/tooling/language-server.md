@@ -126,7 +126,7 @@ Measured on 2026-12-27 on an Apple silicon Mac. A check is what stands between a
 | Request | Time |
 |---|---|
 | hover on `src/sema/checker.psm` | 17 ms |
-| completion on `src/sema/checker.psm` (before the speed-up) | 726 ms |
+| completion on `src/sema/checker.psm` | 726 ms |
 | completion on `lsp/server.psm` (before the speed-up) | 285 ms |
 | hover while a completion runs | 2 to 11 ms |
 | cancelling a completion | 1 to 9 ms |
@@ -170,4 +170,4 @@ The server is `lsp/`. `server.psm` is the loop; `analysis.psm` is one check in f
 - Add a feature to `lsp/features.psm`, read the index through `lsp/index.psm`, and add the request to `isFeature` and `writeProviders` in `lsp/server.psm`. A place in the document is converted between the compiler's byte columns and the client's encoding in `lsp/positions.psm`.
 - Positions in the index are 1-based lines and UTF-8 byte columns; a declaration's name span is the AST node's span except for `let mut` and `inout`, where it is the keyword and `ixNameToken` scans forward.
 - Run `tools/check_index.py` after a change to `src/index/`, with a compiler that is not named `prismio`.
-- Run `prismio suite -k lsp --suite tooling` after any change. The tests are `lsp`, `lsp_manifest`, `lsp_workspace`, `lsp_programs`, `lsp_schedule`, `lsp_triggers`, `lsp_reliability` and `lsp_features_*`; `lsp_features_memory` holds the memory limit.
+- Run the server's tests after any change, naming each one: `prismio suite lsp lsp_programs lsp_schedule ...` (`-k lsp` matches only the test called `lsp`). They are `lsp`, `lsp_manifest`, `lsp_workspace`, `lsp_programs`, `lsp_schedule`, `lsp_triggers`, `lsp_reliability` and `lsp_features_*`; `lsp_features_memory` holds the memory limit.
