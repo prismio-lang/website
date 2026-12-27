@@ -3,7 +3,7 @@ title: IDE and JSON diagnostics protocol
 description: The analysis-only check command, versioned JSON Lines diagnostics, source positions, severities, and editor integration rules.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-12-10"
+lastUpdated: "2026-12-28"
 tags: [ide, diagnostics, json]
 related: [compiler/diagnostics, compiler/cli, cookbook/add-a-diagnostic, tooling/intellij-plugin, tooling/language-server, tooling/vscode-extension]
 ---
@@ -18,9 +18,9 @@ modules share its names; checked as a program of its own it reports errors it do
 editor runs `prismio check <entry> --diagnostic-format=json --overlay <file> <buffer>`: the
 program reads `<buffer>` wherever it would read `<file>`, diagnostics name `<file>`, and the
 editor shows the ones for that file. A program that never reads it answers warning P1075. A
-standard-library module no program imports is checked alone as `--module std.<leaf>`. The
-`IDE_PROTOCOL.md` in the compiler repository has the whole contract, and the order in which the
-IntelliJ plugin looks for a file's program.
+standard-library module no program imports is checked alone under its path below `std/`, as in `--module std.map.hash`. The
+`IDE_PROTOCOL.md` in the compiler repository has the whole contract;
+[the language server](/tooling/language-server#which-program-a-file-belongs-to) says how it finds a file's program.
 
 The wire contract is documented in the repository's `IDE_PROTOCOL.md`. Output is JSON Lines so a
 client can process one diagnostic record at a time. Records identify schema version, severity,
@@ -32,7 +32,7 @@ The same `check` also gives an editor what it needs to answer a question about t
 
 - **`check --partial`** keeps type checking a program that does not parse, over the declarations and statements that did: a statement that cannot be read is dropped on its own, so the rest of its function keeps its names, hover and completion. A file open in an editor does not parse most of the time it is being edited; without this the editor would show a syntax error and nothing else.
 - **`check --emit-index <file>`** writes JSON Lines (`file`, `decl`, `ref`, `arg`, `unresolved`, `stats`): every declaration with its signature, type and comment, and every use of a name with the declaration it resolves to. Hover, definition, references, rename, symbols, inlay hints and semantic tokens are reads of it. A run that is killed leaves no `stats` line, so a reader never takes half an index.
-- **`check ... --complete <file> <line> <column>`** with the placeholder trick: the client writes `ixcursor__` where the word being typed starts, and the compiler lists what could stand there (members of the type before a `.`, names in scope, a module's contents). No list of library names is kept anywhere but the compiler.
+- **`check ... --complete <file> <line> <column>`** with the placeholder trick: the client writes `ixcursor__` where the word being typed starts, and the compiler lists what could stand there (members of the type before a `.`, names in scope, a module's contents). The file then holds only `context`, `completion` and `stats` records. No list of library names is kept anywhere but the compiler.
 - **`check build.ums`** is the manifest language's own check, with the same JSON.
 - **`prismio fmt`** is the formatter (`--check`, `--write`, `--range`), shared by the editor, the server and CI.
 - **`prismio dump-tokens`** prints the token tables so a grammar or lexer is generated from them.

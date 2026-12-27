@@ -3,7 +3,7 @@ title: Built-in tags
 description: How @tags are parsed, stored beside the AST, checked by one sema table, and lowered to attributes, loop metadata, llvm.expect, symbol renames and the @noalloc check.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-12-10"
+lastUpdated: "2026-12-28"
 tags: [compiler, tags, parser, sema, loop-metadata, noalloc]
 related: [compiler/frontend, compiler/semantic-analysis-and-types, compiler/diagnostics]
 no-command: the page describes where the implementation lives; the language page has the runnable examples
@@ -111,5 +111,5 @@ and the tiled copy of a sieve-shaped nest, do not. `benchmarks/tags/hints.psm` m
 
 ## Not covered
 
-The language server does not complete tag names, and no editor plugin highlights them yet. `std` and
+The language server completes the built-in tags after `@`; no editor plugin highlights them yet. `std` and
 `src` do not use tags until a seed that reads them is committed.

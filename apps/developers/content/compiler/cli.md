@@ -3,7 +3,7 @@ title: Compiler command-line reference
 description: Complete Prismio 0.3 build, run, test, project-command, AST, AIF, target, optimization, editor, library, and verification command reference.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-12-10"
+lastUpdated: "2026-12-28"
 tags: [compiler, cli, flags, commands]
 related: [start/local-compiler-loop, aif/overview, tooling/debugging-targets-and-build-tracing]
 ---
@@ -80,7 +80,7 @@ promotes the project host with that generation.
 
 - `prismio fmt <file|folder>...` formats source. `--check` writes nothing and exits 1 for each file not formatted (CI form); `--write` rewrites in place; `--range <from>:<to>` formats 1-based lines of one file; `--stdin` formats piped text (an editor's unsaved buffer); `--ums` selects the manifest formatter; `--fix` rewrites a string where a built-in word goes in `build.ums`.
 - `prismio lsp` runs the language server over stdin/stdout. It is a separate program installed beside `prismio`; `P1099` if it is missing.
-- `prismio check <entry> --type-of <file> <line> <column>` prints the type at a position (`P1147` when nothing there has one). `--partial` type checks a program that does not parse; `--emit-index <file>` writes declarations, references and types as JSON Lines; `--complete <file> <line> <column>` adds what could be written at a placeholder.
+- `prismio check <entry> --type-of <file> <line> <column>` prints the type at a position (`P1147` when nothing there has one). `--partial` type checks a program that does not parse; `--emit-index <file>` writes declarations, references and types as JSON Lines; with it, `--complete <file> <line> <column>` writes what could be written at a placeholder there instead of the full index.
 - `prismio library-source <file.plib> <module>` prints the source a compiled library module carries (`P1119` wrong arguments, `P1120` unreadable or another module).
 - `prismio library-modules [std.module]` lists what a program can import from the library beside the compiler, one per line, with ` prelude` after modules that need no import. With a module name it lists the files that one import reads, as `<module> <path>`.
 - `prismio dump-tokens` prints keywords, operators, built-in types and contextual keywords as one JSON object.
