@@ -52,7 +52,7 @@ EOF
 
 Everything else answers `-32601`. Capabilities are advertised only for what works. Positions, including the parameter offsets in signature help, are in the encoding agreed at `initialize`: `utf-8` if the client offers it, else `utf-16`.
 
-**A definition in the library** is a position in the source a compiled module carries. A `.plib` is binary (its header holds NUL bytes, which a Prismio `String` cannot), so the server asks the compiler for the text, `prismio library-source <file.plib> <module>`, writes it once into its scratch directory, with a folder for each segment of the module name (`std.core.display` becomes `stdlib/std/core/display.psm`, apart from `std.io.display`), and answers with that file. An `import std.io` resolves to the same file.
+**A definition in the library** is a position in the source a compiled module carries. A `.plib` is binary (its header holds NUL bytes, which a Prismio `String` cannot), so the server asks the compiler for the text, `prismio library-source <file.plib> <module>`, writes it once into its scratch directory, with a folder for each segment of the module name (`std.core.display` becomes `stdlib/std/core/display.psm`, apart from `std.io.display`), and answers with that file. Going to definition on `import std.io` opens that module's source the same way.
 
 **Completion is ordered and trimmed, not listed.** Each item carries a `sortText` from the compiler's `rank`: a type's own members before a free function that takes the value first (offered as a method, its receiver left out of the call), a local before the program's names before the library's, and library names from a module the file does not import last, with the import attached. A `private` or `internal` declaration is offered only where the language lets the file name it, the `__builtin_*` functions only to a file of the library, and the machine-level modules (`std.sys.raw`, `std.sys.asm`, `std.sys.port`, `std.sys.syscall`) only to a document that imports them. Overloads are one item; a function is inserted as a snippet with a placeholder for each parameter, and a struct literal's field name completes to the fields not yet set (the server writes the placeholder as `ixcursor__: 0`). An added `import`, from completion or from the quick fix, goes among the file's imports in sorted order and moves none of them; a file with no imports takes it on the first line, or below its `module` header. The details are in `IDE_PROTOCOL.md`.
 
@@ -76,7 +76,7 @@ A manifest that does not validate still names its targets. If no target can be r
 
 Each check is a child process, `prismio check`. The compiler's frontend keeps module-level state that cannot be reset between runs and is not garbage collected, so calling it inside a long-lived server would leak with every keystroke. A child that crashes takes nothing with it, and one that is no longer wanted is killed.
 
-Each open document's text lives in a file in the server's scratch directory, not in memory (see the next section), and the compiler reads it as an overlay. A check is given copies taken when it starts, so typing does not change what it is reading.
+Each open document's text lives in a file in the server's scratch directory. The compiler reads files, so this is the one copy there is to keep, and the server holds no document text in memory, where replacing it could leak. A check gets the text as overlays, from copies of those files taken when it starts, so typing does not change what it is reading.
 
 - **Typing.** A check starts after 150 ms of quiet, or 600 ms after the oldest unchecked change. An edit during a check kills it, but never twice in a row: the second run finishes and publishes, with the document version of the text it read. Diagnostics therefore keep arriving while you type.
 - **Limits.** A check that runs for more than 60 s is stopped. A check that fails or crashes publishes nothing, so the last answer stays, and it is not tried again until something changes.
@@ -114,7 +114,7 @@ Read **peak live bytes** in the ledger printed at exit, not the leaked count (pa
 
 ## Latency
 
-Measured on 2026-12-27 on an Apple silicon Mac. A check is what stands between an edit and its diagnostics, so its cost is given in instructions, before and after the compiler work of that month:
+Measured on 2026-12-27 on an Apple silicon Mac. A check is what stands between an edit and its diagnostics, so its cost is given in instructions, before and after the compiler speed-up:
 
 | `check --partial` of | Before | After |
 |---|---|---|
@@ -126,8 +126,8 @@ Measured on 2026-12-27 on an Apple silicon Mac. A check is what stands between a
 | Request | Time |
 |---|---|
 | hover on `src/sema/checker.psm` | 17 ms |
-| completion on `src/sema/checker.psm` (before the compiler work) | 726 ms |
-| completion on `lsp/server.psm` (before the compiler work) | 285 ms |
+| completion on `src/sema/checker.psm` (before the speed-up) | 726 ms |
+| completion on `lsp/server.psm` (before the speed-up) | 285 ms |
 | hover while a completion runs | 2 to 11 ms |
 | cancelling a completion | 1 to 9 ms |
 
