@@ -3,7 +3,7 @@ title: Wrapping integers and tight loops
 description: Why wrapping Int fell 5–12% behind C on tight loops, what closed the gap without undefined overflow, and the alternatives measured.
 status: stable
 version: "0.3.0"
-lastUpdated: "2026-12-10"
+lastUpdated: "2026-12-28"
 tags: [performance, llvm, nsw, overflow, loops, freestanding, research]
 related: [compiler/loop-guards, performance/freestanding-benchmarks, performance/decisions-and-rejected-experiments, llvm/runtime-ir-and-optimization]
 ---
@@ -167,6 +167,10 @@ The guard folds away once `sift` is inlined, and the row reaches 10,555,648. It 
 for a row already inside the suite's ±2% band, and the one row still behind C. It is not built, and `docs/KNOWN_ISSUES.md` does not list it.
 
 ## Method
+
+> **After 0.3, `PRISMIO_NOWRAP` no longer exists.** It switched off the marks the deleted statement walk set; marks
+> now come from PIR's facts. The commands below that set it reproduce these numbers with a 0.3 compiler only.
+> `PRISMIO_RANGE_PROOFS=0` still works.
 
 The first check needs no IR. Run the two rows from a Prismio checkout, then again with one
 mechanism's marks switched off:

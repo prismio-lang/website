@@ -3,7 +3,7 @@ title: The freestanding benchmark suite
 description: How the bare-metal benchmark suite counts instructions, how it is calibrated, its results format, and how to add a workload.
 status: experimental
 version: "0.3.0"
-lastUpdated: "2026-12-10"
+lastUpdated: "2026-12-28"
 tags: [benchmarks, freestanding, qemu, harness, methodology]
 related: [performance/benchmark-contract, performance/running-adding-and-reading-results, performance/telling-a-difference-from-noise, runtime/platform-and-packaging]
 ---
@@ -135,7 +135,7 @@ Those were the proofs alone. With unrolling (above) and the bounds checks the co
 
 `quicksort` gains from the facts an unchecked access implies, `knapsack` from a range guard on its sized array, and `edit_distance` from a bound on what its two rows can hold; [Loop guards](/compiler/loop-guards#loops-over-sized-arrays) describes all three. Knapsack ends up well ahead of C because the guard holds a fact, `w >= 0`, that C's undefined overflow never supplied: C reaches the same count only when that fact is written into its source. Against C the suite then read 4 fewer, 16 level and none more, geomean 0.95×; with `ring_buffer` (below) it reads 5, 15 and none. `heapsort` was then the one row behind, 2%: `root * 2 + 1` in its loop condition is a recurrence no counter describes. Unrolling has since put it ahead without that proof. [Wrapping integers and tight loops](/performance/wrapping-integers-and-tight-loops) has the investigation, every alternative measured, and what `heapsort` would need.
 
-The suite keeps C's default, because C's default is what C is, and the README says so. When a row is behind C, run it with `-fwrapv` before treating it as code generation, and use `PRISMIO_NOWRAP=0` and `PRISMIO_RANGE_PROOFS=0` ([method](/performance/wrapping-integers-and-tight-loops#method)) to separate what the proofs buy from what the versioning around them costs.
+The suite keeps C's default, because C's default is what C is, and the README says so. When a row is behind C, run it with `-fwrapv` before treating it as code generation, and use `PRISMIO_RANGE_PROOFS=0` (and, with a 0.3 compiler, `PRISMIO_NOWRAP=0`) ([method](/performance/wrapping-integers-and-tight-loops#method)) to separate what the proofs buy from what the versioning around them costs.
 
 ## Quicksort, checked and unchecked
 
