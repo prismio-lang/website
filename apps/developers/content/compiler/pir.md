@@ -11,7 +11,7 @@ related: [compiler/ownership-and-drop-lowering, compiler/pipeline-and-driver, ai
 PIR is a middle IR between the checked syntax tree and LLVM IR. It makes control flow, ownership
 and memory effects explicit: branches and loops are regions, every exit says where it goes and
 what it carries, each owned value has one consumer on each path, and reads and writes of fields,
-elements and globals are ordered by state versions. The design is `docs/PIR_PLAN.md` in the
+elements and globals are ordered by state versions. The specification is `docs/spec/PIR.md` in the
 compiler repository, and the code is `src/pir/`.
 
 **PIR is a stage of every build.** After type checking, the compiler builds PIR, verifies it and
@@ -250,7 +250,7 @@ move that code generation did not emit fails the build as a compiler bug.
 
 0.3 ships the plan above. Witnesses, `delegate`, a reader for the parameter signatures that
 `--pir-coverage` prints, the fact engine and the cost cut are planned for 0.4
-(`docs/PIR_PLAN.md` §20.5).
+(`docs/spec/PIR.md` §19).
 
 - Nothing optimises over it beyond the range facts that drop checks.
 - What a task or a future holds is never released: the analysis takes it to have escaped.

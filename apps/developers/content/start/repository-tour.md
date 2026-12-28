@@ -85,7 +85,7 @@ That constant is passed by `semaErrorAt` in `src/sema/checker.psm`, which every 
 | `src/sema` | Symbols, types, overloads, generics, traits, flow, and ownership |
 | `src/aif` | Allocation facts, contracts, layout, solving, and reports |
 | `src/aifcore` | The AIF solver core: constraints, call results, arenas, and the facts the solver reads and writes |
-| `src/pir` | PIR, the ownership stage that plans moves and drops before code generation (`docs/PIR_PLAN.md`) |
+| `src/pir` | PIR, the ownership stage that plans moves and drops before code generation (`docs/spec/PIR.md`) |
 | `src/symbols` | What the compiler knows about names in scope while it walks a function: bindings, declarations, and type registry |
 | `src/index` | The semantic index and completion tables that the language server and `check --emit-index` read |
 | `src/fmt` | The formatter behind `prismio fmt` |
