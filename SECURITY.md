@@ -20,8 +20,6 @@ This policy covers the sites in this repository:
 - `docs.prismio.org`
 - `developers.prismio.org`
 - `packages.prismio.org`
-- `play.prismio.org`
-
 and the code that builds them. Examples of in-scope problems: cross-site scripting, injection
 through a page or API route, leaked secrets or personal data, a dependency vulnerability that
 affects the built sites, and a way to publish content on the sites without authorization.

@@ -2,7 +2,6 @@
 // ../../scripts/finalize-static-site.mjs. They replace what next.config.mjs redirects() did at run time.
 export const redirects = [
     {from: "/docs", to: "https://docs.prismio.org", status: 301},
-    {from: "/playground", to: "https://play.prismio.org", status: 301},
     {from: "/packages", to: "https://packages.prismio.org", status: 301},
     {from: "/developers", to: "https://developers.prismio.org", status: 301},
 ];

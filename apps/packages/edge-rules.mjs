@@ -12,15 +12,6 @@ export const headers = [
         },
     },
     {
-        // Sign-in screens and the example package pages are not for search results.
-        source: "/auth/*",
-        values: {"X-Robots-Tag": "noindex, nofollow"},
-    },
-    {
-        source: "/package/*",
-        values: {"X-Robots-Tag": "noindex"},
-    },
-    {
         // Not content-hashed, so not immutable: a day in the browser, a week stale-while-revalidate.
         source: "/icons/*",
         values: {"Cache-Control": "public, max-age=86400, stale-while-revalidate=604800"},

@@ -29,8 +29,7 @@ export default function FooterMain() {
                     <FooterLink href="/install">Install</FooterLink>
                     <FooterLink href="https://docs.prismio.org" external>Documentation</FooterLink>
                     <FooterLink href="https://developers.prismio.org" external>Developers</FooterLink>
-                    <FooterLink href="https://packages.prismio.org" external soon>Packages</FooterLink>
-                    <FooterLink href="https://play.prismio.org" external soon>Playground</FooterLink>
+                    <FooterLink href="https://packages.prismio.org" external>Packages</FooterLink>
                 </div>
 
                 {/* Column — Project */}
@@ -64,36 +63,24 @@ function FooterLink({
     href,
     children,
     external,
-    soon,
 }: {
     href: string;
     children: React.ReactNode;
     external?: boolean;
-    soon?: boolean;
 }) {
     const className =
-        "flex items-center gap-2 text-zinc-600 hover:text-zinc-950 dark:text-gray-400 dark:hover:text-white transition-colors max-md:min-h-11";
-    const content = (
-        <>
-            {children}
-            {soon && (
-                <span className="rounded-full border border-zinc-300 px-1.5 py-px text-[10px] font-medium leading-4 text-zinc-500 dark:border-white/15 dark:text-gray-400">
-                    Soon
-                </span>
-            )}
-        </>
-    );
+        "flex items-center text-zinc-600 hover:text-zinc-950 dark:text-gray-400 dark:hover:text-white transition-colors max-md:min-h-11";
 
     if (external) {
         return (
             <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
-                {content}
+                {children}
             </a>
         );
     }
     return (
         <Link href={href} className={className}>
-            {content}
+            {children}
         </Link>
     );
 }

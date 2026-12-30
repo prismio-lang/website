@@ -1,6 +1,5 @@
 User-agent: *
 Allow: /
-Disallow: /auth/
 
 User-agent: GPTBot
 User-agent: OAI-SearchBot
@@ -14,6 +13,5 @@ User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: CCBot
 Allow: /
-Disallow: /auth/
 
 Sitemap: https://packages.prismio.org/sitemap.xml

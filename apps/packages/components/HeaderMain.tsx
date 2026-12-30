@@ -3,12 +3,10 @@
 import React, {useState, useEffect} from "react";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {ArrowUpRight, Package, Terminal, User, UploadCloud} from "lucide-react";
+import {ArrowUpRight} from "lucide-react";
 import {Cross as Hamburger} from "hamburger-react";
 import {AnimatePresence, motion} from "framer-motion";
-import {Button, Chip} from "@heroui/react";
 import Logo from "@prismio/ui/Logo";
-import UserMenu from "@/components/auth/UserMenu";
 import Image from "next/image";
 
 interface NavItem {
@@ -32,8 +30,8 @@ const HeaderMain: React.FC = () => {
     }, []);
 
     const navLinks: NavItem[] = [
-        {label: "Explore", href: "/", isActive: pathname === "/"},
-        {label: "Publishing", href: "/#publishing"},
+        {label: "Official", href: "/", isActive: pathname === "/"},
+        {label: "Community", href: "/#community"},
         {label: "Manifest Spec", href: "https://docs.prismio.org/package-manager", isExternal: true},
         {label: "Documentation", href: "https://docs.prismio.org", isExternal: true},
         {label: "Prismio.org", href: "https://prismio.org", isExternal: true, wideOnly: true},
@@ -50,7 +48,7 @@ const HeaderMain: React.FC = () => {
                     {/* Brand */}
                     <div className="flex items-center gap-3 shrink-0">
                         <Logo/>
-                        <Link href="/" className="-ml-1 text-xl font-semibold tracking-[-0.02em] text-zinc-400 transition-colors hover:text-zinc-950">Packages</Link>
+                        <Link href="/" className="-ml-1 text-xl font-semibold tracking-[-0.02em] text-prismio-ink transition-[filter] hover:brightness-90">Packages</Link>
                     </div>
 
                     {/* Navigation */}
@@ -91,18 +89,6 @@ const HeaderMain: React.FC = () => {
                             className="p-2 rounded-lg text-zinc-600 hover:text-zinc-950 hover:bg-zinc-950/[0.05] transition-all"
                             aria-label="GitHub Repository">
                             <Image src="/icons/github-mark.svg" alt="GitHub Repository" height={20} width={20}/>
-                        </Link>
-
-                        <UserMenu/>
-
-                        {/* Publish / CLI CTA */}
-                        <Link href="/#publishing">
-                            <Button
-                                variant="tertiary"
-                                className="h-9 px-4 rounded-lg text-white bg-zinc-950 hover:bg-zinc-800 active:scale-[0.97] font-semibold text-xs transition-colors flex items-center gap-1.5">
-                                <UploadCloud size={13} className="text-zinc-700" />
-                                <span>Publish</span>
-                            </Button>
                         </Link>
                     </div>
 
@@ -150,26 +136,6 @@ const HeaderMain: React.FC = () => {
                                         </Link>
                                     )
                                 ))}
-                            </div>
-
-                            {/* Mobile Auth & Publish CTAs */}
-                            <div className="pt-8 flex flex-col gap-3">
-                                <Link
-                                    href="/auth"
-                                    onClick={() => setOpen(false)}
-                                    className="w-full h-11 flex items-center justify-center gap-2 rounded-xl border border-zinc-300 text-zinc-950 font-medium text-sm hover:bg-zinc-950/[0.04] transition-all"
-                                >
-                                    <User size={14}/>
-                                    <span>Sign in to Registry</span>
-                                </Link>
-
-                                <Link href="/#publishing" onClick={() => setOpen(false)}>
-                                    <button
-                                        className="w-full h-11 rounded-xl bg-zinc-950 text-white font-semibold text-sm hover:bg-zinc-800 transition-all flex items-center justify-center gap-2">
-                                        <UploadCloud size={14}/>
-                                        <span>Publish a Package</span>
-                                    </button>
-                                </Link>
                             </div>
                         </div>
                     </motion.div>

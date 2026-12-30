@@ -1,9 +1,8 @@
 # AI crawler policy for https://packages.prismio.org
-# Indexing, retrieval and citation of the registry home page are welcome.
+# Indexing, retrieval and citation of the home page are welcome.
 
 User-Agent: *
 Allow: /
-Disallow: /auth/
 
 Summary: https://packages.prismio.org/ai/summary.json
 FAQ: https://packages.prismio.org/ai/faq.json

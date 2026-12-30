@@ -16,7 +16,6 @@ const HELP = [
     {name: "Home", href: "/", desc: "The front page"},
     {name: "Docs", href: "https://docs.prismio.org", desc: "Read the documentation"},
     {name: "Install", href: "/install", desc: "Get Prismio locally"},
-    {name: "Playground", href: "https://play.prismio.org", desc: "Try Prismio in the browser"},
     {name: "Packages", href: "https://packages.prismio.org", desc: "Browse the ecosystem"},
     {name: "Community", href: "/community", desc: "Ask, or follow along"},
 ];

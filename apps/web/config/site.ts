@@ -24,7 +24,7 @@ export const siteConfig = {
   discord: DISCORD_INVITE_LINK,
 };
 
-/** Public, indexable pages of prismio.org. Redirected routes (/docs, /playground, /packages) are excluded. */
+/** Public, indexable pages of prismio.org. Redirected routes (/docs, /packages) are excluded. */
 export const sitePages = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
   { path: "/install", priority: 0.9, changeFrequency: "monthly" },

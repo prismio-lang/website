@@ -10,14 +10,13 @@ export const metadata: Metadata = {
     title: "Page not found",
 };
 
-const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500";
+const FOCUS = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-prismio";
 
 const HELP = [
-    {name: "Packages", href: "/", desc: "Browse the package registry"},
+    {name: "Packages", href: "/", desc: "Browse official packages"},
     {name: "Home", href: "https://prismio.org", desc: "The Prismio front page"},
     {name: "Docs", href: "https://docs.prismio.org", desc: "Read the documentation"},
     {name: "Install", href: "https://prismio.org/install", desc: "Get Prismio locally"},
-    {name: "Playground", href: "https://play.prismio.org", desc: "Try Prismio in the browser"},
     {name: "Community", href: "https://prismio.org/community", desc: "Ask, or follow along"},
 ];
 
@@ -81,7 +80,7 @@ export default function NotFound() {
                                         href={item.href}
                                         className={`group flex items-baseline gap-4 px-6 py-2.5 transition-colors hover:bg-white/[0.04] focus-visible:ring-inset sm:px-8 ${FOCUS}`}
                                     >
-                                        <span className="w-24 shrink-0 font-medium text-indigo-300 transition-colors group-hover:text-indigo-200">
+                                        <span className="w-24 shrink-0 font-medium text-prismio transition-colors group-hover:brightness-110">
                                             {item.name}
                                         </span>
                                         <span className="min-w-0 flex-1 truncate font-sans text-sm text-zinc-500 transition-colors group-hover:text-zinc-300">

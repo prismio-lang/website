@@ -28,7 +28,7 @@ export const siteStructuredData = {
     ],
 };
 
-/** The home page: what the registry is and an honest status. No package is listed, because none is published yet. */
+/** The home page. Packages are loaded from the index in the browser, so none is listed here. */
 export const homeStructuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -36,7 +36,7 @@ export const homeStructuredData = {
             "@type": "WebPage",
             "@id": `${siteConfig.url}/#webpage`,
             url: siteConfig.url,
-            name: "Prismio Packages: libraries for Prismio",
+            name: "Prismio Packages: official libraries",
             description: siteConfig.description,
             isPartOf: {"@id": SITE_ID},
             about: {"@id": ORG_ID},

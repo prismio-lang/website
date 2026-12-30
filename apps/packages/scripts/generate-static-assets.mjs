@@ -11,7 +11,6 @@ const publicDir = join(root, "public");
 const site = {
     name: "Prismio Packages",
     url: "https://packages.prismio.org",
-    cdn: "https://cdn.prismio.org",
     main: "https://prismio.org",
     docs: "https://docs.prismio.org",
     github: "https://github.com/prismio-lang/prismio",
@@ -29,7 +28,7 @@ if (!description || faq.length === 0) {
 
 const prismioVersion = "0.3.0";
 const status =
-    "Preview. Prismio 0.3 has no package registry; the packages listed on the site are examples and are not published libraries.";
+    "Adding packages by name or from Git is planned for Prismio 0.5.0. Until then, a dependency has to be a local path.";
 
 mkdirSync(join(publicDir, ".well-known"), {recursive: true});
 mkdirSync(join(publicDir, "ai"), {recursive: true});
@@ -45,7 +44,7 @@ Applies to Prismio ${prismioVersion}.
 
 ## Start here
 
-- [Registry home](${site.url}): What the registry is and how publishing will work
+- [Packages](${site.url}): The official packages and how to share a community library
 - [Package manager guide](${site.docs}/package-manager): The build.ums manifest, project commands and local path dependencies that exist today
 - [Prismio](${site.main}): The language, install instructions and roadmap
 - [Source code](${site.github}): Compiler, standard library and tooling
@@ -68,12 +67,10 @@ writeFileSync(
         {
             name: site.name,
             url: site.url,
-            type: "package-registry",
+            type: "package-list",
             description,
             status,
             prismioVersion,
-            publishing: "command line only; no website upload",
-            downloads: `${site.cdn}/packages/<name>/<version>/package.tar.gz`,
             links: {main: site.main, documentation: `${site.docs}/package-manager`, source: site.github, issues: `${site.github}/issues`, llms: `${site.url}/llms.txt`},
         },
         null,
@@ -86,11 +83,10 @@ writeFileSync(join(publicDir, "ai", "faq.json"), JSON.stringify({site: site.url,
 writeFileSync(
     join(publicDir, ".well-known", "ai.txt"),
     `# AI crawler policy for ${site.url}
-# Indexing, retrieval and citation of the registry home page are welcome.
+# Indexing, retrieval and citation of the home page are welcome.
 
 User-Agent: *
 Allow: /
-Disallow: /auth/
 
 Summary: ${site.url}/ai/summary.json
 FAQ: ${site.url}/ai/faq.json
@@ -100,7 +96,6 @@ Contact: ${site.github}/issues
 `,
 );
 
-// Only the home page: package pages show example packages and are noindex.
 writeFileSync(
     join(publicDir, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>
@@ -120,7 +115,7 @@ const AI_CRAWLERS = [
 ];
 writeFileSync(
     join(publicDir, "robots.txt"),
-    `User-agent: *\nAllow: /\nDisallow: /auth/\n\n${AI_CRAWLERS.map((c) => `User-agent: ${c}`).join("\n")}\nAllow: /\nDisallow: /auth/\n\nSitemap: ${site.url}/sitemap.xml\n`,
+    `User-agent: *\nAllow: /\n\n${AI_CRAWLERS.map((c) => `User-agent: ${c}`).join("\n")}\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`,
 );
 
 console.log(`[static-assets] wrote robots.txt, sitemap.xml, llms.txt, ai/*.json, .well-known/ai.txt (${faq.length} FAQs)`);

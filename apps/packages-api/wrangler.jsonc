@@ -1,19 +1,18 @@
 {
-  // The only server code behind Prismio Packages. The website is static; the command line calls this to publish.
+  // The index of official packages: a read-only JSON API over D1, for packages.prismio.org and the compiler.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "packages-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-10-03",
-  "compatibility_flags": ["nodejs_compat"],
   "routes": [{ "pattern": "registry.prismio.org", "custom_domain": true }],
-  "vars": {
-    "R2_BUCKET": "prismio-packages",
-    "SUPABASE_URL": "https://akthkfhyyymqaxiyujww.supabase.co",
-    "PUBLIC_CDN_URL": "https://cdn.prismio.org",
-    // Hard stop before R2's 10 GB free tier, in bytes.
-    "R2_MAX_STORAGE_BYTES": "9663676416"
-  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "prismio-packages",
+      // Printed by `wrangler d1 create prismio-packages`; paste it here before the first deploy.
+      "database_id": "c449c5bc-811d-464e-a98a-3dca3b08be79",
+      "migrations_dir": "migrations"
+    }
+  ],
   "observability": { "enabled": true }
-  // Secrets, set with `wrangler secret put <NAME>` (never in this file):
-  //   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, SUPABASE_PUBLISHABLE_KEY
 }

@@ -27,8 +27,7 @@ export default function FooterMain() {
                     <h5 className="font-semibold text-zinc-900 text-xs tracking-tight uppercase">Ecosystem</h5>
                     <FooterLink href="https://docs.prismio.org" external>Documentation</FooterLink>
                     <FooterLink href="https://developers.prismio.org" external>Developer Portal</FooterLink>
-                    <FooterLink href="/">Package Registry</FooterLink>
-                    <FooterLink href="https://play.prismio.org" external>Interactive Playground</FooterLink>
+                    <FooterLink href="/">Packages</FooterLink>
                 </div>
 
                 {/* Column — Project */}
@@ -49,8 +48,8 @@ export default function FooterMain() {
                 </div>
             </div>
 
-            <div className="border-t border-zinc-200 px-8 py-6 text-center text-xs text-zinc-400">
-                © {new Date().getFullYear()} Prismio Language Contributors. Permissively licensed under Apache-2.0 / MIT. Prismio {PRISMIO_VERSION}.
+            <div className="border-t border-zinc-200 px-8 py-6 text-center text-xs text-zinc-500">
+                © {new Date().getFullYear()} Prismio Language Contributors. Permissively licensed under Apache-2.0. Prismio {PRISMIO_VERSION}.
             </div>
         </footer>
     );

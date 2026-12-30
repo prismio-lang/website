@@ -1,8 +1,8 @@
 # Contributing to the Prismio website
 
 Thank you for helping. This repository holds the websites: the main site, the language
-documentation, the contributor documentation, and the placeholder sites for the package
-registry and the playground. For the compiler, runtime, and standard library, see the
+documentation, the contributor documentation, and the official
+packages site. For the compiler, runtime, and standard library, see the
 [compiler repository](https://github.com/prismio-lang/prismio) and its
 [CONTRIBUTING.md](https://github.com/prismio-lang/prismio/blob/main/CONTRIBUTING.md).
 

@@ -21,7 +21,6 @@ const siteConfig = {
     homebrewTap: "https://github.com/prismio-lang/homebrew-tap",
     jetbrainsPlugin: "https://plugins.jetbrains.com/plugin/34672-prismio/",
     vscodeExtension: "https://marketplace.visualstudio.com/items?itemName=Prismio.prismio",
-    playground: "https://play.prismio.org",
     fossUnitedGrant: "https://fossunited.org/grants/prismio",
     githubSponsors: "https://github.com/sponsors/prismio-lang",
 };
@@ -221,7 +220,6 @@ Contact: ${siteConfig.email}
             install: `${siteConfig.url}/install`,
             documentation: siteConfig.docsUrl,
             developers: siteConfig.developersUrl,
-            playground: siteConfig.playground,
             jetbrains: siteConfig.jetbrainsPlugin,
             vscode: siteConfig.vscodeExtension,
             source: siteConfig.github,

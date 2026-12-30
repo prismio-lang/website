@@ -27,7 +27,7 @@ const geistMono = localFont({
 
 export const metadata: Metadata = {
     metadataBase: new URL(siteConfig.url),
-    title: {default: "Prismio Packages: libraries for Prismio", template: "%s · Prismio Packages"},
+    title: {default: "Prismio Packages: official libraries", template: "%s · Prismio Packages"},
     description: siteConfig.description,
     applicationName: siteConfig.name,
     alternates: {canonical: "/"},
@@ -41,14 +41,13 @@ export const metadata: Metadata = {
     openGraph: {
         type: "website",
         siteName: siteConfig.name,
-        title: "Prismio Packages: libraries for Prismio",
+        title: "Prismio Packages: official libraries",
         description: siteConfig.description,
         url: siteConfig.url,
         locale: "en_US",
         images: [{url: "/icons/og-card.jpg", width: 1200, height: 630, alt: "Prismio logo"}],
     },
-    twitter: {card: "summary_large_image", title: "Prismio Packages", description: siteConfig.description, images: ["/icons/og-card.jpg"]},
-    keywords: ["Prismio", "package registry", "Prismio packages", "build.ums", "LLVM", "systems programming language"],
+    keywords: ["Prismio", "official packages", "Prismio packages", "build.ums", "LLVM", "systems programming language"],
     authors: [{name: siteConfig.author, url: siteConfig.authorURL}],
     creator: siteConfig.author,
     publisher: siteConfig.author,
