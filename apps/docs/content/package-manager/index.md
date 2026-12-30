@@ -289,7 +289,7 @@ targets {
 Each source is compiled with the toolchain's clang at `-O2` (`-g` too, in a
 profile with debug info) and cached by content: an unchanged source, with its
 headers and flags unchanged, is not compiled again. Only C sources are accepted.
-A Prismio function calls the C one through an `extern fn` declaration. [Calling C from Prismio](/guides/calling-c) walks through a complete project and shows when the cache rebuilds a source.
+A Prismio function calls the C one through an `extern fn` declaration, or through a module made from its header: `zlib = header("zlib.h", link = "z")` in `dependencies` ([how that works](/guides/calling-c#let-prismio-read-the-header)). [Calling C from Prismio](/guides/calling-c) walks through a complete project and shows when the cache rebuilds a source.
 
 | Declaration | Meaning |
 |---|---|

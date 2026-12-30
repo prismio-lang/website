@@ -131,11 +131,11 @@ fn main() {
 The type can also be a field of a `repr(C)` struct, for a table of operations, and a result. Calling the value calls the C
 function: `ops.open(3)`. One that may be null is `(extern fn(Int) -> Int)?`, and has to be unwrapped before it is called.
 
-A C function pointer is only an address, so a closure that captures a variable cannot become one (`P4149`). C libraries
+A C function pointer is only an address, so a closure that captures a variable cannot become one (`P4152`). C libraries
 take a `void *` beside the callback for this; pass your state through it. The signature takes numbers, `Bool`, `Char`,
 enums and pointers (`P4150`). For C text, take a `Ptr` and read it with `stringFromCString`.
 
-`fn(A) -> R`, without `extern`, is a Prismio function value. It can capture, and C cannot call it.
+`fn(A) -> R`, without `extern`, is a Prismio function value. It can capture, and C cannot call it, so an `extern fn` that names one is refused (`P4149`).
 
 ## Parameter ownership contracts
 
@@ -178,6 +178,24 @@ Declare it only when the C signature takes an explicit length. If foreign code r
 It applies to `String` parameters and nothing else; there is no copy to suppress for any other type, and the compiler rejects it elsewhere.
 
 The saving is not incidental. A loop that advances through a buffer — retrying a short `write`, hashing in chunks — takes a view of what remains on every pass, and under `borrow` each pass copies the whole remainder. `std.io`'s console write gets the same treatment for exactly that reason (`std/io/output.psm`, where it is a builtin rather than an `extern fn`).
+
+### C text as a pointer
+
+A `Ptr<Char>` or `Ptr<Char>?` parameter is C's `const char *`. A string literal goes straight in. A String made at run time is
+written `borrow name`, which says the function only reads it during the call; without it the call is refused (`P4153`), since C may
+keep a pointer to text that is freed after its last use.
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+
+extern fn strlen(text: Ptr<Char>?) -> Usize
+
+fn main() {
+    let name = "Ada".concat(" Lovelace")
+    println(strlen("four"), strlen(borrow name))
+}
+```
 
 ## Return ownership contracts
 
@@ -315,7 +333,7 @@ Keep foreign calls narrow, validate values before crossing the boundary, transla
 
 ### Not available yet
 
-- Declarations generated from a C header.
+- C++ headers. A C header is read for you: see [calling C](/guides/calling-c#let-prismio-read-the-header).
 - C unions and bit-fields.
 - A struct by value in an `export fn`: it crosses as an address.
 - A static or shared library built from Prismio for C to link, and a header for it.
@@ -323,7 +341,7 @@ Keep foreign calls narrow, validate values before crossing the boundary, transla
 
 ## Variadic and overloaded externs
 
-A C function that ends in `...` is declared with a bare `...` after its named parameters. Each extra argument at a call is a number, a character, a `Bool`, a pointer or a `String`; the compiler declares the function variadic, so every target passes the extras the way a C compiler would (on Apple's arm64 they go on the stack), and applies C's default promotions: a `Bool`, a `Char` and an 8- or 16-bit integer travel as an `int`, signed or unsigned by their own type. A `String` is handed over as a C string for the length of the call, as a `String borrow` parameter is.
+A C function that ends in `...` is declared with a bare `...` after its named parameters. Each extra argument at a call is a number, a character, a `Bool`, a pointer or a `String`; the compiler declares the function variadic, so every target passes the extras the way a C compiler would (on Apple's arm64 they go on the stack), and applies C's default promotions: a `Bool`, a `Char` and an 8- or 16-bit integer travel as an `int`, signed or unsigned by their own type. A `String` is handed over as a C string for the length of the call: a literal as it is, and one made at run time as `borrow name`, because C may keep the pointer (`P4153`, as for [C text](#c-text-as-a-pointer)).
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -337,6 +355,9 @@ fn main() -> Int {
     let block = alloc(64)
     let buffer = pointerAt(block)
     snprintf(buffer, 64, "%d-%s-%.1f", 7, "text", 2.5)
+    println(stringFromCString(buffer))
+    let name = "Ada".concat("!")
+    snprintf(buffer, 64, "%s", borrow name)
     println(stringFromCString(buffer))
     free(block)
     return 0

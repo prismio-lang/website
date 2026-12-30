@@ -14,6 +14,8 @@ Most Prismio programs never hold a pointer: a `Vec`, a `String` or a struct is a
 
 It is **experimental**: the spellings may change before 1.0. A typed pointer removes null, accidental writes and accidental stepping. It does not remove a dangling address or an index past the end of a block; those are as undefined as they are in C.
 
+> **New in 0.4.** A pointer is no longer read without `*`, printing one shows its address, and `let p = &v` works on a value that owns memory. In 0.3, `p + 1` read the value and the other two were errors.
+
 ## Two kinds of pointer
 
 | Type | Meaning |
@@ -36,7 +38,13 @@ What a pointer may do is written in front of what it points at:
 
 ## Reading and writing
 
-A pointer is **read through** where a value is wanted, and is a pointer everywhere else. `*p` reads it outright, as `p.load()` does, and there is no `p->field`:
+A pointer is a pointer **everywhere**, and `*p` is what it points at. `p.load()` reads it too. A field of a struct is the one thing read without a `*`: `p.magic`, with no `p->field`.
+
+| Code | Meaning |
+|---|---|
+| `p` | The pointer. `println(p)` and `"${p}"` show its address, as `0x16fdff2c8`. |
+| `*p` | The value it points at. |
+| `p + 1`, `-p`, `let n: Int = p`, `p` for an `Int` parameter | Errors: write `*p`. |
 
 <!-- prismio-check: pass -->
 ```prismio
@@ -53,7 +61,7 @@ fn verify(p: Ptr<Header>) -> Bool {
 
 fn next(counter: Ptr<Int>) -> Int {
     let copy = counter          // still a pointer
-    return copy + 1             // the value, plus one
+    return *copy + 1            // the value, plus one
 }
 
 fn third(items: Ptr<Int>, end: Ptr<Int>) -> Int {
@@ -74,7 +82,7 @@ fn main() -> Int {
 }
 ```
 
-`p.magic` is one load at the field's own alignment. `p + 1` is the value plus one, never the next address, so a pointer cannot be stepped by accident. `p.load()` reads a scalar outright, `let n: Int = p` and passing `p` to an `Int` parameter read it too, and a field that is itself a struct is a pointer to it, so `packet.header.magic` reads through two.
+`p.magic` is one load at the field's own alignment. A pointer cannot be stepped by accident: `p + 1` is refused, and the next address is `p.offset(1)`. A field that is itself a struct is a pointer to it, so `packet.header.magic` reads through two.
 
 Two pointers under one operator are an error, because `p == q` could mean where they point or what they hold: use `p.sameAs(q)` for the first and `p.load() == q.load()` for the second.
 
@@ -148,7 +156,7 @@ fn main() -> Int {
 }
 ```
 
-- The place holds plain data, as for any typed pointer, so there is no `&` of a `String` or a `Vec`.
+- A `&mut` place holds plain data, as for any typed pointer. A `String`, a `Vec` or a struct holding one is pointed at [read-only](#pointing-at-a-value-that-owns-memory).
 - `&mut` needs a place the program may change: a `let mut` variable, or a field or element of one.
 - `&v[i]` is checked when it is made: `i` is in range, and the `Vec` stores its elements inline at the pointer's width. What the `Vec` does afterwards is not checked, and a `push` may move its elements.
 - `p[i]` is the element `i` steps from `p`, read or written. It steps where the compiler cannot vouch for it, so it needs `import std.sys`, like `p.offset(i)`.
@@ -157,6 +165,33 @@ fn main() -> Int {
 The compiler refuses a pointer that plainly outlives its variable: one that is returned, stored somewhere longer-lived, sent on a channel, handed to a spawned task, captured by a closure, or assigned to a name declared outside the variable's block. A struct cannot be replaced as a whole while a pointer made from it may be in use. It is not a borrow checker: a pointer passed to a function that keeps it is not followed, and is yours to get right.
 
 A function that takes an address is compiled without the loop optimizations that assume a variable changes only where it is assigned.
+
+## Pointing at a value that owns memory
+
+`let p = &v` also works where `v` is a `String`, a `Vec`, or a struct or enum holding one. `*p` and `p.field` then read `v` itself: nothing is copied, a later change to `v` is seen, and `p.addr` and `println(p)` give its address.
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+import std.string
+
+fn main() {
+    let mut name = "Prismio"
+    let p = &name
+    name = name.concat("!")
+    println(*p)                 // Prismio!
+    println(p.length)           // 8
+}
+```
+
+This pointer only reads, and only where it was made:
+
+- It is written `let p = &v`, without `mut`, and `v` is a variable's name. There is no `&mut` of such a value, and no `&v.field` or `&v[i]` of one.
+- It cannot be passed to a function, stored, returned or captured. Pass `v` itself.
+- Nothing can be changed through it, including by a method such as `push`.
+- A struct `v` cannot be replaced as a whole while `p` exists; assign its fields one at a time. A `String` or a `Vec` can be replaced, and `p` reads the new value.
+- `*p` cannot move `v` out. Write `(*p).clone()`, or move `v` itself.
+- Moving `v` ends the pointer: reading `*p` afterwards is a use of a moved value.
 
 ## Moving a pointer
 
@@ -253,7 +288,7 @@ fn main() -> Int {
 
 > **⚠️ We are working on these.** Everything in this section will be **fixed and stable by the v0.4.0 release**. Spellings and rules on this page may change as it is.
 
-These are the behaviours of 0.3.0. Do not rely on any of them.
+Do not rely on any of these behaviours.
 
 ### Safety holes
 
@@ -270,17 +305,6 @@ These are the behaviours of 0.3.0. Do not rely on any of them.
 A [`--verify`](/guides/memory-and-aif) build catches a double `free` and a use after free through a typed pointer, though its summary line can still say `0 violation(s)` after reporting a double free. It does not check access at a raw address.
 
 ### Inconsistencies
-
-**Reading.** There are three ways to read a pointer: `*p`, `p.load()` and an implicit read. The implicit read applies in some places and not in others:
-
-| Reads the value | Does not |
-|---|---|
-| `p + 1`, `-p`, `not p` | `println(p)`, `"${p}"` |
-| an argument for an `Int` parameter | `p as Float` |
-| `let n: Int = p`, `p == 1` | `let w: I64 = p`, `v[p]`, `if p` |
-
-- `&a == b` compares values, but `p == q` between two pointers is refused as ambiguous.
-- With overloads for `Int` and `Ptr<Int>`, `f(p)` passes the pointer. With only the `Int` one, the same call reads the value.
 
 **Writing and building**
 
@@ -313,6 +337,10 @@ A [`--verify`](/guides/memory-and-aif) build catches a double `free` and a use a
 | `P4001` | ``cannot write through `Ptr<H>`, which is read-only`` (take a `Ptr<mut H>`) |
 | `P4001` | ``cannot assign Int to `Ptr<mut Int>`: that would replace the pointer`` (write it with `p.store(value)`) |
 | `P4001` | ``a pointer cannot point at String, which owns memory`` |
+| `P4001` | ``` `+` needs a value, and this is a `Ptr<Int>` ``` (write `*p`) |
+| `P4001` | ``` `p` points at `name`, which owns memory, so it cannot be passed on or kept ``` |
+| `P4001` | ``cannot change a value through a `&` pointer to it, which only reads`` |
+| `P4001` | ``cannot move `name` out through a pointer to it`` |
 | `P4001` | ``` `&` takes the address of a variable, a field or an element ``` |
 | `P4001` | ``this keeps a pointer to a local variable past the end of the variable: this function returns it`` |
 | `P4001` | ``cannot replace `x` while a pointer made from it may be in use`` (assign its fields one at a time) |

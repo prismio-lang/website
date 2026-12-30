@@ -145,7 +145,7 @@ distinguish a new contract.
 | `P3201` | parser core (unexpected token, missing delimiter) |
 | `P33xx` | parser statements |
 | `P4001` | general semantic errors (the catch-all; most of what you will see) |
-| `P41xx` | ownership and FFI (`P4101`–`P4151`; `P4145`–`P4151` are the C boundary, `sema/c_structs.psm` and `sema/c_functions.psm`) |
+| `P41xx` | ownership and FFI (`P4101`–`P4154`; `P4145`–`P4154` are the C boundary, `sema/c_structs.psm`, `sema/c_functions.psm` and `sema/c_text.psm`) |
 | `P50xx` | AIF, the Adaptive Inference Framework (`P5001`–`P5008`) |
 | `UMS####` | the manifest (`build.ums`): lexer, parser, lowering, validation, dependency resolution, planning. Listed in [the manifest reference](/tooling/build-manifest#diagnostic-codes) |
 
@@ -170,6 +170,7 @@ Every driver and project code is a call to `diag_error_code` or `diag_warning_co
 | `src/pir/run.psm` | P1139, P1140 |
 | `src/fmt/command.psm` | P1105–P1113 |
 | `src/main.psm` | P1024–P1033, P1036, P1037, P1039–P1046, P1048–P1050, P1073, P1076, P1079, P1090–P1093, P1095, P1096, P1099, P1115, P1116, P1126, P1127, P1131, P1132, P1134, P1141, P1143–P1146 |
+| `src/project/headers.psm` | P1169, P1170 |
 | `src/project/ums_cli.psm` | P1013–P1023, P1058, P1078, P1080–P1082, P1084–P1088, P1097, P1148, P1149 |
 | `src/project/commands.psm` | P1059, P1061, P1062, P1089, P1129 |
 | `src/project/host.psm` | P1051–P1056, P1064–P1066, P1077, P1083 |

@@ -25,7 +25,6 @@
     "specification/name-resolution",
     "specification/type-system",
     "stdlib/concurrency",
-    "stdlib/networking",
     "tutorials"
   ]
 }

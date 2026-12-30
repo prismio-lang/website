@@ -498,6 +498,10 @@ A name or value that fails here keeps its raw text, so lowering may report the s
 | `UMS2201` | unknown dependency declaration 'x' | The scopes are `implementation`, `api` and `testImplementation` |
 | `UMS2202` | X requires package name and version constraint strings, and an optional local path | Write `implementation("name", "1.2.0")` or add the path as a third string |
 | `UMS2203` | dependency 'x' is declared more than once in this scope | Keep one |
+| `UMS2202` | a `path(...)` dependency was given settings | Only `header(...)` takes them |
+| `UMS2204` | `header(...)` is not written as one path and named settings | `name = header("x.h", link = "x")` |
+| `UMS2205` | `header(...)` has no such setting | Use `link`, `language`, or a call from the `native` block |
+| `UMS2206` | a C++ header is not supported yet | Wrap it in a C header |
 | `UMS2210` | path dependency 'x' does not name a directory: path | The path is relative to `build.ums`. Create the directory or fix the path |
 | `UMS2211` | no registry is configured, so 'x' cannot be fetched; give it a local path as a third argument | There is no registry yet. Give the dependency a path |
 | `UMS2311` | invalid dependency name 'x' | Follow the name rule |

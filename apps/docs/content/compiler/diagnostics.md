@@ -215,6 +215,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1141` | error | `--emit-pir=` takes a file to write | Give a path after `=` |
 | `P1142` | error | PIR planned N move(s) codegen did not emit (a compiler bug) | Report it with the program that triggers it |
 | `P1169` | error | PIR cannot build a function (a compiler bug) | Report it with the program that triggers it |
+| `P1170` | error | dependency 'x' clashes with a module in `src/main.psm` | Give the header dependency another name |
 
 ### Creating a project
 
@@ -228,6 +229,7 @@ The tables give each code's severity, the message it prints (with `x` standing f
 | `P1018` | error | could not write `path/.gitignore` | Check that the directory is writable |
 | `P1168` | error | could not write `path/AGENTS.md` | Check that the directory is writable |
 | `P1173` | error | the standard library has errors in N of M modules | Fix the errors printed above it |
+| `P1169` | error | clang could not read `x.h`, or no clang was found | Read the clang error under it. Install clang or name one with `PRISMIO_CC`; for a C++ header, write `language = cpp` |
 | `P1036` | error | `init` takes at most one name | Pass one name, or none to use the directory's |
 
 ### Project commands
