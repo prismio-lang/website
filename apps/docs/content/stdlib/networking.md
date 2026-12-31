@@ -44,7 +44,7 @@ fn main() {
         let runtime = Runtime()
         scope(runtime) {
             spawn ask(server.port())
-            if let Result.Ok(conn) = join server.accept() { spawn echo(conn.clone()) }
+            if let Result.Ok(conn) = join server.accept() { spawn echo(conn) }
         }
         server.close()
     }
@@ -68,11 +68,52 @@ sent 5, heard 5
 | `stream.clone()` | A second handle to the same socket |
 | `listener.close()`, `stream.close()` | Nothing. Closing is explicit: dropping a handle does not close its socket |
 
-A `timeout` is a [`Duration`](/stdlib/time) and covers the whole operation. `NetError` is `TimedOut`, `Refused`, `Reset`, `AddressInUse`, `BadAddress`, `PermissionDenied`, `TooManyOpen`, `Unsupported` or `Other(code)`, with the system's own error number.
+A `timeout` is a [`Duration`](/stdlib/time) and covers the whole operation. `NetError` is `TimedOut`, `Refused`, `Reset`, `AddressInUse`, `BadAddress`, `PermissionDenied`, `TooManyOpen`, `Unsupported`, `Cancelled` or `Other(code)`, with the system's own error number.
 
-**`clone()` hands a stream to a task.** A value bound by `if let`, `while let` or `match` cannot be given to `spawn`, so pass `conn.clone()` and close one of the two.
+**A stream goes to a task.** A value bound from a call's result, as `conn` is above, is the binder's own, so `spawn echo(conn)` hands it over and the task closes it. `clone()` is for two tasks on one socket, one reading and one writing.
 
 **Closing wakes a waiter.** If a stream is closed through one handle while a task waits on it through another, the waiting call fails with `NetError.Other`. Do not use any handle of a stream after closing it.
+
+## Cancelling tasks
+
+Name a scope with `as`, or keep the handle `spawn` gives, and call `cancel()`. A server's accept loop ends this way:
+
+```prismio
+import std.io
+import std.net
+import std.task.runtime
+
+async fn serve(sink server: TcpListener) {
+    while true {
+        match (await server.accept()) {
+            Result.Ok(conn) => { conn.close() }
+            Result.Err(e) => { break }
+        }
+    }
+    println("stopped")
+}
+
+fn main() {
+    if let Result.Ok(server) = TcpListener.bind("127.0.0.1", 0) {
+        let runtime = Runtime()
+        scope(runtime) {
+            let accepting = spawn serve(server)
+            join pause(10)
+            accepting.cancel()
+        }
+    }
+}
+```
+
+```text
+stopped
+```
+
+- `scope(runtime) as tasks` names the scope, and `tasks.cancel()` cancels every task in it. A task takes it as `sink tasks: TaskScope`, given with `tasks.share()`.
+- `let t = spawn f(x)` gives a `Task`, and `t.cancel()` cancels that one.
+- `scope(runtime, timeout = Duration.fromSeconds(5))` cancels the scope's tasks when the time runs out.
+
+A cancelled task is not stopped where it is. Its waits answer, the one it is in and every later one: `pause` and `send` answer `false`, `receive` answers `ChannelError.Cancelled` and a socket operation answers `NetError.Cancelled`. It then returns as it would from any error. The scope's body, and threads of a plain `scope`, are not cancelled.
 
 ## Not available yet
 

@@ -34,9 +34,9 @@ wrapper is one template body for every `T`, so the plain-data rename below — m
 | Source | Lowered to | Returns | Behaviour |
 | --- | --- | --- | --- |
 | `Channel<T>(capacity)` | `chan_new(capacity)` | `Channel<T>` | `T` from the type arguments or the binding's annotation; below 1 is raised to 1 |
-| `c.send(v)` | `chan_send(c, v) != 0` | `Bool` | `false` when closed. Moves `v`, unless plain data; a refused moved `v` is released |
-| `c.receive()` | `chan_recv(c)` | `T?` | Blocks; `none` once closed *and* drained |
-| `for msg in c` | a `loop` over `c.receive()` | | Ends at `none`; the body block, and so its label, is the user's |
+| `await c.send(v)`, `join c.send(v)` | `chan_send(c, v) != 0` | `Bool` | `false` when closed. Moves `v`, unless plain data; a refused moved `v` is released |
+| `await c.receive()`, `join c.receive()` | `prismio_channel_received(chan_recv(c))` | `Result<T, ChannelError>` | `Err(Closed)` once closed *and* drained, `Err(Cancelled)` in a cancelled task |
+| `for msg in c` | a `loop` over `chan_recv(c)` | | Ends at `none`; the body block, and so its label, is the user's |
 | `c.share()` | `chan_share(c)` | `Channel<T>` | A second endpoint, not a second owner |
 | `c.close()` | `chan_close(c)` | `Void` | Wakes every blocked sender and receiver |
 | `c.length` | `chan_len(c)` | `Int` | A property: `c.length()` is an error |
@@ -46,7 +46,7 @@ wrapper is one template body for every `T`, so the plain-data rename below — m
 mark (`IDENTIFIER_EXPR.i3 == 3`, `semaChannelLowered`), and `semaCheckBuiltinCall` rejects an
 unmarked `chan_*` call with the method it means (`tests/neg_233_channel_runtime_names.psm`).
 
-**`T` must be reference-shaped**, because the receive answers `T?`, which is defined for references
+**`T` must be reference-shaped**, because the queue answers `T?`, which is defined for references
 only. `Channel<Int>` is refused (`tests/neg_197_channel_of_int.psm`); send a one-field struct, which
 costs nothing because it is plain data.
 
@@ -128,7 +128,7 @@ These are also the four things that go wrong:
 2. **`share()` is the duplication, spelled out loud.** Every handle the language can name is
    affine, so `spawn worker(c)` *moves* the endpoint; share it to keep one. It hands back the same
    endpoint, and only the one `Channel<T>(n)` made is freed.
-3. **A receive after close drains, then answers `none` for ever.** That is what ends a worker loop,
+3. **A receive after close drains, then answers `Closed` for ever.** That is what ends a worker loop,
    and `for msg in c`, without a sentinel message.
 4. **Destruction is close, then join, then free.** The join is the edge that makes the free safe,
    and the same edge that keeps element counts non-atomic.
@@ -137,7 +137,7 @@ These are also the four things that go wrong:
 fn worker(jobs: Channel<Job>, results: Channel<Answer>) -> Int {
     let mut handled = 0
     for job in jobs {
-        results.send(Answer { value: run(job) })
+        join results.send(Answer { value: run(job) })
         handled = handled + 1
     }
     return handled
@@ -145,7 +145,17 @@ fn worker(jobs: Channel<Job>, results: Channel<Answer>) -> Int {
 ```
 
 A send blocks while the channel is full, and a receive blocks until a message arrives or the
-channel closes; that is the whole surface, and it is what keeps a worker pool alive across frames.
+channel closes.
+
+**In a task the wait suspends.** `coro_lower` marks every function a `spawn` on a `Runtime`
+reaches; a `chan_*` send or receive there becomes `prismio_aio_chan_*`, which tries the operation
+and, when it would block, parks a two-word record from the frame on the channel and answers -1. A
+publish, a take or a close queues the task again. Functions no task reaches are left as they are.
+
+**Cancelling a task.** A task with a handle, and every task of a named or limited scope, has a
+record in `runtime/program_support.c`. Its waits hold the record, tagged in bit 0, where they
+would hold the frame, so the worker knows which task it resumes, and `cancel` can take the wait
+back. A cancelled claim answers as a closed channel does; the `std` wrapper asks which it was.
 The original measurement is in that page too; the maintained
 concurrency workloads are `parallel_reduction` and `channel_pipeline` in
 `benchmarks/hosted/prismio/`.

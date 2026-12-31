@@ -93,8 +93,8 @@ lowers directly, as it does a `Vec`'s `push`, so they need no import.
 | | Returns | |
 | --- | --- | --- |
 | `Channel<T>(capacity)` | `Channel<T>` | a queue of at most `capacity` messages |
-| `c.send(v)` | `Bool` | blocks while full; `false` means the channel was closed: `v` was not delivered, and a moved `v` has been released |
-| `c.receive()` | `T?` | blocks; `none` once the channel is closed *and* drained |
+| `join c.send(v)` | `Bool` | waits while full; `false` means the channel was closed, or the sending task [cancelled](/stdlib/networking#cancelling-tasks): `v` was not delivered, and a moved `v` has been released |
+| `join c.receive()` | `Result<T, ChannelError>` | waits; `Err(ChannelError.Closed)` once the channel is closed *and* drained, `Err(ChannelError.Cancelled)` in a cancelled task |
 | `for msg in c { ... }` | | receives until the channel is closed and drained |
 | `c.share()` | `Channel<T>` | a second endpoint to the same channel — not a second owner |
 | `c.close()` | `Void` | wakes every blocked sender and receiver |
@@ -105,7 +105,7 @@ lowers directly, as it does a `Vec`'s `push`, so they need no import.
 neither, the compiler says so rather than guessing.
 
 `T` must be reference-shaped — a struct, a `Vec`, a `String`: the types `T?` accepts, because a
-receive answers `T?`. A channel of a number is refused, and the message says what to send instead:
+queue holds it as a `T?`. A channel of a number is refused, and the message says what to send instead:
 
 ```text
 error[P4001]: a channel carries references, and Int is not one; send a struct with one field of it
@@ -129,7 +129,7 @@ struct Answer {
 fn worker(jobs: Channel<Job>, results: Channel<Answer>) -> Int {
     let mut handled = 0
     for job in jobs {
-        results.send(Answer { value: job.seed * 2 })
+        join results.send(Answer { value: job.seed * 2 })
         handled = handled + 1
     }
     results.close()
@@ -143,7 +143,7 @@ fn main() -> Int {
     let w = spawn worker(jobs.share(), results.share())
 
     for seed in 1..3 {
-        jobs.send(Job { seed: seed })
+        join jobs.send(Job { seed: seed })
     }
     jobs.close()
 
@@ -188,7 +188,7 @@ struct Reading {
 fn main() -> Int {
     let c = Channel<Reading>(2)
     let r = Reading { sensor: 3, value: 21.5 }
-    c.send(r)
+    join c.send(r)
     println(r.sensor)
     c.close()
     for got in c {
@@ -215,7 +215,7 @@ language can name is affine, so `spawn worker(c)` *moves* the endpoint away. Sha
 event the ownership analysis sees, and it is what classifies anything reachable through it as
 crossing threads. It hands back the same endpoint — only the one `Channel<T>(n)` made may be freed.
 
-**A receive after close drains, then answers `none` for ever.** That is how a worker loop — and
+**A receive after close drains, then answers `Closed` for ever.** That is how a worker loop — and
 `for msg in c` — ends without a sentinel message and without a second channel to ask whether there
 is more work.
 
@@ -224,15 +224,18 @@ free safe. Freeing a channel a task is still blocked on is a program defect the 
 detect.
 
 A send blocks while the channel is full; a receive blocks until a message arrives or the channel
-closes, and neither is an `await` point yet: they wait on the thread they are called from. That is
-enough to keep a worker pool alive across frames rather than creating threads per unit of work.
+closes. Both are waits, so each is written as one: `join` in plain code, which waits on the calling
+thread, and `await` in an `async fn`, where a task on a `Runtime` gives its thread to other tasks
+meanwhile. Such a task takes the channel through a `sink` parameter, `spawn serve(jobs.share())`.
+A task reads with `while let Result.Ok(job) = await jobs.receive()`; `for` over a channel is for
+plain code.
 
 The runtime functions these methods become — `chan_new`, `chan_send` and the rest — are not part
 of the language. Writing one is an error that names the method:
 
 ```text
 error[P4001]: `chan_send` is the runtime's name, not Prismio's
-  note: write `c.send(value)`
+  note: write `join c.send(value)`
 ```
 
 ## Not implemented
