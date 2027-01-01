@@ -29,7 +29,7 @@ Use Prismio today for speeding up a slow part of a Python program, for command-l
 
 **You want memory safety above all.** Choose Rust. Prismio's checks refuse many of the same mistakes with less to write, but not all of them yet.
 
-**You are building a network service.** Choose Go or Rust. Prismio's [networking](/stdlib/networking) is experimental TCP only, on one thread, with no HTTP, TLS or DNS.
+**You are building a network service.** Choose Go or Rust. Prismio's [networking](/stdlib/networking) is experimental TCP only, with no HTTP, TLS or DNS.
 
 **You want native speed without managing memory by hand, for a tool or an experiment.** Prismio fits. The compiler places values on the stack, in a region or with one owner where it can, and counts references only where a value is really shared.
 

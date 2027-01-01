@@ -3,7 +3,7 @@ title: Networking
 description: The std.net module — TCP listeners and streams that wait without holding the thread inside a task, with timeouts and explicit close.
 status: experimental
 version: "0.4.0"
-lastUpdated: "2026-12-24"
+lastUpdated: "2027-01-01"
 tags: [standard-library, networking, sockets, tcp, async, tasks]
 related: [stdlib, stdlib/poll, language/concurrency]
 ---
@@ -74,6 +74,48 @@ A `timeout` is a [`Duration`](/stdlib/time) and covers the whole operation. `Net
 
 **Closing wakes a waiter.** If a stream is closed through one handle while a task waits on it through another, the waiting call fails with `NetError.Other`. Do not use any handle of a stream after closing it.
 
+## Several threads
+
+`Runtime()` runs its tasks on one thread, so no two of them run at the same moment. `Runtime(threads = 8)` runs them on eight.
+
+<!-- prismio-check: pass -->
+```prismio
+import std.io
+import std.task.runtime
+
+struct Total { value: Int }
+
+async fn sum(from: Int, sink out: Channel<Total>) {
+    let mut total = 0
+    for i in from..<from + 1000 { total = total + i }
+    await out.send(Total { value: total })
+}
+
+fn main() {
+    let totals = Channel<Total>(4)
+    let runtime = Runtime(threads = 4)
+    scope(runtime) {
+        for part in 0..<4 { spawn sum(part * 1000, totals.share()) }
+    }
+    let mut all = 0
+    for part in 0..<4 {
+        match (join totals.receive()) {
+            Result.Ok(total) => { all = all + total.value }
+            Result.Err(_) => {}
+        }
+    }
+    println(all.toString())
+}
+```
+
+```text
+7998000
+```
+
+- A task starts on whichever thread is free and stays on that thread until it ends. A thread with nothing to do takes tasks that have not started, but not one that is waiting. Long-lived tasks that become busy after starting can leave some threads with more work than others.
+- The threads start when a scope first opens on the runtime. They are not stopped before the program ends; a later runtime with the same number of threads reuses them once no scope is open on the first.
+- `threads` is from 1 to 1024. Anything else stops the program.
+
 ## Cancelling tasks
 
 Name a scope with `as`, or keep the handle `spawn` gives, and call `cancel()`. A server's accept loop ends this way:
@@ -120,4 +162,5 @@ A cancelled task is not stopped where it is. Its waits answer, the one it is in 
 - Names: addresses are numeric, so `"localhost"` is `BadAddress`. There is no DNS.
 - UDP, Unix sockets, TLS and HTTP.
 - Windows and WebAssembly: every call answers `Unsupported`.
-- More than one runtime thread. All tasks share one.
+- Moving a task that has started to another thread.
+- A pool for blocking work: a task still may not block its thread.
